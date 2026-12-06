@@ -60,6 +60,22 @@ export const strings = {
     retry: "Retry",
     heartsOf: "{n} of 3 hearts",
     lessonBuilt: "The lesson screen is built next.",
+    synPrefix: "S:",
+    wordOf: "Word {i} of {n}",
+    secondsShort: "{n} s",
+    leaveQuiz: "Leave quiz",
+    wrongStatus: "Wrong. You lost a heart. The timer keeps running.",
+    wrongLabel: "Wrong: {word}. {definition}",
+    lessonCompleted: "Lesson completed",
+    completedNext: "{lesson} done. {next} is now unlocked.",
+    completedPlain: "{lesson} done.",
+    outOfHearts: "Out of hearts",
+    outOfHeartsBody: "You made 3 mistakes. Progress in this attempt was discarded.",
+    timeUp: "Time is up",
+    timeUpBody: "The 20 seconds for this word ran out. Progress in this attempt was discarded.",
+    retryLesson: "Retry",
+    saveFailed: "Couldn't save your result",
+    saveFailedHint: "Your hearts are kept on this screen. Try again.",
     theme: "Theme",
     language: "Language",
   },
@@ -119,6 +135,22 @@ export const strings = {
     retry: "Повторити", // draft
     heartsOf: "{n} із 3 сердець", // draft
     lessonBuilt: "Екран уроку буде наступним.", // draft
+    synPrefix: "С:",
+    wordOf: "Слово {i} з {n}",
+    secondsShort: "{n} с",
+    leaveQuiz: "Вийти з вікторини", // draft
+    wrongStatus: "Неправильно. Ви втратили серце. Таймер іде.",
+    wrongLabel: "Неправильно: {word}. {definition}", // draft
+    lessonCompleted: "Урок пройдено", // draft
+    completedNext: "{lesson}: пройдено. {next} тепер відкрито.", // draft
+    completedPlain: "{lesson}: пройдено.", // draft
+    outOfHearts: "Серця закінчились", // draft
+    outOfHeartsBody: "Ви зробили 3 помилки. Прогрес цієї спроби скасовано.", // draft
+    timeUp: "Час вийшов", // draft
+    timeUpBody: "20 секунд на це слово минули. Прогрес цієї спроби скасовано.", // draft
+    retryLesson: "Спробувати ще", // draft
+    saveFailed: "Не вдалося зберегти результат", // draft
+    saveFailedHint: "Ваші серця збережено на цьому екрані. Спробуйте ще раз.", // draft
     theme: "Тема",
     language: "Мова",
   },

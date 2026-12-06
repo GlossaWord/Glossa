@@ -9,6 +9,16 @@ export type Lesson = {
   bestHearts: number; // 0 = not completed, 1-3
 };
 
+export type QuizOption = { word: string; definition: string };
+export type Question = {
+  id: number;
+  word: string; // the correct answer
+  definition: string;
+  synonym: string;
+  options: QuizOption[]; // 4, shuffled, includes the correct word
+};
+export type QuizResult = { bestHearts: number; next: { mode: Mode; number: number } | null }; // next = newly unlocked lesson
+
 export type VocabSet = { id: number; number: number; wordCount: number };
 
 export class ApiError extends Error {
@@ -26,6 +36,8 @@ export interface Api {
   register(email: string, password: string): Promise<{ token: string }>;
   lessons(mode: Mode): Promise<Lesson[]>;
   lesson(mode: Mode, number: number): Promise<Lesson>; // 403 with { prerequisite } when locked
+  quiz(mode: Mode, number: number): Promise<{ lesson: Lesson; questions: Question[] }>; // 403 when locked
+  submitResult(mode: Mode, number: number, hearts: number): Promise<QuizResult>; // best_hearts = max(old, new)
   vocabularySets(): Promise<{ sets: VocabSet[]; ownSets: number }>;
   practiceLessons(): Promise<Lesson[]>;
 }

@@ -1,5 +1,6 @@
 // shortcut: in-browser mock with plaintext passwords in localStorage; replace with fetch calls to the NestJS API when /auth and /lessons exist.
-import { ApiError, type Api, type Lesson, type Mode } from "./types";
+import { ApiError, type Api, type Lesson, type Mode, type Question } from "./types";
+import { BANK, type Entry } from "./bank";
 
 const COUNT: Record<Mode, number> = { easy: 50, hard: 25 };
 const wordCount = (mode: Mode, n: number) =>
@@ -23,6 +24,22 @@ function build(mode: Mode, n: number, p: Progress): Lesson {
     completed: best >= 1,
     bestHearts: best,
   };
+}
+
+function shuffle<T>(a: T[]): T[] {
+  const r = [...a];
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+}
+
+// Distractors share the part of speech where possible, as the real quiz will.
+function question(e: Entry, id: number): Question {
+  const others = shuffle(BANK.filter((b) => b.w !== e.w && b.pos === e.pos)).slice(0, 3);
+  const options = shuffle([e, ...others]).map((o) => ({ word: o.w, definition: o.def }));
+  return { id, word: e.w, definition: e.def, synonym: e.syn, options };
 }
 
 const token = (e: string) => {
@@ -55,6 +72,25 @@ export const mockApi: Api = {
     const l = build(mode, n, progress());
     if (!l.unlocked) throw new ApiError(403, { prerequisite: { mode, number: n - 1 } });
     return l;
+  },
+  async quiz(mode, n) {
+    const lesson = await mockApi.lesson(mode, n);
+    // shortcut: the mock bank has 24 words, so mock lessons are shorter than the real 20/40.
+    const start = (n * 7) % BANK.length;
+    const len = Math.min(lesson.wordCount, BANK.length);
+    const pick = Array.from({ length: len }, (_, i) => BANK[(start + i) % BANK.length]);
+    return { lesson, questions: shuffle(pick).map((e, i) => question(e, i)) };
+  },
+  async submitResult(mode, n, hearts) {
+    await delay();
+    const p = progress();
+    const wasOpen = (p[mode][n + 1] ?? 0) >= 1 || (p[mode][n] ?? 0) >= 1;
+    p[mode][n] = Math.max(p[mode][n] ?? 0, hearts);
+    localStorage.setItem(`mock:progress:${email()}`, JSON.stringify(p));
+    return {
+      bestHearts: p[mode][n],
+      next: !wasOpen && n < COUNT[mode] ? { mode, number: n + 1 } : null,
+    };
   },
   async vocabularySets() {
     await delay();
