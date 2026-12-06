@@ -1,0 +1,98 @@
+/* Glossa theme variables. Source of truth: tokens.json (Glossa Design System).
+   Switch themes with data-theme="dark-royal" | "light-aqua" on <html>. */
+
+@font-face{font-family:"Fixel Text";src:url("/fonts/FixelText-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Fixel Text";src:url("/fonts/FixelText-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Fixel Text";src:url("/fonts/FixelText-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Fixel Text";src:url("/fonts/FixelText-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Fixel Display";src:url("/fonts/FixelDisplay-ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+
+:root,
+[data-theme="dark-royal"] {
+  --bg: #011640;
+  --card: #142b59;
+  --card-hover: #1c3a73;
+  --border: #6580b8;
+  --text: #ede6d3;
+  --label: #d9b166;
+  --text-muted: #c2ae80;
+  --accent: #d9b166;
+  --accent-on-card: #d9b166;
+  --accent-fill: #d9b166;
+  --accent-fill-hover: #e3c07e;
+  --accent-fill-pressed: #c99f52;
+  --on-accent: #011640;
+  --focus: #ffd98a;
+  --mistake: #656c7c;
+  --on-mistake: #ffffff;
+  --error: #ff8a8a;
+  --error-on-card: #ff8a8a;
+  --success: #4ade80;
+  --success-on-card: #4ade80;
+  --heart: #ff6b6b;
+  --heart-on-card: #ff6b6b;
+  --heart-gold: #d9b166;
+  --select-bg: #011640;
+  --on-select: #d9b166;
+  --disabled-bg: #0b1f4a;
+  --disabled-text: #8e99b3;
+  --raised: 0 4px 0 #000a24;
+  --pressed: 0 1px 0 #000a24;
+  --raised-on-card: 0 4px 0 #000a24;
+  --pressed-on-card: 0 1px 0 #000a24;
+  --card-shadow: 0 8px 24px rgba(0,0,0,0.35);
+}
+
+[data-theme="light-aqua"] {
+  --bg: #d8ffef;
+  --card: #78b1bf;
+  --card-hover: #8cc0cc;
+  --border: #3c7a8a;
+  --text: #083642;
+  --label: #083642;
+  --text-muted: #083a48;
+  --accent: #085069;
+  --accent-on-card: #0b3f57;
+  --accent-fill: #0a3d4a;
+  --accent-fill-hover: #0f4c5c;
+  --accent-fill-pressed: #06303b;
+  --on-accent: #ffffff;
+  --focus: #0a3d4a;
+  --mistake: #656c7c;
+  --on-mistake: #ffffff;
+  --error: #b91c1c;
+  --error-on-card: #7a1010;
+  --success: #137537;
+  --success-on-card: #0b3a12;
+  --heart: #b91c1c;
+  --heart-on-card: #7e0f10;
+  --heart-gold: #6b4e00;
+  --select-bg: #0a3d4a;
+  --on-select: #ffffff;
+  --disabled-bg: #9fc9d3;
+  --disabled-text: #34505b;
+  --raised: 0 4px 0 #bfe6d6;
+  --pressed: 0 1px 0 #bfe6d6;
+  --raised-on-card: 0 4px 0 rgba(10,61,74,0.26), 0 6px 10px rgba(10,61,74,0.10);
+  --pressed-on-card: 0 1px 0 rgba(10,61,74,0.26);
+  --card-shadow: 0 6px 20px rgba(10,61,74,0.14);
+}
+
+:root {
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-pill: 999px;
+  --font-sans: "Fixel Text", system-ui, sans-serif;
+  --font-display: "Fixel Display", "Fixel Text", system-ui, sans-serif;
+}
+
+/* Proportional scaling above 1440 px: size everything in rem. */
+/* --fs is the font-size setting (small .875, medium 1, large 1.125); set in prefs.tsx. */
+html { font-size: calc(16px * var(--fs, 1)); }
+@media (min-width: 1440px) {
+  html { font-size: calc(max(16px, min(calc(100vw / 90), calc(100vh / 51.25))) * var(--fs, 1)); }
+}
+
+/* Hover only for mouse; reduced motion respected everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

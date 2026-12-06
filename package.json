@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.0.0",
   "scripts": {
+    "dev:web": "pnpm --filter @glossa/web dev",
     "dev:backend": "pnpm --filter @glossa/backend start:dev",
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",

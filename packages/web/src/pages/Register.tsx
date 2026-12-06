@@ -1,0 +1,67 @@
+import { useState, type FormEvent } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { api, ApiError } from "../api";
+import { useAuth } from "../auth";
+import { usePrefs } from "../prefs";
+import { Button } from "../components/Button";
+import { LoadError } from "../components/LoadError";
+import { Spinner } from "../components/Spinner";
+import { TextField } from "../components/TextField";
+
+export default function Register() {
+  const { t } = usePrefs();
+  const auth = useAuth();
+  const go = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+
+  if (auth.signedIn) return <Navigate to="/" replace />;
+
+  async function submit(e?: FormEvent) {
+    e?.preventDefault();
+    // Checked here first; the server checks the password rule again.
+    const next: typeof errors = {};
+    if (!email.trim()) next.email = t("fieldEmpty");
+    else if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = t("emailInvalid");
+    if (!password) next.password = t("fieldEmpty");
+    else if (password.length < 8) next.password = t("passwordShort", { n: password.length });
+    setErrors(next);
+    if (next.email || next.password) return;
+    setBusy(true);
+    setOffline(false);
+    try {
+      const { token } = await api.register(email.trim(), password);
+      auth.signIn(token, email.trim());
+      go("/");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) setErrors({ email: t("emailTaken") });
+      else if (err instanceof ApiError && err.status === 400) setErrors({ password: t("passwordShort", { n: password.length }) });
+      else setOffline(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (offline) return <main className="mx-auto max-w-[28.75rem] p-4"><LoadError onRetry={() => submit()} /></main>;
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-[28.75rem] flex-col justify-center gap-6 p-4">
+      <h1 className="text-center text-3xl font-extrabold text-accent">{t("createAccount")}</h1>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <TextField label={t("email")} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+        <TextField label={t("passwordNew")} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
+        <Button variant="primary" type="submit" disabled={busy} className="flex items-center justify-center gap-2">
+          {busy && <Spinner />}
+          {busy ? t("creating") : t("createAccount")}
+        </Button>
+      </form>
+      <p className="text-center text-text-muted">
+        {t("haveAccount")}{" "}
+        <Link to="/login" className="font-semibold text-accent underline">{t("signIn")}</Link>
+      </p>
+    </main>
+  );
+}
