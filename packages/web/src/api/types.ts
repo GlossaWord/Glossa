@@ -19,6 +19,9 @@ export type Question = {
 };
 export type QuizResult = { bestHearts: number; next: { mode: Mode; number: number } | null }; // next = newly unlocked lesson
 
+export type Pos = "v" | "adj" | "n";
+export type Card = { id: number; word: string; definition: string; pos?: Pos; synonyms: string[]; translation?: string };
+
 export type VocabSet = { id: number; number: number; wordCount: number };
 
 export class ApiError extends Error {
@@ -39,5 +42,6 @@ export interface Api {
   quiz(mode: Mode, number: number): Promise<{ lesson: Lesson; questions: Question[] }>; // 403 when locked
   submitResult(mode: Mode, number: number, hearts: number): Promise<QuizResult>; // best_hearts = max(old, new)
   vocabularySets(): Promise<{ sets: VocabSet[]; ownSets: number }>;
+  vocabularySet(id: number): Promise<{ number: number; cards: Card[] }>; // 404 when there is no such set
   practiceLessons(): Promise<Lesson[]>;
 }

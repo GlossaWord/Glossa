@@ -6,6 +6,8 @@ export type Theme = "dark-royal" | "light-aqua";
 type Prefs = {
   theme: Theme;
   setTheme: (t: Theme) => void;
+  minimalism: boolean;
+  setMinimalism: (v: boolean) => void;
   lang: Lang;
   setLang: (l: Lang) => void;
   t: (key: StringKey, vars?: Record<string, string | number>) => string;
@@ -20,6 +22,7 @@ function stored<T extends string>(key: string, allowed: readonly T[], fallback: 
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => stored("theme", ["dark-royal", "light-aqua"], "dark-royal"));
+  const [minimalism, setMinimalism] = useState(() => localStorage.getItem("minimalism") === "1");
   const [lang, setLang] = useState<Lang>(() => stored("lang", ["en", "uk"], "en"));
 
   useEffect(() => {
@@ -27,13 +30,16 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("theme", theme);
   }, [theme]);
   useEffect(() => {
+    localStorage.setItem("minimalism", minimalism ? "1" : "0");
+  }, [minimalism]);
+  useEffect(() => {
     document.documentElement.lang = lang;
     localStorage.setItem("lang", lang);
   }, [lang]);
 
   const t = (key: StringKey, vars?: Record<string, string | number>) =>
     strings[lang][key].replace(/\{(\w+)\}/g, (_, k) => String(vars?.[k] ?? ""));
-  return <Ctx.Provider value={{ theme, setTheme, lang, setLang, t }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ theme, setTheme, minimalism, setMinimalism, lang, setLang, t }}>{children}</Ctx.Provider>;
 }
 
 export function usePrefs() {

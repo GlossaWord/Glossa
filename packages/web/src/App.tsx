@@ -8,6 +8,7 @@ import Placeholder from "./pages/Placeholder";
 import PracticeLessons from "./pages/PracticeLessons";
 import QuizLessons from "./pages/QuizLessons";
 import Register from "./pages/Register";
+import VocabDeck from "./pages/VocabDeck";
 import VocabSets from "./pages/VocabSets";
 
 function Private({ children }: { children: ReactNode }) {
@@ -23,8 +24,9 @@ export default function App() {
       <Route path="/quiz" element={<Private><QuizLessons /></Private>} />
       <Route path="/quiz/:mode/:n" element={<Private><LessonGate /></Private>} />
       <Route path="/vocabulary" element={<Private><VocabSets /></Private>} />
+      <Route path="/vocabulary/sets/:id" element={<Private><VocabDeck /></Private>} />
       <Route path="/practice" element={<Private><PracticeLessons /></Private>} />
-      {["settings", "vocabulary/own", "vocabulary/sets/:id", "practice/:n"].map((p) => (
+      {["settings", "vocabulary/own", "practice/:n"].map((p) => (
         <Route key={p} path={`/${p}`} element={<Private><Placeholder title={p.split("/")[0]} /></Private>} />
       ))}
     </Routes>

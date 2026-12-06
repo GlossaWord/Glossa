@@ -76,6 +76,17 @@ export const strings = {
     retryLesson: "Retry",
     saveFailed: "Couldn't save your result",
     saveFailedHint: "Your hearts are kept on this screen. Try again.",
+    doYouKnow: "DO YOU KNOW",
+    posv: "verb",
+    posadj: "adjective",
+    posn: "noun",
+    synonyms: "Synonyms",
+    ukrainian: "Ukrainian",
+    swipe: "swipe",
+    prevWord: "Previous word",
+    nextWord: "Next word",
+    keyHint: "Drag the card or use the arrow keys. Space flips it.",
+    flipCard: "Flip card",
     theme: "Theme",
     language: "Language",
   },
@@ -151,6 +162,17 @@ export const strings = {
     retryLesson: "Спробувати ще", // draft
     saveFailed: "Не вдалося зберегти результат", // draft
     saveFailedHint: "Ваші серця збережено на цьому екрані. Спробуйте ще раз.", // draft
+    doYouKnow: "ЧИ ЗНАЄТЕ ВИ",
+    posv: "дієслово",
+    posadj: "прикметник", // draft
+    posn: "іменник", // draft
+    synonyms: "Синоніми",
+    ukrainian: "Переклад",
+    swipe: "змах",
+    prevWord: "Попереднє слово",
+    nextWord: "Наступне слово",
+    keyHint: "Перетягніть картку або користуйтеся стрілками. Пробіл перегортає її.", // draft
+    flipCard: "Перегорнути картку", // draft
     theme: "Тема",
     language: "Мова",
   },

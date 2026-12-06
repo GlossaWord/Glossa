@@ -27,3 +27,13 @@ export const BANK: Entry[] = [
   { w: "nuance", pos: "n", def: "a very small difference in meaning or tone", syn: "subtlety" },
   { w: "paradox", pos: "n", def: "a statement that seems to contradict itself", syn: "contradiction" },
 ];
+
+// Ukrainian translation per word (mock).
+export const UK: Record<string, string> = {
+  alleviate: "полегшувати", exacerbate: "загострювати", mitigate: "пом’якшувати", hinder: "заважати",
+  scrutinise: "ретельно перевіряти", undermine: "підривати", advocate: "обстоювати", curtail: "скорочувати",
+  foster: "сприяти", underscore: "підкреслювати", obscure: "затемнювати", adhere: "дотримуватися",
+  ephemeral: "скороминущий", meticulous: "прискіпливий", ubiquitous: "всюдисущий", ambiguous: "неоднозначний",
+  pragmatic: "прагматичний", reluctant: "неохочий", obsolete: "застарілий", candid: "щирий",
+  dilemma: "дилема", consensus: "консенсус", nuance: "нюанс", paradox: "парадокс",
+};

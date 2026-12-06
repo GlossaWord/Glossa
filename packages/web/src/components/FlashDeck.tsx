@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import type { Card } from "../api";
+import { useFitText } from "../hooks/useFitText";
+import { usePrefs } from "../prefs";
+import { Icon } from "./Icon";
+import { Screen } from "./Screen";
+
+const MS = 200;
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function Back({ card }: { card: Card }) {
+  const { t } = usePrefs();
+  const def = useFitText<HTMLParagraphElement>(card.definition);
+  return (
+    <div className="flex h-full flex-col gap-2 p-5 text-left">
+      {card.pos && <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">{t(`pos${card.pos}`)}</span>}
+      <span className="font-display text-2xl font-extrabold text-accent-on-card">{card.word}</span>
+      <p ref={def} className="min-h-0 flex-1 overflow-y-auto leading-snug text-text">{card.definition}</p>
+      {card.synonyms.length > 0 && (
+        <p className="text-sm text-text"><span className="font-semibold text-text-muted">{t("synonyms")}: </span>{card.synonyms.join(", ")}</p>
+      )}
+      {card.translation && (
+        <p className="text-sm text-text"><span className="font-semibold text-text-muted">{t("ukrainian")}: </span>{card.translation}</p>
+      )}
+    </div>
+  );
+}
+
+// Flashcards: tap flips, swipe or arrow keys change the word. Used for C1 sets and, later, own sets.
+export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]; back: string }) {
+  const { t, minimalism } = usePrefs();
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [dx, setDx] = useState(0);
+  const [leaving, setLeaving] = useState<0 | 1 | -1>(0); // -1 leaves to the left (next word)
+  const [enter, setEnter] = useState({ key: 0, from: "0%" });
+  const drag = useRef<{ x: number; t: number; id: number } | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const busy = useRef(false);
+  const dragged = useRef(false); // a drag ends with a click event; it must not flip the card
+  const card = cards[index];
+  const total = cards.length;
+
+  function go(dir: 1 | -1) {
+    const to = index + dir;
+    if (busy.current || to < 0 || to >= total) { setDx(0); return; }
+    busy.current = true;
+    setLeaving(dir === 1 ? -1 : 1);
+    setTimeout(() => {
+      setIndex(to);
+      setFlipped(false);
+      setLeaving(0);
+      setDx(0);
+      setEnter((e) => ({ key: e.key + 1, from: dir === 1 ? "40%" : "-40%" }));
+      busy.current = false;
+    }, MS);
+  }
+
+  const goRef = useRef(go);
+  goRef.current = go;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") goRef.current(-1);
+      if (e.key === "ArrowRight") goRef.current(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  function down(e: PointerEvent) {
+    if (busy.current) return;
+    dragged.current = false;
+    drag.current = { x: e.clientX, t: Date.now(), id: e.pointerId };
+    box.current?.setPointerCapture(e.pointerId);
+  }
+  function move(e: PointerEvent) {
+    if (drag.current) setDx(e.clientX - drag.current.x);
+  }
+  function up(e: PointerEvent) {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    const delta = e.clientX - d.x;
+    const w = box.current?.offsetWidth ?? 1;
+    const fast = Math.abs(delta) / Math.max(1, Date.now() - d.t) > 0.6 && Math.abs(delta) > 20;
+    dragged.current = Math.abs(delta) >= 6;
+    if (Math.abs(delta) < 6) setDx(0);
+    else if (Math.abs(delta) > 0.3 * w || fast) go(delta < 0 ? 1 : -1);
+    else setDx(0);
+  }
+
+  const w = box.current?.offsetWidth ?? 300;
+  const tilt = reduced() ? 0 : Math.max(-1, Math.min(1, (leaving ? leaving * w : dx) / w)) * 7;
+  const style = leaving
+    ? { transform: reduced() ? "none" : `translateX(${leaving * 120}%) rotate(${leaving * 7}deg)`, opacity: reduced() ? 0 : 1, transition: `transform ${MS}ms ease-out, opacity 100ms` }
+    : { transform: `translateX(${dx}px) rotate(${tilt}deg)`, transition: drag.current ? "none" : `transform ${MS}ms ease-out` };
+
+  const arrowBtn = "sr-only lg:not-sr-only lg:flex lg:size-14 lg:shrink-0 lg:items-center lg:justify-center lg:rounded-full lg:border-[1.5px] lg:border-border lg:bg-card lg:text-label lg:disabled:opacity-40 lg:[@media(hover:hover)]:hover:bg-card-hover";
+
+  return (
+    <Screen title={title} back={back} wide>
+      <div className="mx-auto flex max-w-[52rem] flex-col items-center gap-4 pt-2">
+        <div className="flex w-full items-center justify-center gap-6">
+          <button className={arrowBtn} disabled={index === 0} onClick={() => go(-1)}>
+            <span className="lg:hidden">{t("prevWord")}</span>
+            <span className="hidden lg:inline"><Icon name="back" /><span className="sr-only">{t("prevWord")}</span></span>
+          </button>
+
+          <div className="w-full overflow-hidden py-2 lg:w-[42.5rem]">
+            <div key={enter.key} className="card-in" style={{ ["--from" as string]: enter.from }}>
+              <div
+                ref={box}
+                onPointerDown={down}
+                onPointerMove={move}
+                onPointerUp={up}
+                onPointerCancel={() => { drag.current = null; setDx(0); }}
+                style={{ ...style, touchAction: "pan-y", perspective: "1200px" }}
+              >
+                <button
+                  type="button"
+                  aria-label={t("flipCard")}
+                  aria-pressed={flipped}
+                  onClick={() => { if (dragged.current) dragged.current = false; else setFlipped((f) => !f); }}
+                  className="relative block h-[24rem] w-full select-none rounded-lg lg:h-[25rem]"
+                >
+                  <div
+                    className="absolute inset-0 transition-transform duration-[250ms] ease-in-out [transform-style:preserve-3d]"
+                    style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
+                  >
+                    <div aria-hidden={flipped} className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg border-[1.5px] border-border bg-card shadow-panel [backface-visibility:hidden]">
+                      <span className="text-xs font-semibold tracking-widest text-text-muted">{t("doYouKnow")}</span>
+                      <span className="px-4 font-display text-[2.5rem] font-extrabold leading-[2.875rem] text-accent-on-card">{card.word}</span>
+                      <span className="absolute right-4 top-4 text-accent-on-card"><Icon name="flip" size={22} /></span>
+                    </div>
+                    <div aria-hidden={!flipped} className="absolute inset-0 rounded-lg border-[1.5px] border-border bg-card shadow-panel [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                      <Back card={card} />
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button className={arrowBtn} disabled={index === total - 1} onClick={() => go(1)}>
+            <span className="lg:hidden">{t("nextWord")}</span>
+            <span className="hidden lg:inline"><Icon name="chevron-right" /><span className="sr-only">{t("nextWord")}</span></span>
+          </button>
+        </div>
+
+        <p className="text-sm font-semibold text-text-muted tabular-nums">{index + 1} / {total}</p>
+
+        {!minimalism && (
+          <>
+            <p aria-hidden="true" className="hidden items-center gap-2 text-sm text-text-muted [@media(pointer:coarse)]:flex">
+              <Icon name="swipe-left" size={40} /> {t("swipe")} <Icon name="swipe-right" size={40} />
+            </p>
+            <p className="hidden text-sm text-text-muted [@media(pointer:fine)]:block">{t("keyHint")}</p>
+          </>
+        )}
+      </div>
+    </Screen>
+  );
+}

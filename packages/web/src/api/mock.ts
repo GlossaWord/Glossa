@@ -1,6 +1,6 @@
 // shortcut: in-browser mock with plaintext passwords in localStorage; replace with fetch calls to the NestJS API when /auth and /lessons exist.
 import { ApiError, type Api, type Lesson, type Mode, type Question } from "./types";
-import { BANK, type Entry } from "./bank";
+import { BANK, UK, type Entry } from "./bank";
 
 const COUNT: Record<Mode, number> = { easy: 50, hard: 25 };
 const wordCount = (mode: Mode, n: number) =>
@@ -98,6 +98,17 @@ export const mockApi: Api = {
       ownSets: 0,
       sets: Array.from({ length: 25 }, (_, i) => ({ id: i + 1, number: i + 1, wordCount: wordCount("hard", i + 1) })),
     };
+  },
+  async vocabularySet(id) {
+    await delay();
+    if (!Number.isInteger(id) || id < 1 || id > 25) throw new ApiError(404);
+    // shortcut: 24 mock words, so a set shows 24 cards instead of the real 40 (41 for set 25).
+    const start = (id * 5) % BANK.length;
+    const cards = Array.from({ length: BANK.length }, (_, i) => {
+      const e = BANK[(start + i) % BANK.length];
+      return { id: i + 1, word: e.w, definition: e.def, pos: e.pos, synonyms: [e.syn], translation: UK[e.w] };
+    });
+    return { number: id, cards };
   },
   // Completed Easy lessons, plus the Easy pair that a completed Hard lesson opens (Hard k -> Easy 2k-1 and 2k).
   async practiceLessons() {
