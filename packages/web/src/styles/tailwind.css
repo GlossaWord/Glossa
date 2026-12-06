@@ -1,0 +1,45 @@
+/* Glossa theme for Tailwind v4: import after theme.css. */
+@import "tailwindcss";
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-hover: var(--card-hover);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-label: var(--label);
+  --color-text-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-on-card: var(--accent-on-card);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fill-hover: var(--accent-fill-hover);
+  --color-accent-fill-pressed: var(--accent-fill-pressed);
+  --color-on-accent: var(--on-accent);
+  --color-focus: var(--focus);
+  --color-mistake: var(--mistake);
+  --color-on-mistake: var(--on-mistake);
+  --color-error: var(--error);
+  --color-error-on-card: var(--error-on-card);
+  --color-success: var(--success);
+  --color-success-on-card: var(--success-on-card);
+  --color-heart: var(--heart);
+  --color-heart-on-card: var(--heart-on-card);
+  --color-heart-gold: var(--heart-gold);
+  --color-select-bg: var(--select-bg);
+  --color-on-select: var(--on-select);
+  --color-disabled-bg: var(--disabled-bg);
+  --color-disabled-text: var(--disabled-text);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-raised: var(--raised);
+  --shadow-pressed: var(--pressed);
+  --shadow-raised-card: var(--raised-on-card);
+  --shadow-pressed-card: var(--pressed-on-card);
+  --shadow-panel: var(--card-shadow);
+  --breakpoint-sm: 600px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+}

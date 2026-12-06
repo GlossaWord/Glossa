@@ -1,0 +1,127 @@
+export type Lang = "en" | "uk";
+
+// Ukrainian strings marked "draft" were written for the app, not taken from the approved design cards.
+export const strings = {
+  en: {
+    guide: "Guide",
+    logIn: "Log in",
+    logOut: "Log out",
+    tagline: "C1 vocabulary, one lesson at a time.",
+    loginHint: "Log in to save your progress.",
+    quiz: "Quiz",
+    vocabulary: "Vocabulary",
+    practice: "Practice",
+    settings: "Settings",
+    back: "Back",
+    soon: "This screen is built next.",
+    // auth
+    authTagline: "Learn C1 English vocabulary.",
+    email: "Email",
+    password: "Password",
+    passwordNew: "Password (8+ characters)",
+    signIn: "Sign in",
+    signingIn: "Signing in…",
+    noAccount: "No account?",
+    createOne: "Create one",
+    createAccount: "Create account",
+    creating: "Creating…",
+    haveAccount: "Have an account?",
+    wrongLogin: "Wrong email or password.",
+    wrongLoginHint: "Check both and try again.",
+    emailTaken: "This email is already registered. Sign in instead.",
+    passwordShort: "Use at least 8 characters. You have {n}.",
+    fieldEmpty: "Fill in this field.",
+    emailInvalid: "Enter a valid email address.",
+    // lessons
+    quizLessons: "Quiz · Lessons",
+    vocabSets: "Vocabulary · Sets",
+    practiceLessons: "Practice · Lessons",
+    practiceIntro: "Words from Easy lessons you have completed.",
+    easy: "Easy",
+    hard: "Hard",
+    words: "{n} words",
+    word1: "{n} word",
+    done: "Done",
+    start: "Start",
+    locked: "Locked",
+    ownWords: "Own Words",
+    ownSetsCount: "{n} / 20 sets",
+    c1Sets: "C1 sets",
+    set: "Set",
+    practiceEmptyTitle: "Nothing to practise yet",
+    practiceEmptyBody: "Complete an Easy lesson in Quiz first. Its words will appear here.",
+    goToQuiz: "Go to Quiz",
+    lockedTitle: "This lesson is locked",
+    lockedRule: "Finish {prev} with at least 1 heart to open {lesson}.",
+    goTo: "Go to {lesson}",
+    backToLessons: "Back to Lessons",
+    loadFailed: "Can't reach Glossa",
+    loadFailedHint: "Check your connection and try again.",
+    retry: "Retry",
+    heartsOf: "{n} of 3 hearts",
+    lessonBuilt: "The lesson screen is built next.",
+    theme: "Theme",
+    language: "Language",
+  },
+  uk: {
+    guide: "Посібник",
+    logIn: "Увійти",
+    logOut: "Вийти",
+    tagline: "Лексика C1: по одному уроку за раз.",
+    loginHint: "Увійдіть, щоб зберігати прогрес.",
+    quiz: "Вікторина",
+    vocabulary: "Словник",
+    practice: "Практика",
+    settings: "Налаштування",
+    back: "Назад",
+    soon: "Цей екран буде наступним.",
+    authTagline: "Вивчайте англійську лексику C1.", // draft
+    email: "Електронна пошта", // draft
+    password: "Пароль", // draft
+    passwordNew: "Пароль (від 8 символів)", // draft
+    signIn: "Увійти",
+    signingIn: "Вхід…", // draft
+    noAccount: "Немає облікового запису?", // draft
+    createOne: "Створити", // draft
+    createAccount: "Створити обліковий запис", // draft
+    creating: "Створення…", // draft
+    haveAccount: "Вже є обліковий запис?", // draft
+    wrongLogin: "Неправильна пошта або пароль.", // draft
+    wrongLoginHint: "Перевірте обидва поля й спробуйте ще раз.", // draft
+    emailTaken: "Ця пошта вже зареєстрована. Увійдіть.", // draft
+    passwordShort: "Використайте щонайменше 8 символів. Ви ввели {n}.", // draft
+    fieldEmpty: "Заповніть це поле.", // draft
+    emailInvalid: "Введіть дійсну адресу пошти.", // draft
+    quizLessons: "Вікторина · Уроки",
+    vocabSets: "Словник · Набори", // draft
+    practiceLessons: "Практика · Уроки", // draft
+    practiceIntro: "Слова з Легких уроків, які ви пройшли.", // draft
+    easy: "Легкий",
+    hard: "Складний",
+    words: "{n} слів",
+    word1: "{n} слово",
+    done: "Готово",
+    start: "Почати",
+    locked: "Закрито",
+    ownWords: "Власні слова", // draft
+    ownSetsCount: "{n} / 20 наборів", // draft
+    c1Sets: "Набори C1", // draft
+    set: "Набір", // draft
+    practiceEmptyTitle: "Поки нічого практикувати", // draft
+    practiceEmptyBody: "Спершу пройдіть Легкий урок у Вікторині. Його слова з'являться тут.", // draft
+    goToQuiz: "До Вікторини", // draft
+    lockedTitle: "Цей урок закрито", // draft
+    lockedRule: "Пройдіть {prev} принаймні з 1 серцем, щоб відкрити {lesson}.", // draft
+    goTo: "До: {lesson}", // draft
+    backToLessons: "До уроків", // draft
+    loadFailed: "Не вдалося з'єднатися з Glossa", // draft
+    loadFailedHint: "Перевірте з'єднання й спробуйте ще раз.", // draft
+    retry: "Повторити", // draft
+    heartsOf: "{n} із 3 сердець", // draft
+    lessonBuilt: "Екран уроку буде наступним.", // draft
+    theme: "Тема",
+    language: "Мова",
+  },
+} satisfies Record<Lang, Record<string, string>>;
+
+export type StringKey = keyof (typeof strings)["en"];

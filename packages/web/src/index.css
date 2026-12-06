@@ -1,0 +1,6 @@
+@import "./styles/theme.css";
+@import "./styles/tailwind.css";
+
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.5 var(--font-sans); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
