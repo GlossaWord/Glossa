@@ -1,0 +1,165 @@
+// Glossa MVP schema (PostgreSQL, 3NF). Source of truth: Notion PRD, "Data Model".
+// 9 tables: languages, users, words, translations, lessons, lesson_words,
+// lesson_progress, user_progress, sentence_cache.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LessonMode {
+  EASY
+  HARD
+
+  @@map("lesson_mode")
+}
+
+enum LessonStatus {
+  LOCKED
+  UNLOCKED
+  COMPLETED
+
+  @@map("lesson_status")
+}
+
+model Language {
+  code     String  @id
+  name     String
+  isActive Boolean @default(false) @map("is_active")
+
+  words         Word[]
+  translations  Translation[]
+  lessons       Lesson[]
+  nativeUsers   User[]        @relation("UserNativeLang")
+  learningUsers User[]        @relation("UserLearningLang")
+
+  @@map("languages")
+}
+
+model User {
+  id               String   @id @default(uuid()) @db.Uuid
+  email            String   @unique
+  passwordHash     String   @map("password_hash")
+  telegramId       BigInt?  @unique @map("telegram_id")
+  nativeLangCode   String?  @map("native_lang_code")
+  learningLangCode String?  @map("learning_lang_code")
+  settingsJson     Json     @default("{}") @map("settings_json")
+  isDemo           Boolean  @default(false) @map("is_demo")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  nativeLang   Language? @relation("UserNativeLang", fields: [nativeLangCode], references: [code])
+  learningLang Language? @relation("UserLearningLang", fields: [learningLangCode], references: [code])
+
+  ownWords       Word[]
+  lessonProgress LessonProgress[]
+  userProgress   UserProgress[]
+
+  @@map("users")
+}
+
+model Word {
+  id           Int      @id @default(autoincrement())
+  languageCode String   @map("language_code")
+  level        String
+  word         String
+  partOfSpeech String   @map("part_of_speech")
+  definition   String
+  synonyms     String[]
+  orderIndex   Int      @map("order_index")
+  ownerId      String?  @map("owner_id") @db.Uuid
+
+  language      Language        @relation(fields: [languageCode], references: [code])
+  owner         User?           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  translations  Translation[]
+  lessonWords   LessonWord[]
+  userProgress  UserProgress[]
+  sentenceCache SentenceCache[]
+
+  @@index([languageCode, level])
+  @@index([ownerId])
+  @@map("words")
+}
+
+model Translation {
+  id             Int    @id @default(autoincrement())
+  wordId         Int    @map("word_id")
+  targetLangCode String @map("target_lang_code")
+  translation    String
+
+  word     Word     @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  language Language @relation(fields: [targetLangCode], references: [code])
+
+  @@unique([wordId, targetLangCode])
+  @@map("translations")
+}
+
+model Lesson {
+  id           Int        @id @default(autoincrement())
+  languageCode String     @map("language_code")
+  level        String
+  lessonNumber Int        @map("lesson_number")
+  mode         LessonMode
+
+  language       Language         @relation(fields: [languageCode], references: [code])
+  lessonWords    LessonWord[]
+  lessonProgress LessonProgress[]
+
+  @@unique([languageCode, level, mode, lessonNumber])
+  @@map("lessons")
+}
+
+model LessonWord {
+  lessonId   Int @map("lesson_id")
+  wordId     Int @map("word_id")
+  orderIndex Int @map("order_index")
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  word   Word   @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@id([lessonId, wordId])
+  @@map("lesson_words")
+}
+
+model LessonProgress {
+  userId      String       @map("user_id") @db.Uuid
+  lessonId    Int          @map("lesson_id")
+  status      LessonStatus @default(LOCKED)
+  bestHearts  Int?         @map("best_hearts")
+  completedAt DateTime?    @map("completed_at")
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lessonId])
+  @@map("lesson_progress")
+}
+
+model UserProgress {
+  userId        String    @map("user_id") @db.Uuid
+  wordId        Int       @map("word_id")
+  status        String
+  mistakesCount Int       @default(0) @map("mistakes_count")
+  nextReviewAt  DateTime? @map("next_review_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@id([userId, wordId])
+  @@map("user_progress")
+}
+
+model SentenceCache {
+  id          Int     @id @default(autoincrement())
+  wordId      Int     @map("word_id")
+  level       String
+  sentence    String
+  translation String?
+
+  word Word @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@map("sentence_cache")
+}
