@@ -1,4 +1,4 @@
-// Strings for Settings, Support, Own Words and Moderate. Ukrainian text comes from the approved design cards unless marked draft.
+// Strings for Settings, Support, Own Words and Moderate. Every Ukrainian string has a card in the design system; see strings.ts.
 export const settingsEn = {
   settingsTitle: "Settings",
   tabInterface: "interface",
@@ -35,8 +35,6 @@ export const settingsEn = {
   notSent: "Message not sent.",
   notSentBody: "We could not reach the server. Your text is kept. Try again.",
   waitMinutes: "Please wait {n} {unit}.",
-  minute: "minute",
-  minutes: "minutes",
   oneAnHour: "You can send one message per hour. Your text is kept.",
   sendIn: "Send in {n} min",
   noMessages: "No messages yet",
@@ -85,8 +83,6 @@ export const settingsEn = {
   // moderate
   moderateIntro: "{n} open. Oldest first, so the longest wait is on top.",
   waitingDays: "waiting {n} {unit}",
-  day: "day",
-  days: "days",
   spam: "Spam",
   question: "Question",
   markSpam: "Mark as spam",
@@ -104,12 +100,12 @@ export const settingsEn = {
 export const settingsUk: Record<keyof typeof settingsEn, string> = {
   settingsTitle: "Налаштування",
   tabInterface: "інтерфейс",
-  tabLanguage: "мова", // draft
+  tabLanguage: "мова",
   tabOwn: "власні слова",
   tabSupport: "підтримка",
   tabGuide: "посібник",
   tabModerate: "модерація",
-  sections: "Розділи", // draft
+  sections: "Розділи",
   fontSize: "Розмір шрифту",
   small: "Малий",
   medium: "Середній",
@@ -119,73 +115,69 @@ export const settingsUk: Record<keyof typeof settingsEn, string> = {
   gold: "Золоті",
   minimalism: "Мінімалізм",
   minimalismHint: "У практиці лише підкреслення. Торкніться, щоб побачити причину.",
-  on: "Увімк.", // draft
+  on: "Увімк.",
   off: "Вимк.",
-  interfaceLanguage: "Мова інтерфейсу", // draft
-  translationsNote: "Переклади у Словнику завжди українською.", // draft
+  interfaceLanguage: "Мова інтерфейсу",
+  translationsNote: "Переклади у Словнику завжди українською.",
   contactDev: "Написати розробнику",
-  supportPlaceholder: "Напишіть питання або ідею", // draft
+  supportPlaceholder: "Напишіть питання або ідею",
   sendMessage: "Надіслати",
-  sending: "Надсилання…", // draft
+  sending: "Надсилання…",
   yourQuestions: "Ваші запитання",
   waitingAnswer: "Очікує відповіді",
   answered: "Відповідь отримано",
   developer: "Розробник",
-  messageSent: "Повідомлення надіслано", // draft
+  messageSent: "Повідомлення надіслано",
   messageSentBody: "Дякуємо. Наступне можна надіслати за годину.",
-  notSent: "Повідомлення не надіслано.", // draft
+  notSent: "Повідомлення не надіслано.",
   notSentBody: "Не вдалося зв’язатися з сервером. Ваш текст збережено. Спробуйте ще раз.",
   waitMinutes: "Зачекайте {n} {unit}.",
-  minute: "хвилину",
-  minutes: "хвилини", // plural form picked in code
   oneAnHour: "Можна надсилати одне повідомлення на годину. Ваш текст збережено.",
   sendIn: "Надіслати через {n} хв",
-  noMessages: "Повідомлень ще немає", // draft
-  guestSupport: "Увійдіть, щоб написати розробнику.", // draft
-  guestOwn: "Увійдіть, щоб керувати власними словами.", // draft
+  noMessages: "Повідомлень ще немає",
+  guestSupport: "Увійдіть, щоб написати розробнику.",
+  guestOwn: "Увійдіть, щоб керувати власними словами.",
   wordsOf40: "{n} / 40 слів",
   emptySet: "Порожній · 0 / 40 слів",
   createSet: "Створити набір",
   addWordFirst: "Спершу додайте слово до «{name}». Порожній набір може бути лише один.",
   setName: "Назва набору",
   nameInUse: "Ця назва вже використовується.",
-  nameEmpty: "Введіть назву набору.", // draft
+  nameEmpty: "Введіть назву набору.",
   createSetBtn: "Створити набір",
   cancel: "Скасувати",
-  addWord: "Додати слово", // draft
-  deleteSet: "Видалити набір", // draft
-  keepSet: "Залишити набір", // draft
-  rename: "Перейменувати", // draft
-  save: "Зберегти", // draft
-  setFull: "Набір заповнений. Створіть новий набір, щоб додавати слова далі.", // draft
-  setLimit: "Можна мати до 20 наборів.", // draft
-  deleteSetQ: "Видалити «{name}»?", // draft
-  deleteSetBody: "Набір і його слова ({n}) буде видалено. Скасувати це не можна.", // draft
-  addWordTitle: "Додати слово", // draft
-  editWord: "Редагувати слово", // draft
-  wordLabel: "Слово або фраза", // draft
-  definition: "Визначення", // draft
-  posOptional: "Частина мови (необов’язково)", // draft
-  synonymOptional: "Синонім (необов’язково)", // draft
-  saveWord: "Зберегти слово", // draft
-  deleteWord: "Видалити слово", // draft
-  deleteWordQ: "Видалити «{word}»?", // draft
-  deleteWordBody: "Слово буде видалено з Власних слів. Скасувати це не можна.", // draft
-  delete: "Видалити", // draft
-  keepWord: "Залишити слово", // draft
-  required: "Обов’язкове поле.", // draft
-  tooLong: "Картка вміщує до 1000 символів (слово й визначення).", // draft
-  posShortN: "ім.", // draft
-  posShortV: "дієсл.", // draft
-  posShortAdj: "прикм.", // draft
-  posShortAdv: "присл.", // draft
-  posShortOther: "інше", // draft
+  addWord: "Додати слово",
+  deleteSet: "Видалити набір",
+  keepSet: "Залишити набір",
+  rename: "Перейменувати",
+  save: "Зберегти",
+  setFull: "Набір заповнений. Створіть новий набір, щоб додавати слова далі.",
+  setLimit: "Можна мати до 20 наборів.",
+  deleteSetQ: "Видалити «{name}»?",
+  deleteSetBody: "Набір і його слова ({n}) буде видалено. Скасувати це не можна.",
+  addWordTitle: "Додати слово",
+  editWord: "Редагувати слово",
+  wordLabel: "Слово або фраза",
+  definition: "Визначення",
+  posOptional: "Частина мови (необов’язково)",
+  synonymOptional: "Синонім (необов’язково)",
+  saveWord: "Зберегти слово",
+  deleteWord: "Видалити слово",
+  deleteWordQ: "Видалити «{word}»?",
+  deleteWordBody: "Слово буде видалено з Власних слів. Скасувати це не можна.",
+  delete: "Видалити",
+  keepWord: "Залишити слово",
+  required: "Обов’язкове поле.",
+  tooLong: "Картка вміщує до 1000 символів (слово й визначення).",
+  posShortN: "ім.",
+  posShortV: "дієсл.",
+  posShortAdj: "прикм.",
+  posShortAdv: "присл.",
+  posShortOther: "інше",
   noSets: "Наборів ще немає",
   noSetsBody: "Створіть перший набір у налаштуваннях. Назвіть як завгодно, наприклад English B2.",
   moderateIntro: "{n} відкритих. Найстаріші зверху: вони чекають найдовше.",
   waitingDays: "очікує {n} {unit}",
-  day: "день",
-  days: "дні", // plural form picked in code
   spam: "Спам",
   question: "Запитання",
   markSpam: "Позначити як спам",
@@ -194,8 +186,8 @@ export const settingsUk: Record<keyof typeof settingsEn, string> = {
   yourAnswer: "Ваша відповідь",
   sendAnswer: "Надіслати відповідь",
   answerReturns: "Відповідь одразу повернеться користувачеві.",
-  allAnswered: "На всі запитання відповіли", // draft
-  newQuestions: "Нові запитання з’являться тут, найстаріші зверху.", // draft
+  allAnswered: "На всі запитання відповіли",
+  newQuestions: "Нові запитання з’являться тут, найстаріші зверху.",
   userN: "Користувач {n}",
-  alreadyAnswered: "На це запитання вже відповів хтось інший.", // draft
+  alreadyAnswered: "На це запитання вже відповів хтось інший.",
 };

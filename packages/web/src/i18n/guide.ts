@@ -2,7 +2,7 @@ import type { Lang } from "./strings";
 
 export type GuideSection = { title: string; items: string[] };
 
-// Text of the Guide tab; Ukrainian is the approved design copy. The Moderate section is drafted for Ukrainian.
+// Text of the Guide tab; Ukrainian matches the guide cards (UAMore, UADesktopMore).
 const user: Record<Lang, GuideSection[]> = {
   en: [
     { title: "Account", items: ["Guests can read this guide and open Settings.", "Log in to save progress."] },
