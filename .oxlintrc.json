@@ -1,0 +1,144 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2024": true
+  },
+  "rules": {
+    "no-unused-vars": "warn",
+    "no-console": [
+      "warn",
+      {
+        "allow": ["warn", "error", "info"]
+      }
+    ],
+    "eqeqeq": "error",
+    "import/no-duplicates": "error",
+    "import/no-cycle": "error",
+    "react/jsx-key": "error",
+    "react/jsx-no-useless-fragment": "warn",
+    "react/no-danger": "warn",
+    "react/no-direct-mutation-state": "error",
+    "react/self-closing-comp": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-multi-comp": "error",
+    "typescript/no-explicit-any": "warn",
+    "max-params": [
+      "error",
+      {
+        "max": 3
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "**/*.spec.{ts,tsx,js,jsx}",
+        "**/*.test.{ts,tsx,js,jsx}",
+        "**/*.e2e-spec.{ts,tsx,js,jsx}",
+        "**/tests/**",
+        "**/test/**"
+      ],
+      "rules": {
+        "typescript/no-explicit-any": "off",
+        "react/no-multi-comp": "off",
+        "max-params": "off"
+      }
+    },
+    {
+      "files": ["packages/web/**/*.{ts,tsx,js,jsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@glossa/backend",
+                  "@glossa/backend/**",
+                  "prisma",
+                  "@prisma/**",
+                  "@nestjs/**"
+                ],
+                "message": "Frontend cannot directly import backend, NestJS, or Prisma code. Access data via HTTP API clients."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/backend/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react-dom",
+                  "react-router",
+                  "react-router/**",
+                  "@glossa/web",
+                  "@glossa/web/**"
+                ],
+                "message": "Backend cannot import frontend or React libraries."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/backend/**/*.controller.ts"],
+      "rules": {
+        "max-params": "off",
+        "typescript/explicit-function-return-type": [
+          "error",
+          {
+            "allowExpressions": true
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react-dom",
+                  "react-router",
+                  "react-router/**",
+                  "@glossa/web",
+                  "@glossa/web/**"
+                ],
+                "message": "Backend cannot import frontend or React libraries."
+              },
+              {
+                "group": [
+                  "**/prisma.service",
+                  "**/prisma.module",
+                  "../**/prisma.service",
+                  "../**/prisma.module",
+                  "../../**/prisma.service",
+                  "../../**/prisma.module"
+                ],
+                "message": "Controllers must not import PrismaService directly. Go through a service."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.vite/**",
+    "**/coverage/**"
+  ]
+}
