@@ -4,7 +4,7 @@ import { Icon } from "./Icon";
 import { usePrefs } from "../prefs";
 
 // Page frame: back button, centred title, content column (640 on tablets, wide on desktop).
-export function Screen({ title, back = "/", wide = false, children }: { title?: string; back?: string; wide?: boolean; children: ReactNode }) {
+export function Screen({ title, back = "/", wide = false, right, children }: { title?: string; back?: string; wide?: boolean; right?: ReactNode; children: ReactNode }) {
   const go = useNavigate();
   const { t } = usePrefs();
   return (
@@ -18,7 +18,7 @@ export function Screen({ title, back = "/", wide = false, children }: { title?: 
           <Icon name="back" />
         </button>
         <h1 className="text-center text-xl font-semibold text-label">{title}</h1>
-        <span />
+        <div className="flex justify-end">{right}</div>
       </header>
       <main className={`mx-auto w-full px-4 pb-8 pt-4 ${wide ? "max-w-[69rem] lg:px-8" : "max-w-[40rem]"}`}>{children}</main>
     </div>

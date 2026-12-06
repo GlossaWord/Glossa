@@ -1,6 +1,8 @@
 // shortcut: in-browser mock with plaintext passwords in localStorage; replace with fetch calls to the NestJS API when /auth and /lessons exist.
 import { ApiError, type Api, type Lesson, type Mode, type Question, type SentenceResult } from "./types";
 import { BANK, UK, type Entry } from "./bank";
+import { email } from "./session";
+import { settingsMock } from "./mockSettings";
 
 const COUNT: Record<Mode, number> = { easy: 50, hard: 25 };
 const wordCount = (mode: Mode, n: number) =>
@@ -10,7 +12,6 @@ type Progress = Record<Mode, Record<number, number>>;
 const delay = () => new Promise((r) => setTimeout(r, 150));
 
 const users = (): Record<string, string> => JSON.parse(localStorage.getItem("mock:users") ?? "{}");
-const email = () => localStorage.getItem("mock:session") ?? "";
 const progress = (): Progress =>
   JSON.parse(localStorage.getItem(`mock:progress:${email()}`) ?? '{"easy":{},"hard":{}}');
 
@@ -75,6 +76,7 @@ const token = (e: string) => {
 };
 
 export const mockApi: Api = {
+  ...settingsMock,
   async login(e, password) {
     await delay();
     if (users()[e] !== password) throw new ApiError(401);
@@ -122,7 +124,7 @@ export const mockApi: Api = {
   async vocabularySets() {
     await delay();
     return {
-      ownSets: 0,
+      ownSets: (await settingsMock.ownSets()).length,
       sets: Array.from({ length: 25 }, (_, i) => ({ id: i + 1, number: i + 1, wordCount: wordCount("hard", i + 1) })),
     };
   },

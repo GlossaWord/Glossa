@@ -1,8 +1,11 @@
 export type Lang = "en" | "uk";
 
 // Ukrainian strings marked "draft" were written for the app, not taken from the approved design cards.
+import { settingsEn, settingsUk } from "./settings";
+
 export const strings = {
   en: {
+    ...settingsEn,
     guide: "Guide",
     logIn: "Log in",
     logOut: "Log out",
@@ -80,6 +83,8 @@ export const strings = {
     posv: "verb",
     posadj: "adjective",
     posn: "noun",
+    posadv: "adverb",
+    posother: "other",
     synonyms: "Synonyms",
     ukrainian: "Ukrainian",
     swipe: "swipe",
@@ -105,6 +110,7 @@ export const strings = {
     language: "Language",
   },
   uk: {
+    ...settingsUk,
     guide: "Посібник",
     logIn: "Увійти",
     logOut: "Вийти",
@@ -154,7 +160,7 @@ export const strings = {
     lockedTitle: "Цей урок закрито", // draft
     lockedRule: "Пройдіть {prev} принаймні з 1 серцем, щоб відкрити {lesson}.", // draft
     goTo: "До: {lesson}", // draft
-    backToLessons: "До уроків", // draft
+    backToLessons: "Назад до уроків",
     loadFailed: "Не вдалося з'єднатися з Glossa", // draft
     loadFailedHint: "Перевірте з'єднання й спробуйте ще раз.", // draft
     retry: "Повторити", // draft
@@ -166,20 +172,22 @@ export const strings = {
     leaveQuiz: "Вийти з вікторини", // draft
     wrongStatus: "Неправильно. Ви втратили серце. Таймер іде.",
     wrongLabel: "Неправильно: {word}. {definition}", // draft
-    lessonCompleted: "Урок пройдено", // draft
-    completedNext: "{lesson}: пройдено. {next} тепер відкрито.", // draft
-    completedPlain: "{lesson}: пройдено.", // draft
+    lessonCompleted: "Урок пройдено",
+    completedNext: "{lesson} пройдено. {next} тепер відкрито.",
+    completedPlain: "{lesson} пройдено.",
     outOfHearts: "Серця закінчились", // draft
     outOfHeartsBody: "Ви зробили 3 помилки. Прогрес цієї спроби скасовано.", // draft
-    timeUp: "Час вийшов", // draft
-    timeUpBody: "20 секунд на це слово минули. Прогрес цієї спроби скасовано.", // draft
-    retryLesson: "Спробувати ще", // draft
+    timeUp: "Час вичерпано",
+    timeUpBody: "20 секунд на це слово минуло. Прогрес цієї спроби скасовано.",
+    retryLesson: "Спробувати знову",
     saveFailed: "Не вдалося зберегти результат", // draft
     saveFailedHint: "Ваші серця збережено на цьому екрані. Спробуйте ще раз.", // draft
     doYouKnow: "ЧИ ЗНАЄТЕ ВИ",
     posv: "дієслово",
     posadj: "прикметник", // draft
     posn: "іменник", // draft
+    posadv: "прислівник", // draft
+    posother: "інше", // draft
     synonyms: "Синоніми",
     ukrainian: "Переклад",
     swipe: "змах",

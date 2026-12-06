@@ -7,6 +7,7 @@ import { usePrefs } from "../prefs";
 type Props = {
   to: string;
   number: number;
+  icon?: string; // replaces the number in the badge (own sets use their first letter)
   title: string;
   meta: string;
   state?: "open" | "done" | "locked";
@@ -16,7 +17,7 @@ type Props = {
 };
 
 // One row for lessons and sets: number badge, title, word count, and a state word (never colour alone).
-export function LessonRow({ to, number, title, meta, state = "open", hearts = 0, current }: Props) {
+export function LessonRow({ to, number, icon, title, meta, state = "open", hearts = 0, current }: Props) {
   const { t } = usePrefs();
   const locked = state === "locked";
   return (
@@ -27,7 +28,7 @@ export function LessonRow({ to, number, title, meta, state = "open", hearts = 0,
         locked ? "border-transparent bg-disabled-bg text-disabled-text" : "border-border bg-card text-text [@media(hover:hover)]:hover:bg-card-hover"
       } ${current ? "outline-2 -outline-offset-2 outline-accent-on-card" : ""}`}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-current text-sm font-semibold">{number === 0 ? <Icon name="sheet" size={18} /> : number}</span>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border-[1.5px] border-current text-sm font-semibold">{icon ?? (number === 0 ? <Icon name="sheet" size={18} /> : number)}</span>
       <span className="flex-1 lg:flex-none">
         <span className="block font-semibold">{title}</span>
         <span className="block text-sm">{meta}</span>

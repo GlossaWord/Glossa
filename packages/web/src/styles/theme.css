@@ -86,9 +86,10 @@
 }
 
 /* Proportional scaling above 1440 px: size everything in rem. */
-html { font-size: 16px; }
+/* --fs is the font-size setting (small .875, medium 1, large 1.125); set in prefs.tsx. */
+html { font-size: calc(16px * var(--fs, 1)); }
 @media (min-width: 1440px) {
-  html { font-size: max(16px, min(calc(100vw / 90), calc(100vh / 51.25))); }
+  html { font-size: calc(max(16px, min(calc(100vw / 90), calc(100vh / 51.25))) * var(--fs, 1)); }
 }
 
 /* Hover only for mouse; reduced motion respected everywhere. */

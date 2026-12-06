@@ -4,7 +4,9 @@ import { useAuth } from "./auth";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import LessonGate from "./pages/LessonGate";
-import Placeholder from "./pages/Placeholder";
+import OwnDeck from "./pages/OwnDeck";
+import OwnSets from "./pages/OwnSets";
+import Settings from "./pages/Settings";
 import PracticeRun from "./pages/PracticeRun";
 import PracticeLessons from "./pages/PracticeLessons";
 import QuizLessons from "./pages/QuizLessons";
@@ -25,12 +27,12 @@ export default function App() {
       <Route path="/quiz" element={<Private><QuizLessons /></Private>} />
       <Route path="/quiz/:mode/:n" element={<Private><LessonGate /></Private>} />
       <Route path="/vocabulary" element={<Private><VocabSets /></Private>} />
+      <Route path="/settings" element={<Settings />} />
+      <Route path="/vocabulary/own" element={<Private><OwnSets /></Private>} />
+      <Route path="/vocabulary/own/:id" element={<Private><OwnDeck /></Private>} />
       <Route path="/vocabulary/sets/:id" element={<Private><VocabDeck /></Private>} />
       <Route path="/practice" element={<Private><PracticeLessons /></Private>} />
       <Route path="/practice/:n" element={<Private><PracticeRun /></Private>} />
-      {["settings", "vocabulary/own"].map((p) => (
-        <Route key={p} path={`/${p}`} element={<Private><Placeholder title={p.split("/")[0]} /></Private>} />
-      ))}
     </Routes>
   );
 }
