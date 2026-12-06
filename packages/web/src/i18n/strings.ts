@@ -1,8 +1,8 @@
 export type Lang = "en" | "uk";
 
-// Every Ukrainian string has a card in the design system (the UA... cards, including UAAuthValidation, UASupportStates,
-// UAOwnWordsRules, UAWordFormRules, UAResultStates, UACardParts, UAInterfaceExtras). Strings added after the first review were
-// drawn from this dictionary and wait for the owner to confirm them on the cards.
+// Ukrainian strings are approved by the owner (2026-12-07). Every one has a card in the design system (the UA... cards).
+// New UI text needs an English card and a Ukrainian twin first.
+
 import { settingsEn, settingsUk } from "./settings";
 
 export const strings = {

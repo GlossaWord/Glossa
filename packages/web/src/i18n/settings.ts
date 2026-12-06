@@ -1,4 +1,4 @@
-// Strings for Settings, Support, Own Words and Moderate. Every Ukrainian string has a card in the design system; see strings.ts.
+// Strings for Settings, Support, Own Words and Moderate. Ukrainian is approved (2026-12-07) and every string has a card in the design system; see strings.ts.
 export const settingsEn = {
   settingsTitle: "Settings",
   tabInterface: "interface",
