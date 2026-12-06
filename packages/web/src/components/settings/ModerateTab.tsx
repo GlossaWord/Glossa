@@ -1,0 +1,109 @@
+import { useState } from "react";
+import { api, ApiError, type Ticket } from "../../api";
+import { useAsync } from "../../hooks/useAsync";
+import { daysSince, fmtDate, ukForm } from "../../lib";
+import { usePrefs } from "../../prefs";
+import { Banner } from "../Banner";
+import { Button } from "../Button";
+import { TextArea } from "../Field";
+import { Icon } from "../Icon";
+import { LoadError } from "../LoadError";
+import { SkeletonRows } from "../Skeleton";
+import { Spinner } from "../Spinner";
+
+// Moderators answer every question; spam is flagged, never declined. The answer goes back to the user at once.
+export function ModerateTab() {
+  const { t, lang } = usePrefs();
+  const [version, setVersion] = useState(0);
+  const { state, retry } = useAsync(() => api.openTickets(), [version]);
+  const [pickedId, setPickedId] = useState<number | null>(null);
+  const [reply, setReply] = useState("");
+  const [spam, setSpam] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState(false);
+
+  const waiting = (iso: string) => {
+    const d = daysSince(iso);
+    const unit = lang === "uk" ? ukForm(d, "день", "дні", "днів") : d === 1 ? "day" : "days";
+    return t("waitingDays", { n: d, unit });
+  };
+
+  if (state.status === "loading") return <SkeletonRows n={4} />;
+  if (state.status === "error") return <LoadError onRetry={retry} />;
+  const tickets = state.data;
+  const picked: Ticket | undefined = tickets.find((x) => x.id === pickedId);
+
+  const choose = (x: Ticket | null) => { setPickedId(x?.id ?? null); setReply(""); setSpam(x?.isSpam ?? false); };
+
+  async function send() {
+    if (!picked) return;
+    setBusy(true);
+    try {
+      await api.answerTicket(picked.id, reply.trim(), spam);
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 409)) { setBusy(false); return; }
+      setNotice(true); // someone else answered first: the row disappears with a notice
+    }
+    setBusy(false);
+    choose(null);
+    setVersion((v) => v + 1);
+  }
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <div className={picked ? "hidden lg:block" : ""}>
+        {notice && <div className="mb-3"><Banner title={t("alreadyAnswered")} /></div>}
+        {tickets.length === 0 ? (
+          <div className="py-8 text-center">
+            <h2 className="text-xl font-bold text-label">{t("allAnswered")}</h2>
+            <p className="mt-1 text-text-muted">{t("newQuestions")}</p>
+          </div>
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-text-muted">{t("moderateIntro", { n: tickets.length })}</p>
+            <ul className="flex flex-col gap-3">
+              {tickets.map((x) => (
+                <li key={x.id}>
+                  <button
+                    onClick={() => choose(x)}
+                    aria-current={x.id === pickedId}
+                    className={`w-full rounded-md border-[1.5px] p-3 text-left ${x.id === pickedId ? "border-accent-on-card bg-select-bg text-on-select" : "border-border bg-card text-text"}`}
+                  >
+                    <span className="flex justify-between gap-2 text-sm">
+                      <span>{fmtDate(x.createdAt, lang)} · {waiting(x.createdAt)}</span>
+                      {x.isSpam && <span className="inline-flex items-center gap-1 font-semibold"><Icon name="alert" size={16} />{t("spam")}</span>}
+                    </span>
+                    <span className="mt-1 block">{x.body}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+
+      {picked && (
+        <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex flex-col gap-4">
+          <section className="rounded-md border-[1.5px] border-border bg-card p-4 text-text">
+            <p className="text-sm font-semibold text-text-muted">{t("question")} · {waiting(picked.createdAt)}</p>
+            <p className="text-sm text-text-muted">{t("userN", { n: picked.userLabel })} · {fmtDate(picked.createdAt, lang)}</p>
+            <p className="mt-2 text-lg">{picked.body}</p>
+          </section>
+          <label className="flex items-start gap-3 text-text">
+            <input type="checkbox" checked={spam} onChange={(e) => setSpam(e.target.checked)} className="mt-1 size-5 accent-[var(--accent-on-card)]" />
+            <span>
+              <span className="block font-semibold">{t("markSpam")}</span>
+              <span className="block text-sm text-text-muted">{spam ? t("spamMarked") : t("spamHint")}</span>
+            </span>
+          </label>
+          <TextArea label={t("yourAnswer")} value={reply} readOnly={busy} onChange={(e) => setReply(e.target.value)} />
+          <Button variant="primary" type="submit" disabled={busy || !reply.trim()} className="flex items-center justify-center gap-2">
+            {busy && <Spinner />}{t("sendAnswer")}
+          </Button>
+          <p className="text-center text-sm text-text-muted">{t("answerReturns")}</p>
+          <Button type="button" className="lg:hidden" onClick={() => choose(null)}>{t("back")}</Button>
+        </form>
+      )}
+    </div>
+  );
+}

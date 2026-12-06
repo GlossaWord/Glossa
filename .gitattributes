@@ -1,0 +1,7 @@
+# Store text as LF in the repository; each OS checks out its own line endings.
+* text=auto
+*.woff2 binary
+*.woff binary
+*.png binary
+*.jpg binary
+*.ico binary

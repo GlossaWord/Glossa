@@ -1,0 +1,31 @@
+import { usePrefs } from "../../prefs";
+import { Segmented } from "../Segmented";
+import { Switch } from "../Switch";
+
+const Group = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <section className="flex flex-col gap-2">
+    <h2 className="text-sm font-semibold text-text-muted">{label}</h2>
+    {children}
+  </section>
+);
+
+export function InterfaceTab() {
+  const { t, theme, setTheme, fontSize, setFontSize, heartColor, setHeartColor, minimalism, setMinimalism } = usePrefs();
+  return (
+    <div className="flex flex-col gap-6">
+      <Group label={t("theme")}>
+        <Segmented value={theme} onChange={setTheme} options={[{ value: "dark-royal", label: "Dark Royal" }, { value: "light-aqua", label: "Light Aqua" }]} />
+      </Group>
+      <Group label={t("fontSize")}>
+        <Segmented value={fontSize} onChange={setFontSize} options={[{ value: "small", label: t("small") }, { value: "medium", label: t("medium") }, { value: "large", label: t("large") }]} />
+      </Group>
+      <Group label={t("hearts")}>
+        <Segmented value={heartColor} onChange={setHeartColor} options={[{ value: "red", label: t("red") }, { value: "gold", label: t("gold") }]} />
+      </Group>
+      <Group label={t("minimalism")}>
+        <p className="text-sm text-text">{t("minimalismHint")}</p>
+        <Switch checked={minimalism} onChange={setMinimalism} label={t("minimalism")} />
+      </Group>
+    </div>
+  );
+}
