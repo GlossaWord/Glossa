@@ -87,6 +87,20 @@ export const strings = {
     nextWord: "Next word",
     keyHint: "Drag the card or use the arrow keys. Space flips it.",
     flipCard: "Flip card",
+    writeTwo: 'Write two sentences with "{word}".',
+    sentenceN: "Sentence {n}",
+    checkBtn: "Check my sentences",
+    checkingBtn: "Checking…",
+    checkingLong: "Checking your sentences…",
+    tryAgain: "Try again",
+    timeoutTitle: "Checking took too long.",
+    timeoutBody: "The AI service did not answer in time, or the daily limit is used up. Your sentences are saved below.",
+    checkAgain: "Check again",
+    wordWheel: "Words",
+    showWhy: "Show explanation",
+    okLabel: "Correct",
+    errLabel: "Needs a fix",
+    finished: "Lesson finished",
     theme: "Theme",
     language: "Language",
   },
@@ -173,6 +187,20 @@ export const strings = {
     nextWord: "Наступне слово",
     keyHint: "Перетягніть картку або користуйтеся стрілками. Пробіл перегортає її.", // draft
     flipCard: "Перегорнути картку", // draft
+    writeTwo: 'Напишіть два речення зі словом "{word}".',
+    sentenceN: "Речення {n}",
+    checkBtn: "Перевірити речення",
+    checkingBtn: "Перевірка…", // draft
+    checkingLong: "Перевіряємо ваші речення…", // draft
+    tryAgain: "Спробувати ще раз",
+    timeoutTitle: "Перевірка тривала надто довго.",
+    timeoutBody: "Сервіс ШІ не відповів вчасно, або денний ліміт вичерпано. Ваші речення збережено нижче.",
+    checkAgain: "Перевірити ще раз",
+    wordWheel: "Слова", // draft
+    showWhy: "Показати пояснення", // draft
+    okLabel: "Правильно", // draft
+    errLabel: "Потрібно виправити", // draft
+    finished: "Урок завершено", // draft
     theme: "Тема",
     language: "Мова",
   },

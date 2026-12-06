@@ -1,0 +1,142 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { api, ApiError, type PracticeWord, type SentenceResult } from "../api";
+import { useAsync } from "../hooks/useAsync";
+import { usePrefs } from "../prefs";
+import { Banner } from "../components/Banner";
+import { Button } from "../components/Button";
+import { LoadError } from "../components/LoadError";
+import { Screen } from "../components/Screen";
+import { Spinner } from "../components/Spinner";
+import { Underlined, Verdict } from "../components/Underlined";
+import { WordWheel } from "../components/WordWheel";
+
+type Phase = "write" | "checking" | "results" | "failed";
+const LIMIT_MS = 20000; // the app waits at most 20 s for the check
+
+const draftKey = (lesson: number, id: number) => `practice:${lesson}:${id}`;
+const loadDraft = (k: string): [string, string] => {
+  try { return JSON.parse(sessionStorage.getItem(k) ?? "") as [string, string]; } catch { return ["", ""]; }
+};
+
+function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
+  const { t, lang, minimalism } = usePrefs();
+  const go = useNavigate();
+  const [index, setIndex] = useState(0);
+  const [text, setText] = useState<[string, string]>(() => loadDraft(draftKey(lesson, words[0].id)));
+  const [phase, setPhase] = useState<Phase>("write");
+  const [results, setResults] = useState<[SentenceResult, SentenceResult] | null>(null);
+  const [open, setOpen] = useState<number | null>(null); // Minimalism: which sentence shows its explanation
+  const word = words[index];
+  const title = `${t("practice")} · ${t("easy")} ${lesson}`;
+
+  useEffect(() => { sessionStorage.setItem(draftKey(lesson, word.id), JSON.stringify(text)); }, [lesson, word.id, text]);
+
+  function pick(i: number) {
+    setIndex(i);
+    setText(loadDraft(draftKey(lesson, words[i].id)));
+    setPhase("write");
+    setResults(null);
+    setOpen(null);
+  }
+
+  async function check() {
+    setPhase("checking");
+    try {
+      const limit = new Promise<never>((_, rej) => setTimeout(() => rej(new ApiError(504)), LIMIT_MS));
+      setResults(await Promise.race([api.checkSentences(word.word, text, lang), limit]));
+      setPhase("results");
+    } catch {
+      setPhase("failed"); // timeout, daily limit or offline: the drafts stay
+    }
+  }
+
+  const busy = phase === "checking";
+  const ready = text[0].trim() && text[1].trim();
+  const last = index === words.length - 1;
+
+  return (
+    <Screen title={title} back="/practice" wide>
+      <div className="mx-auto max-w-[60rem]">
+        <WordWheel words={words.map((w) => w.word)} index={index} onPick={pick} disabled={busy} />
+
+        {phase === "results" && results ? (
+          <>
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              {results.map((r, i) => (
+                <section key={i} className="rounded-lg border-[1.5px] border-border bg-card p-5 text-lg leading-7 text-text">
+                  {minimalism ? (
+                    <>
+                      <button
+                        aria-expanded={open === i}
+                        aria-label={`${t("showWhy")}: ${text[i]}`}
+                        onClick={() => setOpen(open === i ? null : i)}
+                        className="text-left"
+                      >
+                        <Underlined text={text[i]} result={r} />
+                      </button>
+                      {open === i && <Verdict result={r} />}
+                    </>
+                  ) : (
+                    <>
+                      <Underlined text={text[i]} result={r} />
+                      <Verdict result={r} />
+                    </>
+                  )}
+                </section>
+              ))}
+            </div>
+            <div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-3">
+              <Button variant="primary" onClick={() => { setPhase("write"); setResults(null); setOpen(null); }}>{t("tryAgain")}</Button>
+              <Button onClick={() => (last ? go("/practice") : pick(index + 1))}>{last ? t("backToLessons") : t("nextWord")}</Button>
+            </div>
+          </>
+        ) : (
+          <div className="mt-4 flex flex-col gap-4">
+            {!minimalism && <p className="font-semibold text-text">{t("writeTwo", { word: word.word })}</p>}
+            {phase === "failed" && <Banner title={t("timeoutTitle")}>{t("timeoutBody")}</Banner>}
+            <div className="grid gap-4 lg:grid-cols-2">
+              {[0, 1].map((i) => (
+                <label key={i} className="flex flex-col gap-1 text-sm font-semibold text-text">
+                  {t("sentenceN", { n: i + 1 })}
+                  <textarea
+                    readOnly={busy}
+                    value={text[i]}
+                    onChange={(e) => setText(i === 0 ? [e.target.value, text[1]] : [text[0], e.target.value])}
+                    className="min-h-28 resize-none rounded-sm border-[1.5px] border-border bg-bg p-3 text-lg font-normal leading-7 text-text focus:border-2 focus:border-focus focus:outline-none"
+                  />
+                </label>
+              ))}
+            </div>
+            {busy ? (
+              <p role="status" className="flex items-center justify-center gap-2 text-text-muted"><Spinner />{t("checkingLong")}</p>
+            ) : null}
+            <Button variant="primary" disabled={busy || !ready} onClick={check} className="mx-auto w-full max-w-md">
+              {busy ? t("checkingBtn") : phase === "failed" ? t("checkAgain") : t("checkBtn")}
+            </Button>
+          </div>
+        )}
+      </div>
+    </Screen>
+  );
+}
+
+// /practice/:n — words of an Easy lesson that is available for practice; the lesson list sends here.
+export default function PracticeRun() {
+  const n = Number(useParams().n);
+  const { state, retry } = useAsync(() => api.practiceWords(n), [n]);
+  const { t } = usePrefs();
+  if (state.status === "ok") return <Run key={n} lesson={n} words={state.data.words} />;
+  const title = `${t("practice")} · ${t("easy")} ${n || ""}`;
+  return (
+    <Screen title={title} back="/practice">
+      {state.status === "loading" && <div aria-busy="true" className="mx-auto mt-4 h-52 max-w-xl rounded-lg border-[1.5px] border-border bg-card opacity-60" />}
+      {state.status === "error" &&
+        (state.error instanceof ApiError && (state.error.status === 403 || state.error.status === 404) ? (
+          <p className="py-12 text-center text-text-muted">{t("lockedTitle")}</p>
+        ) : (
+          <LoadError onRetry={retry} />
+        ))}
+    </Screen>
+  );
+}

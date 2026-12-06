@@ -22,6 +22,10 @@ export type QuizResult = { bestHearts: number; next: { mode: Mode; number: numbe
 export type Pos = "v" | "adj" | "n";
 export type Card = { id: number; word: string; definition: string; pos?: Pos; synonyms: string[]; translation?: string };
 
+export type PracticeWord = { id: number; word: string };
+// Per sentence: ok flag, explanation in the UI language, and the part to underline (whole sentence when absent).
+export type SentenceResult = { ok: boolean; message: string; range?: [number, number] };
+
 export type VocabSet = { id: number; number: number; wordCount: number };
 
 export class ApiError extends Error {
@@ -43,5 +47,7 @@ export interface Api {
   submitResult(mode: Mode, number: number, hearts: number): Promise<QuizResult>; // best_hearts = max(old, new)
   vocabularySets(): Promise<{ sets: VocabSet[]; ownSets: number }>;
   vocabularySet(id: number): Promise<{ number: number; cards: Card[] }>; // 404 when there is no such set
+  practiceWords(lesson: number): Promise<{ lesson: Lesson; words: PracticeWord[] }>; // 403 when not available for practice
+  checkSentences(word: string, sentences: [string, string], lang: "en" | "uk"): Promise<[SentenceResult, SentenceResult]>; // 504 timeout, 429 daily limit
   practiceLessons(): Promise<Lesson[]>;
 }

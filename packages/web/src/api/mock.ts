@@ -1,5 +1,5 @@
 // shortcut: in-browser mock with plaintext passwords in localStorage; replace with fetch calls to the NestJS API when /auth and /lessons exist.
-import { ApiError, type Api, type Lesson, type Mode, type Question } from "./types";
+import { ApiError, type Api, type Lesson, type Mode, type Question, type SentenceResult } from "./types";
 import { BANK, UK, type Entry } from "./bank";
 
 const COUNT: Record<Mode, number> = { easy: 50, hard: 25 };
@@ -40,6 +40,33 @@ function question(e: Entry, id: number): Question {
   const others = shuffle(BANK.filter((b) => b.w !== e.w && b.pos === e.pos)).slice(0, 3);
   const options = shuffle([e, ...others]).map((o) => ({ word: o.w, definition: o.def }));
   return { id, word: e.w, definition: e.def, synonym: e.syn, options };
+}
+
+// shortcut: mock heuristics standing in for LocalPrecheck + Gemini. A sentence containing "timeout" or "quota" fails like the real service can.
+function checkOne(word: string, text: string, lang: "en" | "uk"): SentenceResult {
+  const uk = lang === "uk";
+  const s = text.trim();
+  if (/timeout/i.test(s)) throw new ApiError(504);
+  if (/quota/i.test(s)) throw new ApiError(429);
+  const fail = (en: string, ukr: string): SentenceResult => ({ ok: false, message: uk ? ukr : en });
+  if (s.split(/\s+/).length < 4) return fail("Too short: write a full sentence of at least 4 words.", "Закоротко: напишіть повне речення щонайменше з 4 слів.");
+  const stem = word.toLowerCase().slice(0, Math.max(4, word.length - 3));
+  if (!s.toLowerCase().includes(stem)) return fail(`Use the word "${word}" in this sentence.`, `Використайте слово "${word}" у цьому реченні.`);
+  if (!/^[A-Z]/.test(s)) return fail("Start the sentence with a capital letter.", "Почніть речення з великої літери.");
+  if (!/[.!?]$/.test(s)) return fail("End the sentence with a full stop.", "Закінчіть речення крапкою.");
+  const m = /\b(rules|policies|measures|steps)\s+(\w+)s\b/i.exec(s);
+  if (m) {
+    const at = m.index + m[0].length - m[2].length - 1;
+    const verb = m[2];
+    return {
+      ok: false,
+      range: [at, at + verb.length + 1],
+      message: uk
+        ? `Граматика: «${m[1]}» — множина, тому «${verb}», а не «${verb}s».`
+        : `Grammar: "${m[1]}" is plural, so use "${verb}", not "${verb}s".`,
+    };
+  }
+  return { ok: true, message: uk ? "Правильно. Природно й точно." : "Correct. Natural and precise." };
 }
 
 const token = (e: string) => {
@@ -109,6 +136,18 @@ export const mockApi: Api = {
       return { id: i + 1, word: e.w, definition: e.def, pos: e.pos, synonyms: [e.syn], translation: UK[e.w] };
     });
     return { number: id, cards };
+  },
+  async practiceWords(n) {
+    const open = await mockApi.practiceLessons();
+    const l = open.find((x) => x.number === n);
+    if (!l) throw new ApiError(n >= 1 && n <= COUNT.easy ? 403 : 404);
+    const start = (n * 7) % BANK.length;
+    const words = Array.from({ length: Math.min(l.wordCount, BANK.length) }, (_, i) => ({ id: i + 1, word: BANK[(start + i) % BANK.length].w }));
+    return { lesson: l, words };
+  },
+  async checkSentences(word, sentences, lang) {
+    await new Promise((r) => setTimeout(r, 900));
+    return [checkOne(word, sentences[0], lang), checkOne(word, sentences[1], lang)];
   },
   // Completed Easy lessons, plus the Easy pair that a completed Hard lesson opens (Hard k -> Easy 2k-1 and 2k).
   async practiceLessons() {

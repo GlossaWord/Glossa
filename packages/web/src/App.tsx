@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import LessonGate from "./pages/LessonGate";
 import Placeholder from "./pages/Placeholder";
+import PracticeRun from "./pages/PracticeRun";
 import PracticeLessons from "./pages/PracticeLessons";
 import QuizLessons from "./pages/QuizLessons";
 import Register from "./pages/Register";
@@ -26,7 +27,8 @@ export default function App() {
       <Route path="/vocabulary" element={<Private><VocabSets /></Private>} />
       <Route path="/vocabulary/sets/:id" element={<Private><VocabDeck /></Private>} />
       <Route path="/practice" element={<Private><PracticeLessons /></Private>} />
-      {["settings", "vocabulary/own", "practice/:n"].map((p) => (
+      <Route path="/practice/:n" element={<Private><PracticeRun /></Private>} />
+      {["settings", "vocabulary/own"].map((p) => (
         <Route key={p} path={`/${p}`} element={<Private><Placeholder title={p.split("/")[0]} /></Private>} />
       ))}
     </Routes>
