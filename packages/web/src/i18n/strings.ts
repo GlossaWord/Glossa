@@ -122,7 +122,7 @@ export const strings = {
     settings: "Налаштування",
     back: "Назад",
     soon: "Цей екран буде наступним.",
-    authTagline: "Вивчайте англійську лексику C1.", // draft
+    authTagline: "Вивчайте лексику C1.",
     email: "Електронна пошта", // draft
     password: "Пароль", // draft
     passwordNew: "Пароль (від 8 символів)", // draft
@@ -161,9 +161,9 @@ export const strings = {
     lockedRule: "Пройдіть {prev} принаймні з 1 серцем, щоб відкрити {lesson}.", // draft
     goTo: "До: {lesson}", // draft
     backToLessons: "Назад до уроків",
-    loadFailed: "Не вдалося з'єднатися з Glossa", // draft
+    loadFailed: "Немає зв’язку з Glossa",
     loadFailedHint: "Перевірте з'єднання й спробуйте ще раз.", // draft
-    retry: "Повторити", // draft
+    retry: "Спробувати знову",
     heartsOf: "{n} із 3 сердець", // draft
     lessonBuilt: "Екран уроку буде наступним.", // draft
     synPrefix: "С:",
@@ -198,7 +198,7 @@ export const strings = {
     writeTwo: 'Напишіть два речення зі словом "{word}".',
     sentenceN: "Речення {n}",
     checkBtn: "Перевірити речення",
-    checkingBtn: "Перевірка…", // draft
+    checkingBtn: "Перевіряємо…",
     checkingLong: "Перевіряємо ваші речення…", // draft
     tryAgain: "Спробувати ще раз",
     timeoutTitle: "Перевірка тривала надто довго.",

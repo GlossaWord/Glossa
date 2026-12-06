@@ -48,14 +48,22 @@ const moderate: Record<Lang, GuideSection> = {
     "Answer every question, spam too. If it looks like spam, tick Mark as spam, then still answer it. There is no decline.",
     "You can send your own questions on the Support page like any user.",
   ] },
-  uk: { title: "Модерація", items: [ // draft
-    "Модерація йде після Підтримки в меню розділів.",
-    "Вона показує відкриті запитання, найстаріші зверху: ті, що чекають найдовше.",
-    "Відкрийте запитання, напишіть відповідь і натисніть Надіслати відповідь. Вона одразу повернеться користувачеві.",
-    "Відповідайте на кожне запитання, навіть на спам. Якщо схоже на спам, позначте його, але все одно дайте відповідь. Відхилити не можна.",
-    "Власні запитання можна надсилати на сторінці Підтримки, як і будь-який користувач.",
+  uk: { title: "Модерація", items: [
+    "Модерація йде після підтримки в меню розділів.",
+    "Тут відкриті запитання, найстаріші зверху: найдовше очікувані — першими.",
+    "Відкрийте запитання, напишіть відповідь і натисніть «Надіслати відповідь». Вона одразу повернеться користувачеві.",
+    "Відповідайте на кожне запитання, навіть на спам. Якщо це схоже на спам, позначте «Позначити як спам», а потім усе одно дайте відповідь. Відхилити не можна.",
+    "Ви можете надсилати власні запитання на сторінці підтримки, як і будь-який користувач.",
   ] },
 };
 
-export const guideFor = (lang: Lang, moderator: boolean) => (moderator ? [...user[lang], moderate_(lang)] : user[lang]);
-const moderate_ = (lang: Lang) => moderate[lang];
+// Mouse and keyboard screens read a different Vocabulary line (drag and keys instead of swipe), as on the desktop guide card.
+const desktopSwipe: Record<Lang, string> = {
+  en: "Drag the card left for the next word and right for the previous one, or use the arrow keys. Press Space to flip it.",
+  uk: "Перетягніть картку вліво для наступного слова, вправо — для попереднього, або користуйтеся стрілками. Пробіл перегортає картку.",
+};
+
+export function guideFor(lang: Lang, moderator: boolean, mouse: boolean): GuideSection[] {
+  const base = user[lang].map((s, i) => (mouse && i === 2 ? { ...s, items: s.items.map((x, j) => (j === 1 ? desktopSwipe[lang] : x)) } : s));
+  return moderator ? [...base, moderate[lang]] : base;
+}

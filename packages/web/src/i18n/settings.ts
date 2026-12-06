@@ -132,9 +132,9 @@ export const settingsUk: Record<keyof typeof settingsEn, string> = {
   answered: "Відповідь отримано",
   developer: "Розробник",
   messageSent: "Повідомлення надіслано", // draft
-  messageSentBody: "Дякуємо. Наступне можна надіслати через годину.", // draft
+  messageSentBody: "Дякуємо. Наступне можна надіслати за годину.",
   notSent: "Повідомлення не надіслано.", // draft
-  notSentBody: "Не вдалося зв’язатися із сервером. Ваш текст збережено. Спробуйте ще раз.", // draft
+  notSentBody: "Не вдалося зв’язатися з сервером. Ваш текст збережено. Спробуйте ще раз.",
   waitMinutes: "Зачекайте {n} {unit}.",
   minute: "хвилину",
   minutes: "хвилини", // plural form picked in code
@@ -190,7 +190,7 @@ export const settingsUk: Record<keyof typeof settingsEn, string> = {
   question: "Запитання",
   markSpam: "Позначити як спам",
   spamHint: "Відповісти все одно потрібно. Відхилити не можна.",
-  spamMarked: "Позначено як спам. Все одно дайте відповідь.", // draft
+  spamMarked: "Позначено як спам. Відповісти все одно потрібно.",
   yourAnswer: "Ваша відповідь",
   sendAnswer: "Надіслати відповідь",
   answerReturns: "Відповідь одразу повернеться користувачеві.",
