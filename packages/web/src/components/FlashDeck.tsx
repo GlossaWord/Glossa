@@ -107,7 +107,7 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
     <Screen title={title} back={back} wide>
       <div className="mx-auto flex max-w-[52rem] flex-col items-center gap-4 pt-2">
         <div className="flex w-full items-center justify-center gap-6">
-          <button className={arrowBtn} disabled={index === 0} onClick={() => go(-1)}>
+          <button type="button" className={arrowBtn} disabled={index === 0} onClick={() => go(-1)}>
             <span className="lg:hidden">{t("prevWord")}</span>
             <span className="hidden lg:inline"><Icon name="back" /><span className="sr-only">{t("prevWord")}</span></span>
           </button>
@@ -147,7 +147,7 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
             </div>
           </div>
 
-          <button className={arrowBtn} disabled={index === total - 1} onClick={() => go(1)}>
+          <button type="button" className={arrowBtn} disabled={index === total - 1} onClick={() => go(1)}>
             <span className="lg:hidden">{t("nextWord")}</span>
             <span className="hidden lg:inline"><Icon name="chevron-right" /><span className="sr-only">{t("nextWord")}</span></span>
           </button>

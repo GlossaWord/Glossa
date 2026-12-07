@@ -16,7 +16,7 @@ export default function OwnSets() {
   const { state, retry } = useAsync(() => api.ownSets(), []);
   const manage = () => go("/settings?tab=own-words");
   const plus = (
-    <button aria-label={t("createSet")} onClick={manage} className="flex size-12 items-center justify-center rounded-md border-[1.5px] border-border bg-card text-label"><Icon name="plus" /></button>
+    <button type="button" aria-label={t("createSet")} onClick={manage} className="flex size-12 items-center justify-center rounded-md border-[1.5px] border-border bg-card text-label"><Icon name="plus" /></button>
   );
   return (
     <Screen title={t("ownWords")} back="/vocabulary" right={plus}>

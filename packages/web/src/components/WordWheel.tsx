@@ -27,6 +27,7 @@ export function WordWheel({ words, index, onPick, disabled }: { words: string[];
           return (
             <button
               key={w}
+              type="button"
               ref={(el) => { items.current[i] = el; }}
               disabled={disabled}
               aria-current={i === index}

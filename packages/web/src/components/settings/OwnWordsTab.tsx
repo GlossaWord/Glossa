@@ -124,14 +124,14 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
             <h2 className="text-xl font-bold text-label">{set.name}</h2>
             <p className="text-sm text-text-muted">{countLabel(t, set)}</p>
           </div>
-          <button aria-label={t("rename")} onClick={() => setRenaming(true)} className="flex size-12 items-center justify-center rounded-md border-[1.5px] border-border bg-card text-label"><Icon name="pen" /></button>
+          <button type="button" aria-label={t("rename")} onClick={() => setRenaming(true)} className="flex size-12 items-center justify-center rounded-md border-[1.5px] border-border bg-card text-label"><Icon name="pen" /></button>
         </div>
       )}
       <ul className="flex flex-col gap-2">
         {set.words.map((w) => (
           <li key={w.id} className="flex items-center gap-2 rounded-md border-[1.5px] border-border bg-card p-3 text-text">
             <div className="min-w-0 flex-1"><p className="font-semibold">{w.word}</p><p className="truncate text-sm">{w.definition}</p></div>
-            <button aria-label={`${t("editWord")}: ${w.word}`} onClick={() => setForm({ word: w })} className="flex size-11 shrink-0 items-center justify-center rounded-md text-label"><Icon name="pen" /></button>
+            <button type="button" aria-label={`${t("editWord")}: ${w.word}`} onClick={() => setForm({ word: w })} className="flex size-11 shrink-0 items-center justify-center rounded-md text-label"><Icon name="pen" /></button>
           </li>
         ))}
       </ul>
@@ -194,6 +194,7 @@ export function OwnWordsTab() {
           {sets.map((s) => (
             <li key={s.id}>
               <button
+                type="button"
                 onClick={() => setSel(s.id)}
                 aria-current={s.id === sel}
                 className={`flex w-full items-center justify-between gap-2 rounded-md border-[1.5px] p-3 text-left ${s.id === sel ? "border-accent-on-card bg-select-bg text-on-select" : "border-border bg-card text-text"}`}

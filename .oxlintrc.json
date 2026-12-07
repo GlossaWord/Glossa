@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import", "jsx-a11y"],
   "env": {
     "browser": true,
     "node": true,
@@ -15,6 +15,12 @@
       }
     ],
     "eqeqeq": "error",
+    "no-empty": "error",
+    "prefer-const": "error",
+    "no-var": "error",
+    "no-debugger": "error",
+    "no-alert": "error",
+    "unicorn/prefer-node-protocol": "error",
     "import/no-duplicates": "error",
     "import/no-cycle": "error",
     "react/jsx-key": "error",
@@ -25,11 +31,45 @@
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
     "react/no-multi-comp": "off",
+    "react/button-has-type": "error",
+    "react/no-array-index-key": "warn",
+    "jsx-a11y/alt-text": "error",
+    "jsx-a11y/anchor-is-valid": "error",
+    "jsx-a11y/aria-props": "error",
+    "jsx-a11y/click-events-have-key-events": "warn",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-autofocus": "off",
+    "jsx-a11y/label-has-associated-control": "off",
     "typescript/no-explicit-any": "warn",
     "max-params": [
       "error",
       {
         "max": 4
+      }
+    ],
+    "no-restricted-globals": [
+      "error",
+      {
+        "name": "fetch",
+        "message": "Do not call fetch directly. Use httpApi in packages/web/src/api/http.ts or a dedicated backend client."
+      }
+    ],
+    "no-restricted-properties": [
+      "error",
+      {
+        "object": "globalThis",
+        "property": "fetch",
+        "message": "Do not call fetch directly. Use httpApi in packages/web/src/api/http.ts or a dedicated backend client."
+      },
+      {
+        "object": "window",
+        "property": "fetch",
+        "message": "Do not call fetch directly. Use httpApi in packages/web/src/api/http.ts or a dedicated backend client."
+      },
+      {
+        "object": "self",
+        "property": "fetch",
+        "message": "Do not call fetch directly. Use httpApi in packages/web/src/api/http.ts or a dedicated backend client."
       }
     ]
   },
@@ -51,7 +91,44 @@
       "rules": {
         "typescript/no-explicit-any": "off",
         "react/no-multi-comp": "off",
-        "max-params": "off"
+        "max-params": "off",
+        "no-restricted-globals": "off",
+        "no-restricted-properties": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/web/src/api/http.ts",
+        "packages/backend/src/practice/domain/llm-grammar.validator.ts"
+      ],
+      "rules": {
+        "no-restricted-globals": "off",
+        "no-restricted-properties": "off"
+      }
+    },
+    {
+      "files": ["packages/backend/src/**/domain/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/prisma.service",
+                  "**/prisma.module",
+                  "../**/prisma.service",
+                  "../**/prisma.module",
+                  "../../**/prisma.service",
+                  "../../**/prisma.module",
+                  "@prisma",
+                  "@prisma/**"
+                ],
+                "message": "Domain classes must remain pure and not import Prisma directly."
+              }
+            ]
+          }
+        ]
       }
     },
     {

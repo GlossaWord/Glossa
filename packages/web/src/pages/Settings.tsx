@@ -30,6 +30,7 @@ function Menu({ items, current, onPick }: { items: typeof TABS; current: string;
       {items.map((x) => (
         <li key={x.id}>
           <button
+            type="button"
             onClick={() => onPick(x.id)}
             aria-current={x.id === current ? "page" : undefined}
             className={`min-h-12 w-full rounded-md px-3 text-left font-semibold ${x.id === current ? "bg-select-bg text-on-select outline-2 -outline-offset-2 outline-accent-on-card" : "text-label"}`}
@@ -70,6 +71,7 @@ export default function Settings() {
   const menuButton = (
     <div className="relative lg:hidden">
       <button
+        type="button"
         ref={trigger}
         aria-label={t("sections")}
         aria-expanded={open}

@@ -94,6 +94,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
     <main className="mx-auto flex min-h-screen w-full max-w-[47.5rem] flex-col gap-4 px-4 pb-6 pt-4">
       <header className="grid grid-cols-[3rem_1fr_auto] items-center gap-2">
         <button
+          type="button"
           aria-label={t("leaveQuiz")}
           onClick={() => go(`/quiz?mode=${lesson.mode}`)}
           className="flex size-12 items-center justify-center rounded-md border-[1.5px] border-border bg-card text-label [@media(hover:hover)]:hover:bg-card-hover"
@@ -140,6 +141,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
           return (
             <button
               key={o.word}
+              type="button"
               disabled={bad}
               aria-label={bad ? t("wrongLabel", { word: o.word, definition: o.definition }) : undefined}
               onClick={() => pick(o.word)}
