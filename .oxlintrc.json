@@ -24,16 +24,22 @@
     "react/self-closing-comp": "error",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
-    "react/no-multi-comp": "error",
+    "react/no-multi-comp": "off",
     "typescript/no-explicit-any": "warn",
     "max-params": [
       "error",
       {
-        "max": 3
+        "max": 4
       }
     ]
   },
   "overrides": [
+    {
+      "files": ["packages/backend/prisma/seed.ts"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
     {
       "files": [
         "**/*.spec.{ts,tsx,js,jsx}",

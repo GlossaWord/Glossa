@@ -19,17 +19,17 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
   const [wrong, setWrong] = useState<string[]>([]);
   const [left, setLeft] = useState(SECONDS);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const deadline = useRef(Date.now() + SECONDS * 1000);
+  const deadline = useRef(0);
   const q = questions[index];
 
   const startWord = useCallback(() => {
-    deadline.current = Date.now() + SECONDS * 1000;
     setLeft(SECONDS);
   }, []);
 
   // Timer: derived from a deadline so a slow tab cannot stretch the 20 s.
   useEffect(() => {
     if (outcome) return;
+    deadline.current = Date.now() + SECONDS * 1000;
     const id = setInterval(() => {
       const ms = deadline.current - Date.now();
       if (ms <= 0) {

@@ -32,6 +32,8 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [dx, setDx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [cardWidth, setCardWidth] = useState(300);
   const [leaving, setLeaving] = useState<0 | 1 | -1>(0); // -1 leaves to the left (next word)
   const [enter, setEnter] = useState({ key: 0, from: "0%" });
   const drag = useRef<{ x: number; t: number; id: number } | null>(null);
@@ -57,7 +59,9 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
   }
 
   const goRef = useRef(go);
-  goRef.current = go;
+  useEffect(() => {
+    goRef.current = go;
+  });
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") goRef.current(-1);
@@ -70,6 +74,8 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
   function down(e: PointerEvent) {
     if (busy.current) return;
     dragged.current = false;
+    setIsDragging(true);
+    if (box.current) setCardWidth(box.current.offsetWidth);
     drag.current = { x: e.clientX, t: Date.now(), id: e.pointerId };
     box.current?.setPointerCapture(e.pointerId);
   }
@@ -79,6 +85,7 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
   function up(e: PointerEvent) {
     const d = drag.current;
     drag.current = null;
+    setIsDragging(false);
     if (!d) return;
     const delta = e.clientX - d.x;
     const w = box.current?.offsetWidth ?? 1;
@@ -89,11 +96,10 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
     else setDx(0);
   }
 
-  const w = box.current?.offsetWidth ?? 300;
-  const tilt = reduced() ? 0 : Math.max(-1, Math.min(1, (leaving ? leaving * w : dx) / w)) * 7;
+  const tilt = reduced() ? 0 : Math.max(-1, Math.min(1, (leaving ? leaving * cardWidth : dx) / cardWidth)) * 7;
   const style = leaving
     ? { transform: reduced() ? "none" : `translateX(${leaving * 120}%) rotate(${leaving * 7}deg)`, opacity: reduced() ? 0 : 1, transition: `transform ${MS}ms ease-out, opacity 100ms` }
-    : { transform: `translateX(${dx}px) rotate(${tilt}deg)`, transition: drag.current ? "none" : `transform ${MS}ms ease-out` };
+    : { transform: `translateX(${dx}px) rotate(${tilt}deg)`, transition: isDragging ? "none" : `transform ${MS}ms ease-out` };
 
   const arrowBtn = "sr-only lg:not-sr-only lg:flex lg:size-14 lg:shrink-0 lg:items-center lg:justify-center lg:rounded-full lg:border-[1.5px] lg:border-border lg:bg-card lg:text-label lg:disabled:opacity-40 lg:[@media(hover:hover)]:hover:bg-card-hover";
 
@@ -113,7 +119,7 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
                 onPointerDown={down}
                 onPointerMove={move}
                 onPointerUp={up}
-                onPointerCancel={() => { drag.current = null; setDx(0); }}
+                onPointerCancel={() => { drag.current = null; setIsDragging(false); setDx(0); }}
                 style={{ ...style, touchAction: "pan-y", perspective: "1200px" }}
               >
                 <button
