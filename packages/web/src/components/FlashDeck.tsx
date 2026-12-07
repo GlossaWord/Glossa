@@ -77,10 +77,14 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
     setIsDragging(true);
     if (box.current) setCardWidth(box.current.offsetWidth);
     drag.current = { x: e.clientX, t: Date.now(), id: e.pointerId };
-    box.current?.setPointerCapture(e.pointerId);
   }
   function move(e: PointerEvent) {
-    if (drag.current) setDx(e.clientX - drag.current.x);
+    if (!drag.current) return;
+    const delta = e.clientX - drag.current.x;
+    if (Math.abs(delta) >= 6 && box.current && !box.current.hasPointerCapture(drag.current.id)) {
+      box.current.setPointerCapture(drag.current.id);
+    }
+    setDx(delta);
   }
   function up(e: PointerEvent) {
     const d = drag.current;
