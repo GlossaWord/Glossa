@@ -49,6 +49,24 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # Runtime is pinned to Node 24 (Dockerfile & ci.yml)
+      - dependency-name: "@types/node"
+        versions: [">=25.0.0"]
+      # ts-jest@29 requires TypeScript <7 and TS 6+ changes default @types discovery
+      - dependency-name: "typescript"
+        versions: [">=6.0.0"]
+      # Keep NestJS 11 aligned across @nestjs/* packages until a coordinated v12 migration
+      - dependency-name: "@nestjs/*"
+        versions: [">=12.0.0"]
+      # Keep Prisma 6 until a coordinated Prisma 7 migration (prisma.config.ts + adapter)
+      - dependency-name: "prisma"
+        versions: [">=7.0.0"]
+      - dependency-name: "@prisma/*"
+        versions: [">=7.0.0"]
+      # Stay on Zod 3.x for the single LLM response schema
+      - dependency-name: "zod"
+        versions: [">=4.0.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
