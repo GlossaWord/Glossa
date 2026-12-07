@@ -35,6 +35,17 @@ export type OwnWordInput = { word: string; definition: string; pos?: Pos; synony
 export const LIMITS = { sets: 20, words: 40, cardChars: 1000, setName: 30, message: 10000 } as const;
 
 export type VocabSet = { id: number; number: number; wordCount: number };
+export type RemoteSettings = {
+  theme?: "dark-royal" | "light-aqua";
+  fontSize?: "sm" | "md" | "lg";
+  heartColor?: "red" | "gold";
+  minimalism?: boolean;
+  language?: "en" | "uk";
+};
+export type SettingsResponse = {
+  settings: RemoteSettings;
+  activeLanguages: { code: string; name: string }[];
+};
 
 export class ApiError extends Error {
   constructor(
@@ -70,4 +81,6 @@ export interface Api {
   saveOwnWord(setId: number, input: OwnWordInput, wordId?: number): Promise<OwnSet>; // 400 { field }, 409 { reason: "full" }, 413 too long
   deleteOwnWord(setId: number, wordId: number): Promise<OwnSet>;
   practiceLessons(): Promise<Lesson[]>;
+  settings(): Promise<SettingsResponse>;
+  updateSettings(patch: RemoteSettings): Promise<RemoteSettings>;
 }
