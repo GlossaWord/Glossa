@@ -9,12 +9,14 @@ From the monorepo root:
 ```
 pnpm install
 cd packages/backend
-cp .env.example .env        # fill in secrets (including POSTGRES_PASSWORD); never commit .env
+cp .env.example .env        # set POSTGRES_PASSWORD and the matching (URL-encoded) password in DATABASE_URL; never commit .env
 docker compose up -d        # PostgreSQL 16 on :5432
 pnpm prisma:generate
 pnpm prisma:migrate         # first run creates the schema
 pnpm start:dev              # http://localhost:3001
 ```
+
+> Note: PostgreSQL applies `POSTGRES_PASSWORD` only when initializing an empty `pgdata` volume. If rotating the password on an existing volume, update the database role in place (`docker compose exec postgres psql -U glossa -d glossa -c "ALTER USER glossa WITH PASSWORD '<new_password>';"`), update `DATABASE_URL` and `POSTGRES_PASSWORD` in `.env`, and verify the new password works while the old one is rejected.
 
 - Swagger UI: http://localhost:3001/api/docs
 - Health check: GET http://localhost:3001/api/health

@@ -56,7 +56,8 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
   const title = `${t("practice")} · ${t("easy")} ${lesson}`;
 
   function updateSentence(i: number, value: string) {
-    const next: [string, string] = i === 0 ? [value, text[1]] : [text[0], value];
+    const sanitized = cleanDraft(value);
+    const next: [string, string] = i === 0 ? [sanitized, text[1]] : [text[0], sanitized];
     setText(next);
     saveDraft(draftKey(lesson, word.id), next);
   }
@@ -131,10 +132,14 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
                   {t("sentenceN", { n: i + 1 })}
                   <textarea
                     readOnly={busy}
+                    maxLength={MAX_DRAFT_LEN}
                     value={text[i]}
                     onChange={(e) => updateSentence(i, e.target.value)}
                     className="min-h-28 resize-none rounded-sm border-[1.5px] border-border bg-bg p-3 text-lg font-normal leading-7 text-text focus:border-2 focus:border-focus focus:outline-none"
                   />
+                  <span className="self-end text-xs font-normal text-text-muted tabular-nums">
+                    {text[i].length}/{MAX_DRAFT_LEN}
+                  </span>
                 </label>
               ))}
             </div>
