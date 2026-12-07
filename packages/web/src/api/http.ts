@@ -10,7 +10,9 @@ import {
   type PracticeWord,
   type Question,
   type QuizResult,
+  type RemoteSettings,
   type SentenceResult,
+  type SettingsResponse,
   type SupportMessage,
   type Ticket,
   type VocabSet,
@@ -134,5 +136,13 @@ export const httpApi: Api = {
   deleteOwnWord: (setId: number, wordId: number) =>
     request<OwnSet>(`/own-word-sets/${setId}/words/${wordId}`, {
       method: "DELETE",
+    }),
+
+  settings: () => request<SettingsResponse>("/settings"),
+
+  updateSettings: (patch: RemoteSettings) =>
+    request<RemoteSettings>("/settings", {
+      method: "PATCH",
+      body: JSON.stringify(patch),
     }),
 };
