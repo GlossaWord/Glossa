@@ -5,6 +5,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
   const { t } = usePrefs();
   return (
     <button
+      type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}

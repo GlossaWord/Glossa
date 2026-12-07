@@ -11,6 +11,7 @@ export function Screen({ title, back = "/", wide = false, right, children }: { t
     <div className="min-h-screen">
       <header className="mx-auto grid h-12 w-full max-w-[90rem] grid-cols-[3rem_1fr_3rem] items-center mt-4 px-4 sm:mt-6 lg:mt-3 lg:h-[4.75rem] lg:px-8">
         <button
+          type="button"
           aria-label={t("back")}
           onClick={() => go(back)}
           className="flex size-12 items-center justify-center rounded-md border-[1.5px] border-border bg-card text-label [@media(hover:hover)]:hover:bg-card-hover"

@@ -65,6 +65,7 @@ export function ModerateTab() {
               {tickets.map((x) => (
                 <li key={x.id}>
                   <button
+                    type="button"
                     onClick={() => choose(x)}
                     aria-current={x.id === pickedId}
                     className={`w-full rounded-md border-[1.5px] p-3 text-left ${x.id === pickedId ? "border-accent-on-card bg-select-bg text-on-select" : "border-border bg-card text-text"}`}
