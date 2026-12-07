@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, type PracticeWord, type SentenceResult } from "../api";
 import { useAsync } from "../hooks/useAsync";
@@ -14,9 +14,34 @@ import { WordWheel } from "../components/WordWheel";
 type Phase = "write" | "checking" | "results" | "failed";
 const LIMIT_MS = 20000; // the app waits at most 20 s for the check
 
-const draftKey = (lesson: number, id: number) => `practice:${lesson}:${id}`;
-const loadDraft = (k: string): [string, string] => {
-  try { return JSON.parse(sessionStorage.getItem(k) ?? "") as [string, string]; } catch { return ["", ""]; }
+const MAX_DRAFT_LEN = 2000;
+const cleanDraft = (v: unknown): string => {
+  if (typeof v !== "string") return "";
+  let out = "";
+  for (const ch of v.slice(0, MAX_DRAFT_LEN)) {
+    const code = ch.charCodeAt(0);
+    if (code === 9 || code === 10 || (code >= 32 && code !== 127)) out += ch;
+  }
+  return out;
+};
+const draftKey = (lesson: number, id: number): string | null =>
+  Number.isSafeInteger(lesson) && lesson > 0 && Number.isSafeInteger(id) && id > 0
+    ? `practice:${lesson}:${id}`
+    : null;
+const loadDraft = (k: string | null): [string, string] => {
+  if (!k) return ["", ""];
+  try {
+    const parsed: unknown = JSON.parse(sessionStorage.getItem(k) ?? "");
+    return Array.isArray(parsed) && parsed.length === 2
+      ? [cleanDraft(parsed[0]), cleanDraft(parsed[1])]
+      : ["", ""];
+  } catch {
+    return ["", ""];
+  }
+};
+const saveDraft = (k: string | null, pair: [string, string]): void => {
+  if (!k) return;
+  sessionStorage.setItem(k, JSON.stringify([cleanDraft(pair[0]), cleanDraft(pair[1])]));
 };
 
 function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
@@ -30,7 +55,11 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
   const word = words[index];
   const title = `${t("practice")} · ${t("easy")} ${lesson}`;
 
-  useEffect(() => { sessionStorage.setItem(draftKey(lesson, word.id), JSON.stringify(text)); }, [lesson, word.id, text]);
+  function updateSentence(i: number, value: string) {
+    const next: [string, string] = i === 0 ? [value, text[1]] : [text[0], value];
+    setText(next);
+    saveDraft(draftKey(lesson, word.id), next);
+  }
 
   function pick(i: number) {
     setIndex(i);
@@ -103,7 +132,7 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
                   <textarea
                     readOnly={busy}
                     value={text[i]}
-                    onChange={(e) => setText(i === 0 ? [e.target.value, text[1]] : [text[0], e.target.value])}
+                    onChange={(e) => updateSentence(i, e.target.value)}
                     className="min-h-28 resize-none rounded-sm border-[1.5px] border-border bg-bg p-3 text-lg font-normal leading-7 text-text focus:border-2 focus:border-focus focus:outline-none"
                   />
                 </label>

@@ -9,7 +9,7 @@ From the monorepo root:
 ```
 pnpm install
 cd packages/backend
-cp .env.example .env        # fill in secrets; never commit .env
+cp .env.example .env        # fill in secrets (including POSTGRES_PASSWORD); never commit .env
 docker compose up -d        # PostgreSQL 16 on :5432
 pnpm prisma:generate
 pnpm prisma:migrate         # first run creates the schema
