@@ -56,7 +56,7 @@ importers:
     devDependencies:
       '@nestjs/cli':
         specifier: ^11.0.0
-        version: 11.0.24(@types/node@24.19.4)
+        version: 11.0.24(@types/node@26.6.11)
       '@nestjs/testing':
         specifier: ^11.0.0
         version: 11.2.12(@nestjs/common@11.2.12(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.12)(@nestjs/platform-express@11.2.12)
@@ -70,8 +70,8 @@ importers:
         specifier: ^29.5.0
         version: 29.5.14
       '@types/node':
-        specifier: ^24.0.0
-        version: 24.19.4
+        specifier: ^26.6.11
+        version: 26.6.11
       '@types/nodemailer':
         specifier: ^6.4.0
         version: 6.4.24
@@ -80,7 +80,7 @@ importers:
         version: 6.0.3
       jest:
         specifier: ^29.7.0
-        version: 29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+        version: 29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
       prisma:
         specifier: ^6.0.0
         version: 6.19.3(typescript@5.9.3)
@@ -89,10 +89,10 @@ importers:
         version: 7.3.2
       ts-jest:
         specifier: ^29.2.0
-        version: 29.4.15(@babel/core@7.29.17)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.29.17))(jest-util@29.7.0)(jest@29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3)))(typescript@5.9.3)
+        version: 29.4.15(@babel/core@7.29.17)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.29.17))(jest-util@29.7.0)(jest@29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3)))(typescript@5.9.3)
       ts-node:
         specifier: ^10.9.2
-        version: 10.9.2(@types/node@24.19.4)(typescript@5.9.3)
+        version: 10.9.2(@types/node@26.6.11)(typescript@5.9.3)
       typescript:
         specifier: ^5.6.0
         version: 5.9.3
@@ -111,7 +111,7 @@ importers:
     devDependencies:
       '@tailwindcss/vite':
         specifier: ^4.0.0
-        version: 4.3.5(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4))
+        version: 4.3.5(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4))
       '@types/react':
         specifier: ^19.0.0
         version: 19.3.3
@@ -120,7 +120,7 @@ importers:
         version: 19.3.0(@types/react@19.3.3)
       '@vitejs/plugin-react':
         specifier: ^5.0.0
-        version: 5.2.0(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4))
+        version: 5.2.0(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4))
       tailwindcss:
         specifier: ^4.0.0
         version: 4.3.5
@@ -129,7 +129,7 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^7.0.0
-        version: 7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)
+        version: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)
 
 packages:
 
@@ -1338,8 +1338,8 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
-  '@types/node@24.19.4':
-    resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==}
+  '@types/node@26.6.11':
+    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
   '@types/nodemailer@6.4.24':
     resolution: {integrity: sha512-Ww4u0rT9wQNXh4JiQaIwx3QWdcOFXzOjQA2zc+jtFYNmQiT4mIUqcDin51bDFdkzKubFnQCZNK7FIHlPKQ/q9w==}
@@ -3358,8 +3358,8 @@ packages:
     resolution: {integrity: sha512-8iAasVS4wUx0gPLjH8Xtz2PeDzTSiy8QiLGu2DT3X5GU+egFEQhpnbtkehbAwjvDcxIERmCYcysiODFmE3Ud0Q==}
     engines: {node: '>=18'}
 
-  undici-types@7.24.6:
-    resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==}
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   universalify@2.0.1:
     resolution: {integrity: sha512-gptHNQghINnc/vTGIk0SOFGFNXw7JVrlRUtConJRlvaw6DuX0wO5Jeko9sWrMBhh+PsYAZ7oXAiOnf/UKogyiw==}
@@ -3541,11 +3541,11 @@ snapshots:
     optionalDependencies:
       chokidar: 4.0.3
 
-  '@angular-devkit/schematics-cli@19.2.27(@types/node@24.19.4)(chokidar@4.0.3)':
+  '@angular-devkit/schematics-cli@19.2.27(@types/node@26.6.11)(chokidar@4.0.3)':
     dependencies:
       '@angular-devkit/core': 19.2.27(chokidar@4.0.3)
       '@angular-devkit/schematics': 19.2.27(chokidar@4.0.3)
-      '@inquirer/prompts': 7.3.2(@types/node@24.19.4)
+      '@inquirer/prompts': 7.3.2(@types/node@26.6.11)
       ansi-colors: 4.1.3
       symbol-observable: 4.0.0
       yargs-parser: 21.1.1
@@ -3861,143 +3861,143 @@ snapshots:
 
   '@inquirer/ansi@1.0.2': {}
 
-  '@inquirer/checkbox@4.3.2(@types/node@24.19.4)':
+  '@inquirer/checkbox@4.3.2(@types/node@26.6.11)':
     dependencies:
       '@inquirer/ansi': 1.0.2
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
       '@inquirer/figures': 1.0.15
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
       yoctocolors-cjs: 2.1.3
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
-  '@inquirer/confirm@5.1.21(@types/node@24.19.4)':
+  '@inquirer/confirm@5.1.21(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
-  '@inquirer/core@10.3.2(@types/node@24.19.4)':
+  '@inquirer/core@10.3.2(@types/node@26.6.11)':
     dependencies:
       '@inquirer/ansi': 1.0.2
       '@inquirer/figures': 1.0.15
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
       cli-width: 4.1.0
       mute-stream: 2.0.0
       signal-exit: 4.1.0
       wrap-ansi: 6.2.0
       yoctocolors-cjs: 2.1.3
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
-  '@inquirer/editor@4.2.23(@types/node@24.19.4)':
+  '@inquirer/editor@4.2.23(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/external-editor': 1.0.3(@types/node@24.19.4)
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/external-editor': 1.0.3(@types/node@26.6.11)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
-  '@inquirer/expand@4.0.23(@types/node@24.19.4)':
+  '@inquirer/expand@4.0.23(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
       yoctocolors-cjs: 2.1.3
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
-  '@inquirer/external-editor@1.0.3(@types/node@24.19.4)':
+  '@inquirer/external-editor@1.0.3(@types/node@26.6.11)':
     dependencies:
       chardet: 2.2.0
       iconv-lite: 0.7.3
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
   '@inquirer/figures@1.0.15': {}
 
-  '@inquirer/input@4.3.1(@types/node@24.19.4)':
+  '@inquirer/input@4.3.1(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
-  '@inquirer/number@3.0.23(@types/node@24.19.4)':
+  '@inquirer/number@3.0.23(@types/node@26.6.11)':
     dependencies:
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
-  '@inquirer/password@4.0.23(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/ansi': 1.0.2
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/prompts@7.10.1(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/checkbox': 4.3.2(@types/node@24.19.4)
-      '@inquirer/confirm': 5.1.21(@types/node@24.19.4)
-      '@inquirer/editor': 4.2.23(@types/node@24.19.4)
-      '@inquirer/expand': 4.0.23(@types/node@24.19.4)
-      '@inquirer/input': 4.3.1(@types/node@24.19.4)
-      '@inquirer/number': 3.0.23(@types/node@24.19.4)
-      '@inquirer/password': 4.0.23(@types/node@24.19.4)
-      '@inquirer/rawlist': 4.1.11(@types/node@24.19.4)
-      '@inquirer/search': 3.2.2(@types/node@24.19.4)
-      '@inquirer/select': 4.4.2(@types/node@24.19.4)
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/prompts@7.3.2(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/checkbox': 4.3.2(@types/node@24.19.4)
-      '@inquirer/confirm': 5.1.21(@types/node@24.19.4)
-      '@inquirer/editor': 4.2.23(@types/node@24.19.4)
-      '@inquirer/expand': 4.0.23(@types/node@24.19.4)
-      '@inquirer/input': 4.3.1(@types/node@24.19.4)
-      '@inquirer/number': 3.0.23(@types/node@24.19.4)
-      '@inquirer/password': 4.0.23(@types/node@24.19.4)
-      '@inquirer/rawlist': 4.1.11(@types/node@24.19.4)
-      '@inquirer/search': 3.2.2(@types/node@24.19.4)
-      '@inquirer/select': 4.4.2(@types/node@24.19.4)
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/rawlist@4.1.11(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
-      yoctocolors-cjs: 2.1.3
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/search@3.2.2(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/figures': 1.0.15
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
-      yoctocolors-cjs: 2.1.3
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/select@4.4.2(@types/node@24.19.4)':
+  '@inquirer/password@4.0.23(@types/node@26.6.11)':
     dependencies:
       '@inquirer/ansi': 1.0.2
-      '@inquirer/core': 10.3.2(@types/node@24.19.4)
-      '@inquirer/figures': 1.0.15
-      '@inquirer/type': 3.0.10(@types/node@24.19.4)
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
+    optionalDependencies:
+      '@types/node': 26.6.11
+
+  '@inquirer/prompts@7.10.1(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/checkbox': 4.3.2(@types/node@26.6.11)
+      '@inquirer/confirm': 5.1.21(@types/node@26.6.11)
+      '@inquirer/editor': 4.2.23(@types/node@26.6.11)
+      '@inquirer/expand': 4.0.23(@types/node@26.6.11)
+      '@inquirer/input': 4.3.1(@types/node@26.6.11)
+      '@inquirer/number': 3.0.23(@types/node@26.6.11)
+      '@inquirer/password': 4.0.23(@types/node@26.6.11)
+      '@inquirer/rawlist': 4.1.11(@types/node@26.6.11)
+      '@inquirer/search': 3.2.2(@types/node@26.6.11)
+      '@inquirer/select': 4.4.2(@types/node@26.6.11)
+    optionalDependencies:
+      '@types/node': 26.6.11
+
+  '@inquirer/prompts@7.3.2(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/checkbox': 4.3.2(@types/node@26.6.11)
+      '@inquirer/confirm': 5.1.21(@types/node@26.6.11)
+      '@inquirer/editor': 4.2.23(@types/node@26.6.11)
+      '@inquirer/expand': 4.0.23(@types/node@26.6.11)
+      '@inquirer/input': 4.3.1(@types/node@26.6.11)
+      '@inquirer/number': 3.0.23(@types/node@26.6.11)
+      '@inquirer/password': 4.0.23(@types/node@26.6.11)
+      '@inquirer/rawlist': 4.1.11(@types/node@26.6.11)
+      '@inquirer/search': 3.2.2(@types/node@26.6.11)
+      '@inquirer/select': 4.4.2(@types/node@26.6.11)
+    optionalDependencies:
+      '@types/node': 26.6.11
+
+  '@inquirer/rawlist@4.1.11(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
       yoctocolors-cjs: 2.1.3
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
-  '@inquirer/type@3.0.10(@types/node@24.19.4)':
+  '@inquirer/search@3.2.2(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/figures': 1.0.15
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
+      yoctocolors-cjs: 2.1.3
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
+
+  '@inquirer/select@4.4.2(@types/node@26.6.11)':
+    dependencies:
+      '@inquirer/ansi': 1.0.2
+      '@inquirer/core': 10.3.2(@types/node@26.6.11)
+      '@inquirer/figures': 1.0.15
+      '@inquirer/type': 3.0.10(@types/node@26.6.11)
+      yoctocolors-cjs: 2.1.3
+    optionalDependencies:
+      '@types/node': 26.6.11
+
+  '@inquirer/type@3.0.10(@types/node@26.6.11)':
+    optionalDependencies:
+      '@types/node': 26.6.11
 
   '@istanbuljs/load-nyc-config@1.1.0':
     dependencies:
@@ -4012,27 +4012,27 @@ snapshots:
   '@jest/console@29.7.0':
     dependencies:
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       chalk: 4.1.2
       jest-message-util: 29.7.0
       jest-util: 29.7.0
       slash: 3.0.0
 
-  '@jest/core@29.7.0(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))':
+  '@jest/core@29.7.0(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))':
     dependencies:
       '@jest/console': 29.7.0
       '@jest/reporters': 29.7.0
       '@jest/test-result': 29.7.0
       '@jest/transform': 29.7.0
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       ansi-escapes: 4.3.2
       chalk: 4.1.2
       ci-info: 3.9.0
       exit: 0.1.2
       graceful-fs: 4.2.12
       jest-changed-files: 29.7.0
-      jest-config: 29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+      jest-config: 29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
       jest-haste-map: 29.7.0
       jest-message-util: 29.7.0
       jest-regex-util: 29.6.3
@@ -4057,7 +4057,7 @@ snapshots:
     dependencies:
       '@jest/fake-timers': 29.7.0
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       jest-mock: 29.7.0
 
   '@jest/expect-utils@29.7.0':
@@ -4075,7 +4075,7 @@ snapshots:
     dependencies:
       '@jest/types': 29.6.3
       '@sinonjs/fake-timers': 10.3.0
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       jest-message-util: 29.7.0
       jest-mock: 29.7.0
       jest-util: 29.7.0
@@ -4097,7 +4097,7 @@ snapshots:
       '@jest/transform': 29.7.0
       '@jest/types': 29.6.3
       '@jridgewell/trace-mapping': 0.3.31
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       chalk: 4.1.2
       collect-v8-coverage: 1.0.3
       exit: 0.1.2
@@ -4167,7 +4167,7 @@ snapshots:
       '@jest/schemas': 29.6.3
       '@types/istanbul-lib-coverage': 2.0.6
       '@types/istanbul-reports': 3.0.4
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       '@types/yargs': 17.0.35
       chalk: 4.1.2
 
@@ -4204,12 +4204,12 @@ snapshots:
 
   '@microsoft/tsdoc@0.17.1': {}
 
-  '@nestjs/cli@11.0.24(@types/node@24.19.4)':
+  '@nestjs/cli@11.0.24(@types/node@26.6.11)':
     dependencies:
       '@angular-devkit/core': 19.2.27(chokidar@4.0.3)
       '@angular-devkit/schematics': 19.2.27(chokidar@4.0.3)
-      '@angular-devkit/schematics-cli': 19.2.27(@types/node@24.19.4)(chokidar@4.0.3)
-      '@inquirer/prompts': 7.10.1(@types/node@24.19.4)
+      '@angular-devkit/schematics-cli': 19.2.27(@types/node@26.6.11)(chokidar@4.0.3)
+      '@inquirer/prompts': 7.10.1(@types/node@26.6.11)
       '@nestjs/schematics': 11.1.0(chokidar@4.0.3)(typescript@5.9.3)
       ansis: 4.2.0
       chokidar: 4.0.3
@@ -4581,12 +4581,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4))':
+  '@tailwindcss/vite@4.3.5(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)
 
   '@tokenizer/inflate@0.4.1':
     dependencies:
@@ -4633,11 +4633,11 @@ snapshots:
   '@types/body-parser@2.2.0':
     dependencies:
       '@types/connect': 3.4.38
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
   '@types/connect@3.4.38':
     dependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
   '@types/cookiejar@2.1.5': {}
 
@@ -4655,7 +4655,7 @@ snapshots:
 
   '@types/express-serve-static-core@5.1.3':
     dependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       '@types/qs': 6.15.1
       '@types/range-parser': 1.2.7
       '@types/send': 1.2.1
@@ -4668,7 +4668,7 @@ snapshots:
 
   '@types/graceful-fs@4.1.9':
     dependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
   '@types/http-errors@2.0.5': {}
 
@@ -4692,19 +4692,19 @@ snapshots:
   '@types/jsonwebtoken@9.0.10':
     dependencies:
       '@types/ms': 2.1.0
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
   '@types/methods@1.1.4': {}
 
   '@types/ms@2.1.0': {}
 
-  '@types/node@24.19.4':
+  '@types/node@26.6.11':
     dependencies:
-      undici-types: 7.24.6
+      undici-types: 8.9.0
 
   '@types/nodemailer@6.4.24':
     dependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
   '@types/qs@6.15.1': {}
 
@@ -4720,12 +4720,12 @@ snapshots:
 
   '@types/send@1.2.1':
     dependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
   '@types/serve-static@2.2.0':
     dependencies:
       '@types/http-errors': 2.0.5
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
 
   '@types/stack-utils@2.0.3': {}
 
@@ -4733,7 +4733,7 @@ snapshots:
     dependencies:
       '@types/cookiejar': 2.1.5
       '@types/methods': 1.1.4
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       form-data: 4.0.6
 
   '@types/supertest@6.0.3':
@@ -4749,7 +4749,7 @@ snapshots:
     dependencies:
       '@types/yargs-parser': 21.0.3
 
-  '@vitejs/plugin-react@5.2.0(vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4))':
+  '@vitejs/plugin-react@5.2.0(vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4))':
     dependencies:
       '@babel/core': 7.29.17
       '@babel/plugin-transform-react-jsx-self': 7.29.7(@babel/core@7.29.17)
@@ -4757,7 +4757,7 @@ snapshots:
       '@rolldown/pluginutils': 1.0.0-rc.3
       '@types/babel__core': 7.20.5
       react-refresh: 0.18.0
-      vite: 7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)
+      vite: 7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)
     transitivePeerDependencies:
       - supports-color
 
@@ -5213,13 +5213,13 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
 
-  create-jest@29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3)):
+  create-jest@29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3)):
     dependencies:
       '@jest/types': 29.6.3
       chalk: 4.1.2
       exit: 0.1.2
       graceful-fs: 4.2.12
-      jest-config: 29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+      jest-config: 29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
       jest-util: 29.7.0
       prompts: 2.4.2
     transitivePeerDependencies:
@@ -5731,7 +5731,7 @@ snapshots:
       '@jest/expect': 29.7.0
       '@jest/test-result': 29.7.0
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       chalk: 4.1.2
       co: 4.6.0
       dedent: 1.7.2
@@ -5751,16 +5751,16 @@ snapshots:
       - babel-plugin-macros
       - supports-color
 
-  jest-cli@29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3)):
+  jest-cli@29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3)):
     dependencies:
-      '@jest/core': 29.7.0(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+      '@jest/core': 29.7.0(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
       '@jest/test-result': 29.7.0
       '@jest/types': 29.6.3
       chalk: 4.1.2
-      create-jest: 29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+      create-jest: 29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
       exit: 0.1.2
       import-local: 3.2.0
-      jest-config: 29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+      jest-config: 29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
       jest-util: 29.7.0
       jest-validate: 29.7.0
       yargs: 17.7.3
@@ -5770,7 +5770,7 @@ snapshots:
       - supports-color
       - ts-node
 
-  jest-config@29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3)):
+  jest-config@29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3)):
     dependencies:
       '@babel/core': 7.29.17
       '@jest/test-sequencer': 29.7.0
@@ -5795,8 +5795,8 @@ snapshots:
       slash: 3.0.0
       strip-json-comments: 3.1.1
     optionalDependencies:
-      '@types/node': 24.19.4
-      ts-node: 10.9.2(@types/node@24.19.4)(typescript@5.9.3)
+      '@types/node': 26.6.11
+      ts-node: 10.9.2(@types/node@26.6.11)(typescript@5.9.3)
     transitivePeerDependencies:
       - babel-plugin-macros
       - supports-color
@@ -5825,7 +5825,7 @@ snapshots:
       '@jest/environment': 29.7.0
       '@jest/fake-timers': 29.7.0
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       jest-mock: 29.7.0
       jest-util: 29.7.0
 
@@ -5835,7 +5835,7 @@ snapshots:
     dependencies:
       '@jest/types': 29.6.3
       '@types/graceful-fs': 4.1.9
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       anymatch: 3.1.3
       fb-watchman: 2.0.4
       graceful-fs: 4.2.12
@@ -5874,7 +5874,7 @@ snapshots:
   jest-mock@29.7.0:
     dependencies:
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       jest-util: 29.7.0
 
   jest-pnp-resolver@1.2.3(jest-resolve@29.7.0):
@@ -5909,7 +5909,7 @@ snapshots:
       '@jest/test-result': 29.7.0
       '@jest/transform': 29.7.0
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       chalk: 4.1.2
       emittery: 0.13.1
       graceful-fs: 4.2.12
@@ -5937,7 +5937,7 @@ snapshots:
       '@jest/test-result': 29.7.0
       '@jest/transform': 29.7.0
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       chalk: 4.1.2
       cjs-module-lexer: 1.4.3
       collect-v8-coverage: 1.0.3
@@ -5983,7 +5983,7 @@ snapshots:
   jest-util@29.7.0:
     dependencies:
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       chalk: 4.1.2
       ci-info: 3.9.0
       graceful-fs: 4.2.12
@@ -6002,7 +6002,7 @@ snapshots:
     dependencies:
       '@jest/test-result': 29.7.0
       '@jest/types': 29.6.3
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       ansi-escapes: 4.3.2
       chalk: 4.1.2
       emittery: 0.13.1
@@ -6011,23 +6011,23 @@ snapshots:
 
   jest-worker@27.5.1:
     dependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
   jest-worker@29.7.0:
     dependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       jest-util: 29.7.0
       merge-stream: 2.0.0
       supports-color: 8.1.1
 
-  jest@29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3)):
+  jest@29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3)):
     dependencies:
-      '@jest/core': 29.7.0(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+      '@jest/core': 29.7.0(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
       '@jest/types': 29.6.3
       import-local: 3.2.0
-      jest-cli: 29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+      jest-cli: 29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
     transitivePeerDependencies:
       - '@types/node'
       - babel-plugin-macros
@@ -6825,12 +6825,12 @@ snapshots:
       '@tokenizer/token': 0.3.0
       ieee754: 1.2.1
 
-  ts-jest@29.4.15(@babel/core@7.29.17)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.29.17))(jest-util@29.7.0)(jest@29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3)))(typescript@5.9.3):
+  ts-jest@29.4.15(@babel/core@7.29.17)(@jest/transform@29.7.0)(@jest/types@29.6.3)(babel-jest@29.7.0(@babel/core@7.29.17))(jest-util@29.7.0)(jest@29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3)))(typescript@5.9.3):
     dependencies:
       bs-logger: 0.2.6
       fast-json-stable-stringify: 2.1.0
       handlebars: 4.7.10
-      jest: 29.7.0(@types/node@24.19.4)(ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3))
+      jest: 29.7.0(@types/node@26.6.11)(ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3))
       json5: 2.2.3
       lodash.memoize: 4.1.2
       make-error: 1.3.6
@@ -6845,14 +6845,14 @@ snapshots:
       babel-jest: 29.7.0(@babel/core@7.29.17)
       jest-util: 29.7.0
 
-  ts-node@10.9.2(@types/node@24.19.4)(typescript@5.9.3):
+  ts-node@10.9.2(@types/node@26.6.11)(typescript@5.9.3):
     dependencies:
       '@cspotcode/source-map-support': 0.8.1
       '@tsconfig/node10': 1.0.14
       '@tsconfig/node12': 1.0.11
       '@tsconfig/node14': 1.0.3
       '@tsconfig/node16': 1.0.4
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       acorn: 8.19.0
       acorn-walk: 8.3.5
       arg: 4.1.3
@@ -6908,7 +6908,7 @@ snapshots:
 
   uint8array-extras@1.6.0: {}
 
-  undici-types@7.24.6: {}
+  undici-types@8.9.0: {}
 
   universalify@2.0.1: {}
 
@@ -6938,7 +6938,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@7.3.8(@types/node@24.19.4)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4):
+  vite@7.3.8(@types/node@26.6.11)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.4)
@@ -6947,7 +6947,7 @@ snapshots:
       rollup: 4.70.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 26.6.11
       fsevents: 2.3.3
       jiti: 2.7.0
       lightningcss: 1.33.0
