@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { LessonMode, LessonStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthPayload } from './jwt-auth.guard';
