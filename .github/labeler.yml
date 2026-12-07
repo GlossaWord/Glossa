@@ -1,0 +1,30 @@
+frontend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'packages/web/**'
+          - '**/*.tsx'
+          - '**/*.jsx'
+
+backend:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'packages/backend/**'
+
+database:
+  - changed-files:
+      - any-glob-to-any-file:
+          - 'packages/backend/prisma/**'
+
+testing:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '**/*.spec.*'
+          - '**/*.test.*'
+
+infrastructure:
+  - changed-files:
+      - any-glob-to-any-file:
+          - '.github/**'
+          - '.oxlintrc.json'
+          - 'package.json'
+          - 'pnpm-workspace.yaml'
