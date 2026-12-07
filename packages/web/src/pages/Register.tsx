@@ -8,7 +8,7 @@ import { LoadError } from "../components/LoadError";
 import { Spinner } from "../components/Spinner";
 import { TextField } from "../components/TextField";
 
-const EMAIL_RE = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]+$/;
+const EMAIL_RE = /^(?:"(?:[^"\\\r\n]|\\[^\r\n])+"|[^\s@"]+)@(?:[^\s@.]+\.)+[^\s@.]+$/;
 
 export default function Register() {
   const { t } = usePrefs();
