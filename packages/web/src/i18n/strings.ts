@@ -1,6 +1,8 @@
 export type Lang = "en" | "uk";
 
-// Ukrainian strings marked "draft" were written for the app, not taken from the approved design cards.
+// Ukrainian strings are approved by the owner (2026-12-07). Every one has a card in the design system (the UA... cards).
+// New UI text needs an English card and a Ukrainian twin first.
+
 import { settingsEn, settingsUk } from "./settings";
 
 export const strings = {
@@ -16,7 +18,6 @@ export const strings = {
     practice: "Practice",
     settings: "Settings",
     back: "Back",
-    soon: "This screen is built next.",
     // auth
     authTagline: "Learn C1 English vocabulary.",
     email: "Email",
@@ -62,7 +63,6 @@ export const strings = {
     loadFailedHint: "Check your connection and try again.",
     retry: "Retry",
     heartsOf: "{n} of 3 hearts",
-    lessonBuilt: "The lesson screen is built next.",
     synPrefix: "S:",
     wordOf: "Word {i} of {n}",
     secondsShort: "{n} s",
@@ -103,9 +103,6 @@ export const strings = {
     checkAgain: "Check again",
     wordWheel: "Words",
     showWhy: "Show explanation",
-    okLabel: "Correct",
-    errLabel: "Needs a fix",
-    finished: "Lesson finished",
     theme: "Theme",
     language: "Language",
   },
@@ -121,28 +118,27 @@ export const strings = {
     practice: "Практика",
     settings: "Налаштування",
     back: "Назад",
-    soon: "Цей екран буде наступним.",
-    authTagline: "Вивчайте англійську лексику C1.", // draft
-    email: "Електронна пошта", // draft
-    password: "Пароль", // draft
-    passwordNew: "Пароль (від 8 символів)", // draft
+    authTagline: "Вивчайте лексику C1.",
+    email: "Електронна пошта",
+    password: "Пароль",
+    passwordNew: "Пароль (від 8 символів)",
     signIn: "Увійти",
-    signingIn: "Вхід…", // draft
-    noAccount: "Немає облікового запису?", // draft
-    createOne: "Створити", // draft
-    createAccount: "Створити обліковий запис", // draft
-    creating: "Створення…", // draft
-    haveAccount: "Вже є обліковий запис?", // draft
-    wrongLogin: "Неправильна пошта або пароль.", // draft
-    wrongLoginHint: "Перевірте обидва поля й спробуйте ще раз.", // draft
-    emailTaken: "Ця пошта вже зареєстрована. Увійдіть.", // draft
-    passwordShort: "Використайте щонайменше 8 символів. Ви ввели {n}.", // draft
-    fieldEmpty: "Заповніть це поле.", // draft
-    emailInvalid: "Введіть дійсну адресу пошти.", // draft
+    signingIn: "Вхід…",
+    noAccount: "Немає облікового запису?",
+    createOne: "Створити",
+    createAccount: "Створити обліковий запис",
+    creating: "Створення…",
+    haveAccount: "Вже є обліковий запис?",
+    wrongLogin: "Неправильна пошта або пароль.",
+    wrongLoginHint: "Перевірте обидва поля й спробуйте ще раз.",
+    emailTaken: "Ця пошта вже зареєстрована. Увійдіть.",
+    passwordShort: "Використайте щонайменше 8 символів. Ви ввели {n}.",
+    fieldEmpty: "Заповніть це поле.",
+    emailInvalid: "Введіть дійсну адресу пошти.",
     quizLessons: "Вікторина · Уроки",
-    vocabSets: "Словник · Набори", // draft
-    practiceLessons: "Практика · Уроки", // draft
-    practiceIntro: "Слова з Легких уроків, які ви пройшли.", // draft
+    vocabSets: "Словник · Набори",
+    practiceLessons: "Практика · Уроки",
+    practiceIntro: "Слова з Легких уроків, які ви пройшли.",
     easy: "Легкий",
     hard: "Складний",
     words: "{n} слів",
@@ -150,65 +146,61 @@ export const strings = {
     done: "Готово",
     start: "Почати",
     locked: "Закрито",
-    ownWords: "Власні слова", // draft
-    ownSetsCount: "{n} / 20 наборів", // draft
-    c1Sets: "Набори C1", // draft
-    set: "Набір", // draft
-    practiceEmptyTitle: "Поки нічого практикувати", // draft
-    practiceEmptyBody: "Спершу пройдіть Легкий урок у Вікторині. Його слова з'являться тут.", // draft
-    goToQuiz: "До Вікторини", // draft
-    lockedTitle: "Цей урок закрито", // draft
-    lockedRule: "Пройдіть {prev} принаймні з 1 серцем, щоб відкрити {lesson}.", // draft
-    goTo: "До: {lesson}", // draft
+    ownWords: "Власні слова",
+    ownSetsCount: "{n} / 20 наборів",
+    c1Sets: "Набори C1",
+    set: "Набір",
+    practiceEmptyTitle: "Поки нічого практикувати",
+    practiceEmptyBody: "Спершу пройдіть Легкий урок у Вікторині. Його слова з'являться тут.",
+    goToQuiz: "До Вікторини",
+    lockedTitle: "Цей урок закрито",
+    lockedRule: "Пройдіть {prev} принаймні з 1 серцем, щоб відкрити {lesson}.",
+    goTo: "До: {lesson}",
     backToLessons: "Назад до уроків",
-    loadFailed: "Не вдалося з'єднатися з Glossa", // draft
-    loadFailedHint: "Перевірте з'єднання й спробуйте ще раз.", // draft
-    retry: "Повторити", // draft
-    heartsOf: "{n} із 3 сердець", // draft
-    lessonBuilt: "Екран уроку буде наступним.", // draft
+    loadFailed: "Немає зв’язку з Glossa",
+    loadFailedHint: "Перевірте з'єднання й спробуйте ще раз.",
+    retry: "Спробувати знову",
+    heartsOf: "{n} із 3 сердець",
     synPrefix: "С:",
     wordOf: "Слово {i} з {n}",
     secondsShort: "{n} с",
-    leaveQuiz: "Вийти з вікторини", // draft
+    leaveQuiz: "Вийти з вікторини",
     wrongStatus: "Неправильно. Ви втратили серце. Таймер іде.",
-    wrongLabel: "Неправильно: {word}. {definition}", // draft
+    wrongLabel: "Неправильно: {word}. {definition}",
     lessonCompleted: "Урок пройдено",
     completedNext: "{lesson} пройдено. {next} тепер відкрито.",
     completedPlain: "{lesson} пройдено.",
-    outOfHearts: "Серця закінчились", // draft
-    outOfHeartsBody: "Ви зробили 3 помилки. Прогрес цієї спроби скасовано.", // draft
+    outOfHearts: "Серця закінчились",
+    outOfHeartsBody: "Ви зробили 3 помилки. Прогрес цієї спроби скасовано.",
     timeUp: "Час вичерпано",
     timeUpBody: "20 секунд на це слово минуло. Прогрес цієї спроби скасовано.",
     retryLesson: "Спробувати знову",
-    saveFailed: "Не вдалося зберегти результат", // draft
-    saveFailedHint: "Ваші серця збережено на цьому екрані. Спробуйте ще раз.", // draft
+    saveFailed: "Не вдалося зберегти результат",
+    saveFailedHint: "Ваші серця збережено на цьому екрані. Спробуйте ще раз.",
     doYouKnow: "ЧИ ЗНАЄТЕ ВИ",
     posv: "дієслово",
-    posadj: "прикметник", // draft
-    posn: "іменник", // draft
-    posadv: "прислівник", // draft
-    posother: "інше", // draft
+    posadj: "прикметник",
+    posn: "іменник",
+    posadv: "прислівник",
+    posother: "інше",
     synonyms: "Синоніми",
     ukrainian: "Переклад",
     swipe: "змах",
     prevWord: "Попереднє слово",
     nextWord: "Наступне слово",
-    keyHint: "Перетягніть картку або користуйтеся стрілками. Пробіл перегортає її.", // draft
-    flipCard: "Перегорнути картку", // draft
+    keyHint: "Перетягніть картку або користуйтеся стрілками. Пробіл перегортає її.",
+    flipCard: "Перегорнути картку",
     writeTwo: 'Напишіть два речення зі словом "{word}".',
     sentenceN: "Речення {n}",
     checkBtn: "Перевірити речення",
-    checkingBtn: "Перевірка…", // draft
-    checkingLong: "Перевіряємо ваші речення…", // draft
+    checkingBtn: "Перевіряємо…",
+    checkingLong: "Перевіряємо ваші речення…",
     tryAgain: "Спробувати ще раз",
     timeoutTitle: "Перевірка тривала надто довго.",
     timeoutBody: "Сервіс ШІ не відповів вчасно, або денний ліміт вичерпано. Ваші речення збережено нижче.",
     checkAgain: "Перевірити ще раз",
-    wordWheel: "Слова", // draft
-    showWhy: "Показати пояснення", // draft
-    okLabel: "Правильно", // draft
-    errLabel: "Потрібно виправити", // draft
-    finished: "Урок завершено", // draft
+    wordWheel: "Слова",
+    showWhy: "Показати пояснення",
     theme: "Тема",
     language: "Мова",
   },

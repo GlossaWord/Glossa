@@ -1,0 +1,25 @@
+FROM node:24-alpine AS base
+RUN corepack enable && corepack prepare pnpm@10.0.0 --activate
+WORKDIR /app
+
+FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/backend/package.json packages/backend/
+COPY packages/web/package.json packages/web/
+RUN pnpm install --frozen-lockfile
+
+COPY packages/backend packages/backend
+RUN pnpm --filter @glossa/backend prisma:generate
+RUN pnpm --filter @glossa/backend build
+
+FROM base AS runtime
+ENV NODE_ENV=production
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/packages/backend/node_modules ./packages/backend/node_modules
+COPY --from=build /app/packages/backend/package.json ./packages/backend/
+COPY --from=build /app/packages/backend/dist ./packages/backend/dist
+COPY --from=build /app/packages/backend/prisma ./packages/backend/prisma
+
+WORKDIR /app/packages/backend
+EXPOSE 3001
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
