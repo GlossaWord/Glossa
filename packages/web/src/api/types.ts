@@ -45,7 +45,7 @@ export class ApiError extends Error {
   }
 }
 
-// The contract the screens use. mock.ts implements it until the backend has these endpoints.
+// The contract the screens use, implemented by http.ts against the NestJS API.
 export interface Api {
   login(email: string, password: string): Promise<{ token: string }>;
   register(email: string, password: string): Promise<{ token: string }>;
