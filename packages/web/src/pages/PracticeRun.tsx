@@ -64,10 +64,11 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
           <>
             <div className="mt-4 grid gap-4 lg:grid-cols-2">
               {results.map((r, i) => (
-                <section key={i} className="rounded-lg border-[1.5px] border-border bg-card p-5 text-lg leading-7 text-text">
+                <section key={`${text[i]}-${r.message}`} className="rounded-lg border-[1.5px] border-border bg-card p-5 text-lg leading-7 text-text">
                   {minimalism ? (
                     <>
                       <button
+                        type="button"
                         aria-expanded={open === i}
                         aria-label={`${t("showWhy")}: ${text[i]}`}
                         onClick={() => setOpen(open === i ? null : i)}

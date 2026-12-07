@@ -1,3 +1,3 @@
-import { mockApi } from "./mock";
-export const api = mockApi;
+import { httpApi } from "./http";
+export const api = httpApi;
 export * from "./types";

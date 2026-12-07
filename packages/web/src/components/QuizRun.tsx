@@ -19,17 +19,17 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
   const [wrong, setWrong] = useState<string[]>([]);
   const [left, setLeft] = useState(SECONDS);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const deadline = useRef(Date.now() + SECONDS * 1000);
+  const deadline = useRef(0);
   const q = questions[index];
 
   const startWord = useCallback(() => {
-    deadline.current = Date.now() + SECONDS * 1000;
     setLeft(SECONDS);
   }, []);
 
   // Timer: derived from a deadline so a slow tab cannot stretch the 20 s.
   useEffect(() => {
     if (outcome) return;
+    deadline.current = Date.now() + SECONDS * 1000;
     const id = setInterval(() => {
       const ms = deadline.current - Date.now();
       if (ms <= 0) {
@@ -94,6 +94,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
     <main className="mx-auto flex min-h-screen w-full max-w-[47.5rem] flex-col gap-4 px-4 pb-6 pt-4">
       <header className="grid grid-cols-[3rem_1fr_auto] items-center gap-2">
         <button
+          type="button"
           aria-label={t("leaveQuiz")}
           onClick={() => go(`/quiz?mode=${lesson.mode}`)}
           className="flex size-12 items-center justify-center rounded-md border-[1.5px] border-border bg-card text-label [@media(hover:hover)]:hover:bg-card-hover"
@@ -140,6 +141,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
           return (
             <button
               key={o.word}
+              type="button"
               disabled={bad}
               aria-label={bad ? t("wrongLabel", { word: o.word, definition: o.definition }) : undefined}
               onClick={() => pick(o.word)}

@@ -25,6 +25,7 @@ export default function Home() {
         {auth.signedIn ? (
           <div className="relative">
             <button
+              type="button"
               aria-label={auth.email}
               aria-expanded={menu}
               onClick={() => setMenu((v) => !v)}
@@ -51,6 +52,7 @@ export default function Home() {
         {modules.map((m) => (
           <button
             key={m.to}
+            type="button"
             onClick={() => go(m.to)}
             className="flex min-h-[4.75rem] flex-col items-center justify-center gap-1 rounded-md border-[1.5px] border-border bg-card text-xl font-semibold text-label shadow-raised-card transition-[transform,box-shadow] duration-[80ms] active:translate-y-[3px] active:shadow-pressed-card lg:min-h-32 [@media(hover:hover)]:hover:bg-card-hover"
           >
