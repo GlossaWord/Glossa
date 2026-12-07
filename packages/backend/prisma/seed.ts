@@ -104,7 +104,7 @@ async function main(): Promise<void> {
     console.log(
       `Seeded ${createdWords.length} words -> ${easyLessons.length} EASY + ${hardLessons.length} HARD lessons.`,
     );
-  });
+  }, { maxWait: 10000, timeout: 120000 });
 }
 
 main()
