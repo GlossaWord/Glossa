@@ -31,7 +31,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const [fontSize, setFontSize] = useState<FontSize>(() => stored("fontSize", ["small", "medium", "large"], "medium"));
   const [heartColor, setHeartColor] = useState<HeartColor>(() => stored("heartColor", ["red", "gold"], "red"));
   const [minimalism, setMinimalism] = useState(() => localStorage.getItem("minimalism") === "1");
-  const [lang, setLang] = useState<Lang>(() => stored("lang", ["en", "uk"], "en"));
+  // first visit follows the browser language
+  const [lang, setLang] = useState<Lang>(() => stored("lang", ["en", "uk"], navigator.language.toLowerCase().startsWith("uk") ? "uk" : "en"));
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
