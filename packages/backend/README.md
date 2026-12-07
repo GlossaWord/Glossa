@@ -16,7 +16,7 @@ pnpm prisma:migrate         # first run creates the schema
 pnpm start:dev              # http://localhost:3001
 ```
 
-> Note: PostgreSQL applies `POSTGRES_PASSWORD` only when initializing an empty `pgdata` volume. If rotating the password on an existing volume, update the database role in place (`docker compose exec postgres psql -U glossa -d glossa -c "ALTER USER glossa WITH PASSWORD '<new_password>';"`), update `DATABASE_URL` and `POSTGRES_PASSWORD` in `.env`, and verify the new password works while the old one is rejected.
+> Note: PostgreSQL applies `POSTGRES_PASSWORD` only when initializing an empty `pgdata` volume. If rotating the password on an existing volume, open `psql` (`docker compose exec postgres psql -U glossa -d glossa`) and run `\password glossa` at the prompt (which handles shell and SQL special characters safely), update `DATABASE_URL` and `POSTGRES_PASSWORD` in `.env`, restart the backend so it reloads `.env`, and verify the new password works while the old one is rejected.
 
 - Swagger UI: http://localhost:3001/api/docs
 - Health check: GET http://localhost:3001/api/health

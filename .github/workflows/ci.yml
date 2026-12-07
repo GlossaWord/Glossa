@@ -49,11 +49,13 @@ jobs:
         run: pnpm --filter @glossa/backend test --coverage
 
       - name: Upload coverage report
+        if: ${{ github.actor != 'dependabot[bot]' }}
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: backend-coverage
           path: packages/backend/coverage/lcov.info
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 1
 
   sonar:
@@ -88,7 +90,9 @@ jobs:
 
       - name: SonarCloud Scan
         if: ${{ steps.sonar-check.outputs.enabled == 'true' }}
-        uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5.3.2
+        uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6.0.0
+        with:
+          args: -Dsonar.host.url=https://sonarcloud.io -Dsonar.organization=glossaword -Dsonar.projectKey=GlossaWord_Glossa
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

@@ -15,10 +15,10 @@ type Phase = "write" | "checking" | "results" | "failed";
 const LIMIT_MS = 20000; // the app waits at most 20 s for the check
 
 const MAX_DRAFT_LEN = 2000;
-const cleanDraft = (v: unknown): string => {
+const sanitizeText = (v: unknown): string => {
   if (typeof v !== "string") return "";
   let out = "";
-  for (const ch of v.slice(0, MAX_DRAFT_LEN)) {
+  for (const ch of v) {
     const code = ch.charCodeAt(0);
     if (code === 9 || code === 10 || (code >= 32 && code !== 127)) out += ch;
   }
@@ -33,15 +33,20 @@ const loadDraft = (k: string | null): [string, string] => {
   try {
     const parsed: unknown = JSON.parse(sessionStorage.getItem(k) ?? "");
     return Array.isArray(parsed) && parsed.length === 2
-      ? [cleanDraft(parsed[0]), cleanDraft(parsed[1])]
+      ? [sanitizeText(parsed[0]), sanitizeText(parsed[1])]
       : ["", ""];
   } catch {
     return ["", ""];
   }
 };
-const saveDraft = (k: string | null, pair: [string, string]): void => {
-  if (!k) return;
-  sessionStorage.setItem(k, JSON.stringify([cleanDraft(pair[0]), cleanDraft(pair[1])]));
+const saveDraft = (k: string | null, pair: [string, string]): boolean => {
+  if (!k) return true;
+  try {
+    sessionStorage.setItem(k, JSON.stringify([sanitizeText(pair[0]), sanitizeText(pair[1])]));
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
@@ -52,14 +57,16 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
   const [phase, setPhase] = useState<Phase>("write");
   const [results, setResults] = useState<[SentenceResult, SentenceResult] | null>(null);
   const [open, setOpen] = useState<number | null>(null); // Minimalism: which sentence shows its explanation
+  const [saveFailed, setSaveFailed] = useState(false);
   const word = words[index];
   const title = `${t("practice")} · ${t("easy")} ${lesson}`;
 
   function updateSentence(i: number, value: string) {
-    const sanitized = cleanDraft(value);
+    const cap = Math.max(MAX_DRAFT_LEN, text[i].length);
+    const sanitized = sanitizeText(value).slice(0, cap);
     const next: [string, string] = i === 0 ? [sanitized, text[1]] : [text[0], sanitized];
     setText(next);
-    saveDraft(draftKey(lesson, word.id), next);
+    setSaveFailed(!saveDraft(draftKey(lesson, word.id), next));
   }
 
   function pick(i: number) {
@@ -68,6 +75,7 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
     setPhase("write");
     setResults(null);
     setOpen(null);
+    setSaveFailed(false);
   }
 
   async function check() {
@@ -137,12 +145,13 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
                     onChange={(e) => updateSentence(i, e.target.value)}
                     className="min-h-28 resize-none rounded-sm border-[1.5px] border-border bg-bg p-3 text-lg font-normal leading-7 text-text focus:border-2 focus:border-focus focus:outline-none"
                   />
-                  <span className="self-end text-xs font-normal text-text-muted tabular-nums">
+                  <span className={`self-end text-xs font-normal tabular-nums ${text[i].length > MAX_DRAFT_LEN ? "text-error" : "text-text-muted"}`}>
                     {text[i].length}/{MAX_DRAFT_LEN}
                   </span>
                 </label>
               ))}
             </div>
+            {saveFailed && <p role="status" className="text-center text-sm text-error">{t("draftSaveFailed")}</p>}
             {busy ? (
               <p role="status" className="flex items-center justify-center gap-2 text-text-muted"><Spinner />{t("checkingLong")}</p>
             ) : null}
