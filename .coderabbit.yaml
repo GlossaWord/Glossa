@@ -1,0 +1,36 @@
+language: en-US
+
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    ignore_title_keywords:
+      - WIP
+      - DO NOT MERGE
+    base_branches:
+      - develop
+      - main
+    ignore_usernames:
+      - dependabot[bot]
+  path_filters:
+    - "!pnpm-lock.yaml"
+    - "!packages/backend/prisma/data/vocabulary_uk.json"
+    - "!packages/backend/prisma/migrations/**"
+  path_instructions:
+    - path: "packages/web/**"
+      instructions: |
+        React 19 + TypeScript + Vite 7 + Tailwind CSS v4 frontend.
+        - All HTTP calls must go through httpApi in packages/web/src/api/http.ts (never raw fetch in components/pages).
+        - Keep packages/web/src/i18n/ English and Ukrainian Record keys in parity.
+        - Maintain WCAG AA contrast and keyboard/aria accessibility; project linter is Oxlint (.oxlintrc.json).
+    - path: "packages/backend/**"
+      instructions: |
+        NestJS 11 + TypeScript + Prisma 6 backend.
+        - Controllers must have explicit return types and must not import PrismaService directly (go through services).
+        - Pure domain classes under src/**/domain/** must not import Prisma directly.
+        - Validate DTOs with class-validator / Zod and guard protected routes with JwtAuthGuard / ModeratorGuard.

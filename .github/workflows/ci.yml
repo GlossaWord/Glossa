@@ -43,4 +43,11 @@ jobs:
         run: pnpm build
 
       - name: Unit Tests
-        run: pnpm --filter @glossa/backend test
+        run: pnpm --filter @glossa/backend test -- --coverage
+
+      - name: SonarCloud Scan
+        if: ${{ secrets.SONAR_TOKEN != '' && github.actor != 'dependabot[bot]' }}
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
