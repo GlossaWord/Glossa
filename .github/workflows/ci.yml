@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main, develop]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -43,11 +46,22 @@ jobs:
         run: pnpm build
 
       - name: Unit Tests
-        run: pnpm --filter @glossa/backend test -- --coverage
+        run: pnpm --filter @glossa/backend test --coverage
+
+      - name: Check SonarCloud token
+        id: sonar-check
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          if [ -n "$SONAR_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: SonarCloud Scan
-        if: ${{ secrets.SONAR_TOKEN != '' && github.actor != 'dependabot[bot]' }}
-        uses: SonarSource/sonarqube-scan-action@v5
+        if: ${{ steps.sonar-check.outputs.enabled == 'true' && github.actor != 'dependabot[bot]' }}
+        uses: SonarSource/sonarqube-scan-action@2f77a1ec69fb1d595b06f35ab27e97605bdef703 # v5.3.2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
