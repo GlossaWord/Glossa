@@ -17,8 +17,10 @@ ENV NODE_ENV=production
 COPY --chown=node:node --from=build /app/node_modules ./node_modules
 COPY --chown=node:node --from=build /app/packages/backend/node_modules ./packages/backend/node_modules
 COPY --chown=node:node --from=build /app/packages/backend/package.json ./packages/backend/
+COPY --chown=node:node --from=build /app/packages/backend/tsconfig.json ./packages/backend/
 COPY --chown=node:node --from=build /app/packages/backend/dist ./packages/backend/dist
 COPY --chown=node:node --from=build /app/packages/backend/prisma ./packages/backend/prisma
+COPY --chown=node:node --from=build /app/packages/backend/src/lessons/domain/lesson-splitter.ts ./packages/backend/src/lessons/domain/lesson-splitter.ts
 RUN chown node:node /app /app/packages /app/packages/backend
 
 WORKDIR /app/packages/backend
