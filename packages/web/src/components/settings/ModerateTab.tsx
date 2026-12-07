@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { api, ApiError, type Ticket } from "../../api";
 import { useAsync } from "../../hooks/useAsync";
 import { daysSince, fmtDate, ukForm } from "../../lib";
@@ -13,6 +13,7 @@ import { Spinner } from "../Spinner";
 
 // Moderators answer every question; spam is flagged, never declined. The answer goes back to the user at once.
 export function ModerateTab() {
+  const spamId = useId();
   const { t, lang } = usePrefs();
   const [version, setVersion] = useState(0);
   const { state, retry } = useAsync(() => api.openTickets(), [version]);
@@ -90,13 +91,20 @@ export function ModerateTab() {
             <p className="text-sm text-text-muted">{t("userN", { n: picked.userLabel })} · {fmtDate(picked.createdAt, lang)}</p>
             <p className="mt-2 text-lg">{picked.body}</p>
           </section>
-          <label className="flex items-start gap-3 text-text">
-            <input type="checkbox" checked={spam} onChange={(e) => setSpam(e.target.checked)} className="mt-1 size-5 accent-[var(--accent-on-card)]" />
-            <span>
-              <span className="block font-semibold">{t("markSpam")}</span>
-              <span className="block text-sm text-text-muted">{spam ? t("spamMarked") : t("spamHint")}</span>
-            </span>
-          </label>
+          <div className="flex items-start gap-3 text-text">
+            <input
+              id={spamId}
+              type="checkbox"
+              checked={spam}
+              aria-describedby={`${spamId}-hint`}
+              onChange={(e) => setSpam(e.target.checked)}
+              className="mt-1 size-5 accent-[var(--accent-on-card)]"
+            />
+            <div>
+              <label htmlFor={spamId} className="block font-semibold">{t("markSpam")}</label>
+              <p id={`${spamId}-hint`} className="block text-sm text-text-muted">{spam ? t("spamMarked") : t("spamHint")}</p>
+            </div>
+          </div>
           <TextArea label={t("yourAnswer")} value={reply} readOnly={busy} onChange={(e) => setReply(e.target.value)} />
           <Button variant="primary" type="submit" disabled={busy || !reply.trim()} className="flex items-center justify-center gap-2">
             {busy && <Spinner />}{t("sendAnswer")}

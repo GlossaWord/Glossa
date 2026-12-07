@@ -8,6 +8,8 @@ import { LoadError } from "../components/LoadError";
 import { Spinner } from "../components/Spinner";
 import { TextField } from "../components/TextField";
 
+const EMAIL_RE = /^(?:"(?:[^"\\\r\n]|\\[^\r\n])+"|[^\s@"]+)@(?:[^\s@.]+\.)+[^\s@.]+$/;
+
 export default function Register() {
   const { t } = usePrefs();
   const auth = useAuth();
@@ -25,7 +27,7 @@ export default function Register() {
     // Checked here first; the server checks the password rule again.
     const next: typeof errors = {};
     if (!email.trim()) next.email = t("fieldEmpty");
-    else if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = t("emailInvalid");
+    else if (!EMAIL_RE.test(email.trim())) next.email = t("emailInvalid");
     if (!password) next.password = t("fieldEmpty");
     else if (password.length < 8) next.password = t("passwordShort", { n: password.length });
     setErrors(next);
