@@ -17,7 +17,7 @@ export function InterfaceTab() {
         <Segmented value={theme} onChange={setTheme} options={[{ value: "dark-royal", label: "Dark Royal" }, { value: "light-aqua", label: "Light Aqua" }]} />
       </Group>
       <Group label={t("fontSize")}>
-        <Segmented value={fontSize} onChange={setFontSize} options={[{ value: "small", label: t("small") }, { value: "medium", label: t("medium") }, { value: "large", label: t("large") }]} />
+        <Segmented value={fontSize} onChange={setFontSize} options={[{ value: "small", label: t("small"), className: "text-[0.875rem]" }, { value: "medium", label: t("medium") }, { value: "large", label: t("large"), className: "text-[1.1875rem]" }]} />
       </Group>
       <Group label={t("hearts")}>
         <Segmented value={heartColor} onChange={setHeartColor} options={[{ value: "red", label: t("red") }, { value: "gold", label: t("gold") }]} />

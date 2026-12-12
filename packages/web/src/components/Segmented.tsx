@@ -1,4 +1,6 @@
-type Opt<T extends string> = { value: T; label: string };
+import type { ReactNode } from "react";
+
+type Opt<T extends string> = { value: T; label: string; className?: string; icon?: ReactNode };
 
 export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: Opt<T>[]; onChange: (v: T) => void }) {
   return (
@@ -10,8 +12,9 @@ export function Segmented<T extends string>({ value, options, onChange }: { valu
           role="tab"
           aria-selected={o.value === value}
           onClick={() => onChange(o.value)}
-          className={`min-h-11 rounded-[10px] font-semibold ${o.value === value ? "bg-accent-fill text-on-accent" : "text-label"}`}
+          className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-[10px] font-semibold ${o.value === value ? "bg-accent-fill text-on-accent" : "text-label"} ${o.className ?? ""}`}
         >
+          {o.icon}
           {o.label}
         </button>
       ))}
