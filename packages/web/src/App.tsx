@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth";
+import { OfflineBar } from "./components/OfflineBar";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
@@ -21,6 +22,8 @@ function Private({ children }: { children: ReactNode }) {
 
 export default function App() {
   return (
+    <>
+    <OfflineBar />
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
@@ -36,5 +39,6 @@ export default function App() {
       <Route path="/practice/:n" element={<Private><PracticeRun /></Private>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </>
   );
 }
