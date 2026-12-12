@@ -100,8 +100,9 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
         <WordWheel words={words.map((w) => w.word)} index={index} onPick={pick} disabled={busy} />
 
         {phase === "results" && results ? (
-          <>
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className="mt-4 flex min-h-[calc(100svh-12.5rem)] flex-col gap-4 lg:min-h-0">
+            {!minimalism && <p className="text-center font-semibold text-accent">{t("writeTwo", { word: word.word })}</p>}
+            <div className="grid gap-4 lg:grid-cols-2">
               {results.map((r, i) => (
                 <section key={`${text[i]}-${r.message}`} className="rounded-lg border-[1.5px] border-border bg-card p-5 text-lg leading-7 text-text">
                   {minimalism ? (
@@ -126,11 +127,11 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
                 </section>
               ))}
             </div>
-            <div className="mx-auto mt-5 grid max-w-md grid-cols-2 gap-3">
+            <div className="mx-auto mt-auto flex w-full max-w-md flex-col gap-3 lg:mt-1">
               <Button variant="primary" onClick={() => { setPhase("write"); setResults(null); setOpen(null); }}>{t("tryAgain")}</Button>
               <Button onClick={() => (last ? go("/practice") : pick(index + 1))}>{last ? t("backToLessons") : t("nextWord")}</Button>
             </div>
-          </>
+          </div>
         ) : (
           <div className="mt-4 flex min-h-[calc(100svh-12.5rem)] flex-col gap-4 lg:min-h-0">
             {!minimalism && <p className="text-center font-semibold text-accent">{t("writeTwo", { word: word.word })}</p>}
