@@ -43,11 +43,12 @@ export default function Home() {
           <PillButton icon="person" onClick={() => go("/login")}>{t("logIn")}</PillButton>
         )}
       </header>
-      <section className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
-        <h1 className="font-display text-5xl font-extrabold text-accent lg:text-[4rem]">Glossa</h1>
-        <p className="text-text">{t("tagline")}</p>
-        {!auth.signedIn && <p className="text-sm text-text-muted">{t("loginHint")}</p>}
+      <section className="flex flex-1 flex-col items-center gap-2 pt-14 text-center">
+        <h1 className="font-display text-5xl font-extrabold text-accent lg:text-[4.5rem] lg:leading-[4.75rem]">Glossa</h1>
+        <p className="text-text-muted lg:text-lg">{t("tagline")}</p>
+        {!auth.signedIn && <p className="hidden text-sm text-text-muted lg:block">{t("loginHint")}</p>}
       </section>
+      {!auth.signedIn && <p className="pb-4 text-center text-sm text-text-muted lg:hidden">{t("loginHint")}</p>}
       <nav className="grid grid-cols-1 gap-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[64rem] lg:grid-cols-4 lg:gap-5 lg:pb-10">
         {modules.map((m) => (
           <button
