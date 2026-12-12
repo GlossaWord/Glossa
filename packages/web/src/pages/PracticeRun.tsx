@@ -131,12 +131,12 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
             </div>
           </>
         ) : (
-          <div className="mt-4 flex flex-col gap-4">
-            {!minimalism && <p className="font-semibold text-text">{t("writeTwo", { word: word.word })}</p>}
+          <div className="mt-4 flex min-h-[calc(100svh-10rem)] flex-col gap-4 lg:min-h-0">
+            {!minimalism && <p className="text-center font-semibold text-accent">{t("writeTwo", { word: word.word })}</p>}
             {phase === "failed" && <Banner title={t("timeoutTitle")}>{t("timeoutBody")}</Banner>}
             <div className="grid gap-4 lg:grid-cols-2">
               {[0, 1].map((i) => (
-                <label key={i} className="flex flex-col gap-1 text-sm font-semibold text-text">
+                <label key={i} className="flex flex-col gap-1 text-sm font-semibold text-text-muted">
                   {t("sentenceN", { n: i + 1 })}
                   <textarea
                     readOnly={busy}
@@ -145,9 +145,11 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
                     onChange={(e) => updateSentence(i, e.target.value)}
                     className="min-h-28 resize-none rounded-sm border-[1.5px] border-border bg-card p-3 text-lg font-normal leading-7 text-text focus:border-2 focus:border-focus focus:outline-none"
                   />
-                  <span className={`self-end text-xs font-normal tabular-nums ${text[i].length > MAX_DRAFT_LEN ? "text-error" : "text-text-muted"}`}>
-                    {text[i].length}/{MAX_DRAFT_LEN}
-                  </span>
+                  {text[i].length > MAX_DRAFT_LEN * 0.9 && (
+                    <span className={`self-end text-xs font-normal tabular-nums ${text[i].length >= MAX_DRAFT_LEN ? "text-error" : "text-text-muted"}`}>
+                      {text[i].length}/{MAX_DRAFT_LEN}
+                    </span>
+                  )}
                 </label>
               ))}
             </div>
@@ -155,7 +157,7 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
             {busy ? (
               <p role="status" className="flex items-center justify-center gap-2 text-text-muted"><Spinner />{t("checkingLong")}</p>
             ) : null}
-            <Button variant="primary" disabled={busy || !ready} onClick={check} className="mx-auto w-full max-w-md">
+            <Button variant="primary" disabled={busy || !ready} onClick={check} className="mx-auto mt-auto w-full max-w-md lg:mt-0">
               {busy ? t("checkingBtn") : phase === "failed" ? t("checkAgain") : t("checkBtn")}
             </Button>
           </div>
