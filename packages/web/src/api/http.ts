@@ -41,7 +41,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  if (res.status === 401 && !path.startsWith("/auth/")) {
+  if (res.status === 401 && !path.startsWith("/auth/") && localStorage.getItem("token") === token) {
     // The token is no longer valid: forget it and send the user to Login with a note.
     localStorage.removeItem("token");
     localStorage.removeItem("email");

@@ -23,7 +23,7 @@ export default function OwnDeck() {
   return (
     <Screen title={t("ownWords")} back={back}>
       {state.status === "loading" && <Loading />}
-      {state.status === "error" && (state.error instanceof ApiError && state.error.status === 404 ? <p className="py-12 text-center text-text-muted">404</p> : <LoadError onRetry={retry} />)}
+      {state.status === "error" && (state.error instanceof ApiError && state.error.status === 404 ? <p className="py-12 text-center text-text-muted">404</p> : <LoadError onRetry={retry} back={back} />)}
     </Screen>
   );
 }

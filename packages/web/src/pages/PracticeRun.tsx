@@ -183,7 +183,7 @@ export default function PracticeRun() {
         (state.error instanceof ApiError && (state.error.status === 403 || state.error.status === 404) ? (
           <p className="py-12 text-center text-text-muted">{t("lockedTitle")}</p>
         ) : (
-          <LoadError onRetry={retry} />
+          <LoadError onRetry={retry} back="/practice" />
         ))}
     </Screen>
   );

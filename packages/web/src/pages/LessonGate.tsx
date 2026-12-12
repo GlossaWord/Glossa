@@ -26,7 +26,7 @@ export default function LessonGate() {
   return (
     <Screen title={name(mode, num)} back={back}>
       {state.status === "loading" && <Loading />}
-      {state.status === "error" && !locked && <LoadError onRetry={retry} />}
+      {state.status === "error" && !locked && <LoadError onRetry={retry} back={back} />}
       {locked && (
         <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-8 text-center">
           <span className="text-accent"><Icon name="lock" size={48} /></span>

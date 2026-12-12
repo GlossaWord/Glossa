@@ -9,7 +9,7 @@ export function Screen({ title, back = "/", wide = false, right, children }: { t
   const { t } = usePrefs();
   return (
     <div className="min-h-screen">
-      <div className="lg:border-b-[1.5px] lg:border-border">
+      <div className="relative z-40 lg:border-b-[1.5px] lg:border-border">
       <header className="mx-auto grid h-12 w-full max-w-[90rem] grid-cols-[3rem_1fr_3rem] items-center pt-0 mt-4 px-4 sm:mt-6 lg:mt-0 lg:h-[4.75rem] lg:px-8">
         <button
           type="button"

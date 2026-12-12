@@ -20,7 +20,7 @@ export default function VocabDeck() {
       {state.status === "loading" && <Loading />}
       {state.status === "error" && (state.error instanceof ApiError && state.error.status === 404
         ? <p className="py-12 text-center text-text-muted">404</p>
-        : <LoadError onRetry={retry} />)}
+        : <LoadError onRetry={retry} back={back} />)}
     </Screen>
   );
 }
