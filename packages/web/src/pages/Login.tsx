@@ -45,10 +45,10 @@ export default function Login() {
   if (offline) return <main className="mx-auto max-w-[28.75rem] p-4"><LoadError onRetry={() => submit()} /></main>;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-[28.75rem] flex-col justify-center gap-6 p-4">
+    <main className="mx-auto flex min-h-screen max-w-[28.75rem] flex-col gap-6 p-4 pt-12">
       <div className="text-center">
         <h1 className="font-display text-5xl font-extrabold text-accent">Glossa</h1>
-        <p className="mt-1 text-text">{t("authTagline")}</p>
+        <p className="mt-1 text-text-muted">{t("authTagline")}</p>
       </div>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {wrong && <Banner title={t("wrongLogin")}>{t("wrongLoginHint")}</Banner>}
