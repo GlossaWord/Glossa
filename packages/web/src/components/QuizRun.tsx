@@ -126,7 +126,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
         <span className="inline-flex min-h-12 items-center rounded-full border-2 border-accent-on-card px-5 text-xl font-bold text-accent-on-card">
           {t("synPrefix")} {q.synonym}
         </span>
-        <span className="text-base text-text-muted">{t("wordOf", { i: index + 1, n: questions.length })}</span>
+        <span className="shrink-0 whitespace-nowrap text-base text-text-muted">{t("wordOf", { i: index + 1, n: questions.length })}</span>
       </div>
 
       <p role="status" className="min-h-6 text-sm font-medium text-text">
