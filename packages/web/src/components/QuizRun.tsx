@@ -91,8 +91,9 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
 
   const seconds = Math.ceil(left);
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-[47.5rem] flex-col gap-4 px-4 pb-6 pt-4">
-      <header className="grid grid-cols-[3rem_1fr_auto] items-center gap-2">
+    <div className="flex min-h-screen flex-col">
+    <div className="pt-4 lg:border-b-[1.5px] lg:border-border lg:pt-0">
+      <header className="mx-auto grid w-full max-w-[90rem] grid-cols-[3rem_1fr_auto] items-center gap-2 px-4 lg:h-[4.75rem] lg:px-8">
         <button
           type="button"
           aria-label={t("leaveQuiz")}
@@ -104,6 +105,8 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
         <h1 className="text-center text-xl font-semibold text-label">{`${t(lesson.mode)} ${lesson.number}`}</h1>
         <Hearts n={hearts} size={32} onBg />
       </header>
+    </div>
+    <main className="mx-auto flex w-full max-w-[47.5rem] flex-1 flex-col gap-4 px-4 pb-6 pt-4">
 
       <div className="flex items-center gap-3">
         <div
@@ -135,7 +138,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
         )}
       </p>
 
-      <div className="mt-auto grid grid-cols-2 gap-3">
+      <div className="mt-auto grid grid-cols-2 gap-3 lg:mt-0">
         {q.options.map((o) => {
           const bad = wrong.includes(o.word);
           return (
@@ -164,5 +167,6 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
         })}
       </div>
     </main>
+    </div>
   );
 }
