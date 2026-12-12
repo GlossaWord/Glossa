@@ -1,15 +1,17 @@
-import { Icon } from "./Icon";
+import { useNavigate } from "react-router-dom";
 import { Button } from "./Button";
+import { Notice } from "./Notice";
 import { usePrefs } from "../prefs";
 
 export function LoadError({ onRetry }: { onRetry: () => void }) {
   const { t } = usePrefs();
+  const go = useNavigate();
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 py-12 text-center">
-      <span className="text-accent"><Icon name="wifi-off" size={48} /></span>
-      <h2 className="text-xl font-bold text-label">{t("loadFailed")}</h2>
-      <p className="text-text-muted">{t("loadFailedHint")}</p>
-      <Button variant="primary" onClick={onRetry} className="w-full max-w-xs">{t("retry")}</Button>
+    <div className="fixed inset-0 z-30 overflow-y-auto bg-bg">
+      <Notice icon="wifi-off" title={t("loadFailed")} hint={t("loadFailedHint")}>
+        <Button variant="primary" onClick={onRetry}>{t("retry")}</Button>
+        <Button onClick={() => go(-1)}>{t("back")}</Button>
+      </Notice>
     </div>
   );
 }
