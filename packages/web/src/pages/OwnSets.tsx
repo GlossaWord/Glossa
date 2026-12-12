@@ -7,7 +7,7 @@ import { Icon } from "../components/Icon";
 import { LessonRow } from "../components/LessonRow";
 import { LoadError } from "../components/LoadError";
 import { Screen } from "../components/Screen";
-import { SkeletonRows } from "../components/Skeleton";
+import { Loading } from "../components/Loading";
 
 // /vocabulary/own — the user's own sets. Study only; sets are managed in Settings.
 export default function OwnSets() {
@@ -20,7 +20,7 @@ export default function OwnSets() {
   );
   return (
     <Screen title={t("ownWords")} back="/vocabulary" right={plus}>
-      {state.status === "loading" && <SkeletonRows n={3} />}
+      {state.status === "loading" && <Loading />}
       {state.status === "error" && <LoadError onRetry={retry} />}
       {state.status === "ok" && state.data.length === 0 && (
         <div className="flex flex-col items-center gap-3 py-12 text-center">

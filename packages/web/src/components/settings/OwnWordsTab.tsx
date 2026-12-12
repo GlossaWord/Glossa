@@ -9,7 +9,7 @@ import { ConfirmDialog } from "../ConfirmDialog";
 import { TextArea } from "../Field";
 import { Icon } from "../Icon";
 import { LoadError } from "../LoadError";
-import { SkeletonRows } from "../Skeleton";
+import { Loading } from "../Loading";
 import { Spinner } from "../Spinner";
 import { TextField } from "../TextField";
 
@@ -164,7 +164,7 @@ export function OwnWordsTab() {
   const [err, setErr] = useState("");
 
   if (!signedIn) return <p className="text-text">{t("guestOwn")} <Link to="/login" className="font-semibold text-accent underline">{t("logIn")}</Link></p>;
-  if (state.status === "loading") return <SkeletonRows n={3} />;
+  if (state.status === "loading") return <Loading />;
   if (state.status === "error") return <LoadError onRetry={retry} />;
 
   const sets = state.data;

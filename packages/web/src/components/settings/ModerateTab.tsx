@@ -8,7 +8,7 @@ import { Button } from "../Button";
 import { TextArea } from "../Field";
 import { Icon } from "../Icon";
 import { LoadError } from "../LoadError";
-import { SkeletonRows } from "../Skeleton";
+import { Loading } from "../Loading";
 import { Spinner } from "../Spinner";
 
 // Moderators answer every question; spam is flagged, never declined. The answer goes back to the user at once.
@@ -29,7 +29,7 @@ export function ModerateTab() {
     return t("waitingDays", { n: d, unit });
   };
 
-  if (state.status === "loading") return <SkeletonRows n={4} />;
+  if (state.status === "loading") return <Loading />;
   if (state.status === "error") return <LoadError onRetry={retry} />;
   const tickets = state.data;
   const picked: Ticket | undefined = tickets.find((x) => x.id === pickedId);

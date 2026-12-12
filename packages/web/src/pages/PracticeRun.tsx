@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Loading } from "../components/Loading";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, type PracticeWord, type SentenceResult } from "../api";
 import { useAsync } from "../hooks/useAsync";
@@ -176,7 +177,7 @@ export default function PracticeRun() {
   const title = `${t("practice")} · ${t("easy")} ${n || ""}`;
   return (
     <Screen title={title} back="/practice">
-      {state.status === "loading" && <div aria-busy="true" className="mx-auto mt-4 h-52 max-w-xl rounded-lg border-[1.5px] border-border bg-card opacity-60" />}
+      {state.status === "loading" && <Loading />}
       {state.status === "error" &&
         (state.error instanceof ApiError && (state.error.status === 403 || state.error.status === 404) ? (
           <p className="py-12 text-center text-text-muted">{t("lockedTitle")}</p>

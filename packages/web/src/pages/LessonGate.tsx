@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom";
+import { Loading } from "../components/Loading";
 import { api, ApiError, type Mode } from "../api";
 import { useAsync } from "../hooks/useAsync";
 import { usePrefs } from "../prefs";
@@ -24,7 +25,7 @@ export default function LessonGate() {
   const locked = state.status === "error" && state.error instanceof ApiError && state.error.status === 403;
   return (
     <Screen title={name(mode, num)} back={back}>
-      {state.status === "loading" && <div aria-busy="true" className="mx-auto mt-4 h-52 max-w-xl rounded-lg border-[1.5px] border-border bg-card opacity-60" />}
+      {state.status === "loading" && <Loading />}
       {state.status === "error" && !locked && <LoadError onRetry={retry} />}
       {locked && (
         <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-8 text-center">

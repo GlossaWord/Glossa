@@ -4,7 +4,7 @@ import { usePrefs } from "../prefs";
 import { LessonRow } from "../components/LessonRow";
 import { LoadError } from "../components/LoadError";
 import { Screen } from "../components/Screen";
-import { SkeletonRows } from "../components/Skeleton";
+import { Loading } from "../components/Loading";
 import { useWordsLabel } from "./QuizLessons";
 
 export default function VocabSets() {
@@ -13,7 +13,7 @@ export default function VocabSets() {
   const { state, retry } = useAsync(() => api.vocabularySets(), []);
   return (
     <Screen title={t("vocabSets")} wide>
-      {state.status === "loading" && <SkeletonRows />}
+      {state.status === "loading" && <Loading />}
       {state.status === "error" && <LoadError onRetry={retry} />}
       {state.status === "ok" && (
         <>
