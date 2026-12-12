@@ -9,7 +9,7 @@ export function ConfirmDialog({ title, children, onClose }: { title: string; chi
       ref={ref}
       onClose={onClose}
       aria-labelledby="dlg-title"
-      className="m-auto w-[min(32.5rem,calc(100%-2rem))] rounded-lg border-[1.5px] border-border bg-card p-5 text-text shadow-panel backdrop:bg-black/60"
+      className="mx-auto mb-4 mt-auto w-[min(32.5rem,calc(100%-2rem))] lg:my-auto rounded-[1.25rem] border-[1.5px] border-border bg-card p-5 text-text shadow-panel backdrop:bg-black/60"
     >
       <h2 id="dlg-title" className="text-xl font-bold text-label">{title}</h2>
       {children}

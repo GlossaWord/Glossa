@@ -51,10 +51,10 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
       <ConfirmDialog title={t("deleteWordQ", { word: word.word })} onClose={() => setConfirm(false)}>
         <p className="mt-2 text-text">{t("deleteWordBody")}</p>
         <div className="mt-4 flex flex-col gap-3">
-          <Button autoFocus onClick={() => setConfirm(false)}>{t("keepWord")}</Button>
-          <Button onClick={async () => onDone(await api.deleteOwnWord(set.id, word.id))} className="flex items-center justify-center gap-2 text-error-on-card">
+          <Button onClick={async () => onDone(await api.deleteOwnWord(set.id, word.id))} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card">
             <Icon name="trash" size={18} />{t("delete")}
           </Button>
+          <Button autoFocus onClick={() => setConfirm(false)}>{t("keepWord")}</Button>
         </div>
       </ConfirmDialog>
     );
@@ -144,8 +144,8 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
         <ConfirmDialog title={t("deleteSetQ", { name: set.name })} onClose={() => setConfirm(false)}>
           <p className="mt-2 text-text">{t("deleteSetBody", { n: set.words.length })}</p>
           <div className="mt-4 flex flex-col gap-3">
+            <Button onClick={async () => { await api.deleteOwnSet(set.id); onDeleted(); }} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card"><Icon name="trash" size={18} />{t("deleteSet")}</Button>
             <Button autoFocus onClick={() => setConfirm(false)}>{t("keepSet")}</Button>
-            <Button onClick={async () => { await api.deleteOwnSet(set.id); onDeleted(); }} className="flex items-center justify-center gap-2 text-error-on-card"><Icon name="trash" size={18} />{t("deleteSet")}</Button>
           </div>
         </ConfirmDialog>
       )}
