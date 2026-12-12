@@ -86,33 +86,42 @@ export function ModerateTab() {
       </div>
 
       {picked && (
-        <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex flex-col gap-4">
-          <section className="rounded-md border-[1.5px] border-border bg-card p-4 text-text">
-            <p className="text-sm font-semibold text-text-muted">{t("question")} · {waiting(picked.createdAt)}</p>
+        <div className="fixed inset-0 z-30 overflow-y-auto bg-bg px-4 pb-6 pt-4 lg:static lg:z-auto lg:overflow-visible lg:bg-transparent lg:p-0">
+        <header className="mb-4 grid h-12 grid-cols-[3rem_1fr_auto] items-center gap-2 lg:hidden">
+          <button type="button" aria-label={t("back")} onClick={() => choose(null)} className="flex size-12 items-center justify-center rounded-md border-[1.5px] border-border bg-card text-label">
+            <Icon name="back" />
+          </button>
+          <h1 className="text-center text-xl font-semibold text-label">{t("question")}</h1>
+          <span className="text-sm font-semibold text-text-muted">{waiting(picked.createdAt)}</span>
+        </header>
+        <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="flex min-h-[calc(100svh-6rem)] flex-col gap-4 lg:min-h-0">
+          <section className="flex flex-col gap-3 rounded-lg border-[1.5px] border-border bg-card p-5 text-text">
+            <p className="hidden text-sm font-semibold text-text-muted lg:block">{t("question")} · {waiting(picked.createdAt)}</p>
             <p className="text-sm text-text-muted">{t("userN", { n: picked.userLabel })} · {fmtDate(picked.createdAt, lang)}</p>
-            <p className="mt-2 text-lg">{picked.body}</p>
+            <p className="text-lg leading-[1.625rem]">{picked.body}</p>
+            {picked.isSpam && <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-error-on-card"><Icon name="alert" size={16} />{t("spamMarked")}</p>}
           </section>
-          <div className="flex items-start gap-3 text-text">
+          <div className="flex min-h-14 items-center gap-3 rounded-md border-[1.5px] border-border bg-card px-4 py-2 text-label">
             <input
               id={spamId}
               type="checkbox"
               checked={spam}
               aria-describedby={`${spamId}-hint`}
               onChange={(e) => setSpam(e.target.checked)}
-              className="mt-1 size-5 accent-[var(--accent-on-card)]"
+              className="size-6 accent-[var(--accent-on-card)]"
             />
             <div>
               <label htmlFor={spamId} className="block font-semibold">{t("markSpam")}</label>
-              <p id={`${spamId}-hint`} className="block text-sm text-text-muted">{spam ? t("spamMarked") : t("spamHint")}</p>
+              <p id={`${spamId}-hint`} className="block text-sm font-normal text-text-muted">{t("spamHint")}</p>
             </div>
           </div>
           <TextArea label={t("yourAnswer")} value={reply} readOnly={busy} onChange={(e) => setReply(e.target.value)} />
-          <Button variant="primary" type="submit" disabled={busy || !reply.trim()} className="flex items-center justify-center gap-2">
+          <Button variant="primary" type="submit" disabled={busy || !reply.trim()} className="mt-auto flex items-center justify-center gap-2 lg:mt-0">
             {busy && <Spinner />}{t("sendAnswer")}
           </Button>
           <p className="text-center text-sm text-text-muted">{t("answerReturns")}</p>
-          <Button type="button" className="lg:hidden" onClick={() => choose(null)}>{t("back")}</Button>
         </form>
+        </div>
       )}
     </div>
   );
