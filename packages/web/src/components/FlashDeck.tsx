@@ -12,15 +12,22 @@ function Back({ card }: { card: Card }) {
   const { t } = usePrefs();
   const def = useFitText<HTMLParagraphElement>(card.definition);
   return (
-    <div className="flex h-full flex-col gap-2 p-5 text-left">
-      {card.pos && <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">{t(`pos${card.pos}`)}</span>}
-      <span className="font-display text-2xl font-extrabold text-accent-on-card">{card.word}</span>
-      <p ref={def} className="min-h-0 flex-1 overflow-y-auto leading-snug text-text">{card.definition}</p>
+    <div className="relative flex h-full flex-col items-center justify-center gap-3 p-5 text-center">
+      <span className="absolute right-4 top-4 text-label"><Icon name="flip" size={22} /></span>
+      {card.pos && <span className="inline-flex rounded-full border-[1.5px] border-accent-on-card px-3 py-0.5 text-sm font-semibold text-accent-on-card">{t(`pos${card.pos}`)}</span>}
+      <span className="font-display text-[2rem] font-extrabold leading-[2.25rem] text-accent-on-card">{card.word}</span>
+      <p ref={def} className="max-h-[40%] min-h-0 shrink overflow-y-auto text-[1.375rem] leading-[1.875rem] text-text">{card.definition}</p>
       {card.synonyms.length > 0 && (
-        <p className="text-sm text-text"><span className="font-semibold text-text-muted">{t("synonyms")}: </span>{card.synonyms.join(", ")}</p>
+        <>
+          <span className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-text-muted">{t("synonyms")}</span>
+          <p className="text-text-muted">{card.synonyms.join(", ")}</p>
+        </>
       )}
       {card.translation && (
-        <p className="text-sm text-text"><span className="font-semibold text-text-muted">{t("ukrainian")}: </span>{card.translation}</p>
+        <>
+          <span className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-text-muted">{t("ukrainian")}</span>
+          <p className="text-2xl font-bold leading-[1.875rem] text-accent-on-card">{card.translation}</p>
+        </>
       )}
     </div>
   );
