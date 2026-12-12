@@ -143,7 +143,7 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
                     maxLength={MAX_DRAFT_LEN}
                     value={text[i]}
                     onChange={(e) => updateSentence(i, e.target.value)}
-                    className="min-h-28 resize-none rounded-sm border-[1.5px] border-border bg-bg p-3 text-lg font-normal leading-7 text-text focus:border-2 focus:border-focus focus:outline-none"
+                    className="min-h-28 resize-none rounded-sm border-[1.5px] border-border bg-card p-3 text-lg font-normal leading-7 text-text focus:border-2 focus:border-focus focus:outline-none"
                   />
                   <span className={`self-end text-xs font-normal tabular-nums ${text[i].length > MAX_DRAFT_LEN ? "text-error" : "text-text-muted"}`}>
                     {text[i].length}/{MAX_DRAFT_LEN}

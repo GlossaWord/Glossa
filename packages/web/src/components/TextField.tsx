@@ -12,7 +12,7 @@ export function TextField({ label, error, className = "", ...rest }: Props) {
         id={id}
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-e` : undefined}
-        className={`h-[3.25rem] rounded-sm border-[1.5px] bg-bg px-3.5 text-text focus:border-2 focus:border-focus focus:outline-none ${error ? "border-error" : "border-border"} ${className}`}
+        className={`h-[3.25rem] rounded-sm border-[1.5px] bg-card px-3.5 text-text focus:border-2 focus:border-focus focus:outline-none ${error ? "border-error" : "border-border"} ${className}`}
         {...rest}
       />
       {error && (
