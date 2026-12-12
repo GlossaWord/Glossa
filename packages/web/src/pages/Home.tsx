@@ -20,7 +20,7 @@ export default function Home() {
   const [menu, setMenu] = useState(false);
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[90rem] flex-col p-4 lg:px-8">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between lg:-mx-8 lg:min-h-[4.75rem] lg:border-b-[1.5px] lg:border-border lg:px-8">
         <PillButton icon="help" onClick={() => go("/settings?tab=guide")}>{t("guide")}</PillButton>
         {auth.signedIn ? (
           <div className="relative">
@@ -49,7 +49,7 @@ export default function Home() {
         {!auth.signedIn && <p className="hidden text-sm text-text-muted lg:block">{t("loginHint")}</p>}
       </section>
       {!auth.signedIn && <p className="pb-4 text-center text-sm text-text-muted lg:hidden">{t("loginHint")}</p>}
-      <nav className="grid grid-cols-1 gap-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[64rem] lg:grid-cols-4 lg:gap-5 lg:pb-10">
+      <nav className="grid grid-cols-1 gap-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[68.75rem] lg:grid-cols-4 lg:gap-5 lg:pb-10">
         {modules.map((m) => (
           <button
             key={m.to}
