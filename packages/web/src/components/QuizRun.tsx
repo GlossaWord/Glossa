@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type Lesson, type Question } from "../api";
+import { useAuth } from "../auth";
 import { usePrefs } from "../prefs";
 import { Hearts } from "./Hearts";
 import { Icon } from "./Icon";
@@ -12,6 +13,7 @@ const SECONDS = 20;
 // the timer keeps running. Nothing is saved until the lesson is completed.
 export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Question[] }) {
   const { t } = usePrefs();
+  const { email } = useAuth();
   const go = useNavigate();
   const [attempt, setAttempt] = useState(0);
   const [index, setIndex] = useState(0);
@@ -43,7 +45,14 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
 
   async function save(h: number) {
     try {
+      sessionStorage.setItem(
+        "pendingQuizResult",
+        JSON.stringify({ email: email.toLowerCase(), mode: lesson.mode, number: lesson.number, hearts: h }),
+      );
+    } catch { /* ignore storage quota errors */ }
+    try {
       const r = await api.submitResult(lesson.mode, lesson.number, h);
+      sessionStorage.removeItem("pendingQuizResult");
       setOutcome({ kind: "completed", hearts: h, next: r.next, saveFailed: false });
     } catch {
       setOutcome({ kind: "completed", hearts: h, next: null, saveFailed: true });
@@ -70,6 +79,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
   }
 
   function retry() {
+    sessionStorage.removeItem("pendingQuizResult");
     setAttempt((a) => a + 1);
     setIndex(0);
     setHearts(3);

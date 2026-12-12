@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { setPendingSignal } from "../api/http";
 
 type State<T> = { status: "loading" } | { status: "error"; error: unknown } | { status: "ok"; data: T };
 
@@ -12,10 +13,17 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   const depKey = JSON.stringify(deps);
   useEffect(() => {
     let live = true;
+    const ac = new AbortController();
     void Promise.resolve()
       .then(() => {
-        if (live) setState({ status: "loading" });
-        return fnRef.current();
+        if (!live) return new Promise<T>(() => {});
+        setState({ status: "loading" });
+        setPendingSignal(ac.signal);
+        try {
+          return fnRef.current();
+        } finally {
+          setPendingSignal(undefined);
+        }
       })
       .then(
         (data) => live && setState({ status: "ok", data }),
@@ -23,6 +31,7 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
       );
     return () => {
       live = false;
+      ac.abort();
     };
   }, [depKey, tick]);
   return { state, retry: () => setTick((t) => t + 1) };

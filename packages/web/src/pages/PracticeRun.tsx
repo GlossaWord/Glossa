@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Loading } from "../components/Loading";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, type PracticeWord, type SentenceResult } from "../api";
+import { useAuth } from "../auth";
 import { useAsync } from "../hooks/useAsync";
 import { usePrefs } from "../prefs";
 import { Banner } from "../components/Banner";
@@ -25,9 +26,9 @@ const sanitizeText = (v: unknown): string => {
   }
   return out;
 };
-const draftKey = (lesson: number, id: number): string | null =>
-  Number.isSafeInteger(lesson) && lesson > 0 && Number.isSafeInteger(id) && id > 0
-    ? `practice:${lesson}:${id}`
+const draftKey = (email: string, lesson: number, id: number): string | null =>
+  email && Number.isSafeInteger(lesson) && lesson > 0 && Number.isSafeInteger(id) && id > 0
+    ? `practice:${email.toLowerCase()}:${lesson}:${id}`
     : null;
 const loadDraft = (k: string | null): [string, string] => {
   if (!k) return ["", ""];
@@ -52,9 +53,10 @@ const saveDraft = (k: string | null, pair: [string, string]): boolean => {
 
 function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
   const { t, lang, minimalism } = usePrefs();
+  const { email } = useAuth();
   const go = useNavigate();
   const [index, setIndex] = useState(0);
-  const [text, setText] = useState<[string, string]>(() => loadDraft(draftKey(lesson, words[0].id)));
+  const [text, setText] = useState<[string, string]>(() => loadDraft(draftKey(email, lesson, words[0].id)));
   const [phase, setPhase] = useState<Phase>("write");
   const [results, setResults] = useState<[SentenceResult, SentenceResult] | null>(null);
   const [open, setOpen] = useState<number | null>(null); // Minimalism: which sentence shows its explanation
@@ -67,12 +69,12 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
     const sanitized = sanitizeText(value).slice(0, cap);
     const next: [string, string] = i === 0 ? [sanitized, text[1]] : [text[0], sanitized];
     setText(next);
-    setSaveFailed(!saveDraft(draftKey(lesson, word.id), next));
+    setSaveFailed(!saveDraft(draftKey(email, lesson, word.id), next));
   }
 
   function pick(i: number) {
     setIndex(i);
-    setText(loadDraft(draftKey(lesson, words[i].id)));
+    setText(loadDraft(draftKey(email, lesson, words[i].id)));
     setPhase("write");
     setResults(null);
     setOpen(null);
@@ -174,7 +176,8 @@ export default function PracticeRun() {
   const n = Number(useParams().n);
   const { state, retry } = useAsync(() => api.practiceWords(n), [n]);
   const { t } = usePrefs();
-  if (state.status === "ok") return <Run key={n} lesson={n} words={state.data.words} />;
+  const { email } = useAuth();
+  if (state.status === "ok") return <Run key={`${email.toLowerCase()}-${n}`} lesson={n} words={state.data.words} />;
   const title = `${t("practice")} · ${t("easy")} ${n || ""}`;
   return (
     <Screen title={title} back="/practice">

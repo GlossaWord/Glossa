@@ -8,20 +8,21 @@ import { Screen } from "./Screen";
 const MS = 200;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function Back({ card }: { card: Card }) {
+function Back({ card, visible }: { card: Card; visible: boolean }) {
   const { t } = usePrefs();
   const def = useFitText<HTMLParagraphElement>(card.definition);
   return (
     <div className="relative flex h-full flex-col overflow-y-auto p-5 text-center">
-      <span className="absolute right-4 top-4 text-label"><Icon name="flip" size={22} /></span>
-      <div className="my-auto flex w-full flex-col items-center gap-3">
+      <div className="my-auto flex w-full flex-col items-center gap-3 pt-6">
         {card.pos && <span className="inline-flex rounded-full border-[1.5px] border-accent-on-card px-3 py-0.5 text-sm font-semibold text-accent-on-card">{t(`pos${card.pos}`)}</span>}
         <span className="font-display text-[2rem] font-extrabold leading-[2.25rem] text-accent-on-card">{card.word}</span>
-        <p ref={def} className="max-h-[40%] min-h-0 shrink overflow-y-auto text-[1.375rem] leading-[1.875rem] text-text">{card.definition}</p>
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari needs tabIndex on scrollable text */}
+        <p ref={def} tabIndex={visible ? 0 : undefined} className="max-h-[40%] min-h-0 shrink overflow-y-auto rounded-xs px-1 text-[1.375rem] leading-[1.875rem] text-text focus:outline-2 focus:outline-focus">{card.definition}</p>
         {card.synonyms.length > 0 && (
           <>
             <span className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-text-muted">{t("synonyms")}</span>
-            <p className="max-h-[25%] min-h-0 shrink overflow-y-auto text-text-muted">{card.synonyms.join(", ")}</p>
+            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari needs tabIndex on scrollable text */}
+            <p tabIndex={visible ? 0 : undefined} className="max-h-[25%] min-h-0 shrink overflow-y-auto rounded-xs px-1 text-text-muted focus:outline-2 focus:outline-focus">{card.synonyms.join(", ")}</p>
           </>
         )}
         {card.translation && (
@@ -48,7 +49,6 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
   const drag = useRef<{ x: number; t: number; id: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
-  const dragged = useRef(false); // a drag ends with a click event; it must not flip the card
   const card = cards[index];
   const total = cards.length;
 
@@ -81,8 +81,7 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
   }, []);
 
   function down(e: PointerEvent) {
-    if (busy.current) return;
-    dragged.current = false;
+    if (busy.current || (e.target instanceof Element && e.target.closest("button"))) return;
     setIsDragging(true);
     if (box.current) setCardWidth(box.current.offsetWidth);
     drag.current = { x: e.clientX, t: Date.now(), id: e.pointerId };
@@ -103,9 +102,10 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
     const delta = e.clientX - d.x;
     const w = box.current?.offsetWidth ?? 1;
     const fast = Math.abs(delta) / Math.max(1, Date.now() - d.t) > 0.6 && Math.abs(delta) > 20;
-    dragged.current = Math.abs(delta) >= 6;
-    if (Math.abs(delta) < 6) setDx(0);
-    else if (Math.abs(delta) > 0.3 * w || fast) go(delta < 0 ? 1 : -1);
+    if (Math.abs(delta) < 6) {
+      setDx(0);
+      setFlipped((f) => !f);
+    } else if (Math.abs(delta) > 0.3 * w || fast) go(delta < 0 ? 1 : -1);
     else setDx(0);
   }
 
@@ -135,13 +135,16 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
                 onPointerCancel={() => { drag.current = null; setIsDragging(false); setDx(0); }}
                 style={{ ...style, touchAction: "pan-y", perspective: "1200px" }}
               >
-                <button
-                  type="button"
-                  aria-label={t("flipCard")}
-                  aria-pressed={flipped}
-                  onClick={() => { if (dragged.current) dragged.current = false; else setFlipped((f) => !f); }}
-                  className="relative block h-[calc(100svh-11rem)] min-h-[24rem] w-full select-none rounded-lg lg:h-[25rem]"
-                >
+                <div className="relative block h-[calc(100svh-11rem)] min-h-[24rem] w-full select-none rounded-lg lg:h-[25rem]">
+                  <button
+                    type="button"
+                    aria-label={t("flipCard")}
+                    aria-pressed={flipped}
+                    onClick={() => setFlipped((f) => !f)}
+                    className={`absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-md ${flipped ? "text-label" : "text-accent-on-card"}`}
+                  >
+                    <Icon name="flip" size={22} />
+                  </button>
                   <div
                     className="absolute inset-0 transition-transform duration-[250ms] ease-in-out [transform-style:preserve-3d]"
                     style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
@@ -149,13 +152,12 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
                     <div aria-hidden={flipped} className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg border-[1.5px] border-border bg-card shadow-panel [backface-visibility:hidden]">
                       <span className="text-xs font-semibold tracking-widest text-text-muted">{t("doYouKnow")}</span>
                       <span className="px-4 font-display text-[2.5rem] font-extrabold leading-[2.875rem] text-accent-on-card">{card.word}</span>
-                      <span className="absolute right-4 top-4 text-accent-on-card"><Icon name="flip" size={22} /></span>
                     </div>
                     <div aria-hidden={!flipped} className="absolute inset-0 rounded-lg border-[1.5px] border-border bg-card shadow-panel [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                      <Back card={card} />
+                      <Back card={card} visible={flipped} />
                     </div>
                   </div>
-                </button>
+                </div>
               </div>
             </div>
           </div>

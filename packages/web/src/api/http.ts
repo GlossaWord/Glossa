@@ -20,7 +20,13 @@ import {
 
 const BASE = `${(import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? ""}/api`;
 
+let pendingSignal: AbortSignal | undefined;
+export function setPendingSignal(signal: AbortSignal | undefined) {
+  pendingSignal = signal;
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const signal = init.signal ?? pendingSignal;
   const token = localStorage.getItem("token");
   const headers = new Headers(init.headers);
   if (init.body !== undefined && !headers.has("Content-Type")) {
@@ -30,7 +36,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${BASE}${path}`, { ...init, headers });
+  const res = await fetch(`${BASE}${path}`, { ...init, headers, signal });
   const text = await res.text();
   let data: unknown = undefined;
   if (text) {
@@ -41,10 +47,25 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  if (res.status === 401 && !path.startsWith("/auth/") && localStorage.getItem("token") === token) {
-    // The token is no longer valid: forget it and send the user to Login with a note.
-    localStorage.removeItem("token");
-    localStorage.removeItem("email");
+  const current = localStorage.getItem("token");
+  if (
+    res.status === 401 &&
+    !path.startsWith("/auth/") &&
+    !signal?.aborted &&
+    token !== null &&
+    (current === null || current === token)
+  ) {
+    const expiredEmail = localStorage.getItem("email") ?? "";
+    // Re-check right before clearing so a concurrent sign-in in another tab is never clobbered.
+    if (localStorage.getItem("token") === token) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("email");
+    }
+    if (expiredEmail) sessionStorage.setItem("expiredEmail", expiredEmail);
+    const route = window.location.pathname + window.location.search;
+    if (!route.startsWith("/login") && !route.startsWith("/register")) {
+      sessionStorage.setItem("returnTo", route);
+    }
     sessionStorage.setItem("expired", "1");
     window.location.assign("/login");
   }

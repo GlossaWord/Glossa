@@ -46,7 +46,8 @@ function Menu({ items, current, onPick }: { items: typeof TABS; current: string;
 // Sections sit behind a menu icon on phones and tablets, and in a permanent panel on desktop.
 export default function Settings() {
   const { t } = usePrefs();
-  const { signedIn } = useAuth();
+  const { signedIn, email } = useAuth();
+  const accountKey = email.toLowerCase();
   const [params, setParams] = useSearchParams();
   const me = useAsync(() => (signedIn ? api.me() : Promise.resolve({ email: "", isModerator: false })), [signedIn]);
   const moderator = me.state.status === "ok" && me.state.data.isModerator;
@@ -91,10 +92,10 @@ export default function Settings() {
         <div className="mx-auto w-full max-w-[40rem] lg:max-w-none">
           {tab === "interface" && <InterfaceTab />}
           {tab === "language" && <LanguageTab />}
-          {tab === "own-words" && <OwnWordsTab />}
-          {tab === "support" && <SupportTab />}
+          {tab === "own-words" && <OwnWordsTab key={accountKey} />}
+          {tab === "support" && <SupportTab key={accountKey} />}
           {tab === "guide" && <GuideTab moderator={moderator} />}
-          {tab === "moderate" && moderator && <ModerateTab />}
+          {tab === "moderate" && moderator && <ModerateTab key={accountKey} />}
         </div>
         <aside className="hidden lg:block"><Menu items={items} current={tab} onPick={pick} /></aside>
       </div>

@@ -17,7 +17,7 @@ export function OfflineBar() {
   const online = useSyncExternalStore(subscribe, () => navigator.onLine);
   if (online) return null;
   return (
-    <div role="status" className="sticky top-0 z-40 flex items-center justify-center gap-2.5 border-b-[1.5px] border-border bg-card px-4 py-2.5 text-sm font-semibold text-label">
+    <div role="status" className="sticky top-0 z-50 flex items-center justify-center gap-2.5 border-b-[1.5px] border-border bg-card px-4 py-2.5 text-sm font-semibold text-label">
       <Spinner />
       {t("offline")}
     </div>

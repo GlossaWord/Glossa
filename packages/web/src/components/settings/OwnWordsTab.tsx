@@ -164,8 +164,8 @@ export function OwnWordsTab() {
   const [err, setErr] = useState("");
 
   if (!signedIn) return <p className="text-text">{t("guestOwn")} <Link to="/login" className="font-semibold text-accent underline">{t("logIn")}</Link></p>;
-  if (state.status === "loading") return <Loading />;
-  if (state.status === "error") return <LoadError onRetry={retry} />;
+  if (state.status === "loading") return <Loading inline />;
+  if (state.status === "error") return <LoadError inline onRetry={retry} />;
 
   const sets = state.data;
   const empty = sets.find((s) => s.words.length === 0);

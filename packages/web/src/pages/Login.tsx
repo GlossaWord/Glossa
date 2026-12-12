@@ -18,10 +18,14 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [offline, setOffline] = useState(false);
-  const [expired] = useState(() => {
+  const [{ expired, expiredEmail, returnTo }] = useState(() => {
     const v = sessionStorage.getItem("expired") === "1";
+    const e = sessionStorage.getItem("expiredEmail") ?? "";
+    const r = sessionStorage.getItem("returnTo") ?? "";
     sessionStorage.removeItem("expired");
-    return v;
+    sessionStorage.removeItem("expiredEmail");
+    sessionStorage.removeItem("returnTo");
+    return { expired: v, expiredEmail: e, returnTo: r };
   });
   const [empty, setEmpty] = useState({ email: false, password: false });
 
@@ -36,9 +40,16 @@ export default function Login() {
     setWrong(false);
     setOffline(false);
     try {
-      const { token } = await api.login(email.trim(), password);
-      auth.signIn(token, email.trim());
-      go("/");
+      const trimmed = email.trim();
+      const { token } = await api.login(trimmed, password);
+      auth.signIn(token, trimmed);
+      const sameUser = expired && expiredEmail && trimmed.toLowerCase() === expiredEmail.toLowerCase();
+      if (sameUser && returnTo && !returnTo.startsWith("/login") && !returnTo.startsWith("/register")) {
+        go(returnTo, { replace: true });
+      } else {
+        sessionStorage.removeItem("pendingQuizResult");
+        go("/");
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setWrong(true);
       else setOffline(true);

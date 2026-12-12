@@ -51,8 +51,8 @@ export function ModerateTab() {
     return t("waitingDays", { n: d, unit });
   };
 
-  if (state.status === "loading") return <Loading />;
-  if (state.status === "error") return <LoadError onRetry={retry} />;
+  if (state.status === "loading") return <Loading inline />;
+  if (state.status === "error") return <LoadError inline onRetry={retry} />;
   const tickets = state.data;
   const picked: Ticket | undefined = tickets.find((x) => x.id === pickedId);
 

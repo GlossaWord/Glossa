@@ -38,8 +38,9 @@ function Message({ m }: { m: SupportMessage }) {
 
 export function SupportTab() {
   const { t, lang } = usePrefs();
-  const { signedIn } = useAuth();
-  const [text, setText] = useState("");
+  const { signedIn, email } = useAuth();
+  const draftKey = email ? `supportDraft:${email.toLowerCase()}` : null;
+  const [text, setText] = useState(() => (draftKey ? (sessionStorage.getItem(draftKey) ?? "") : ""));
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<{ kind: "net" } | { kind: "wait"; n: number } | null>(null);
@@ -52,12 +53,22 @@ export function SupportTab() {
       </p>
     );
 
+  function updateText(v: string) {
+    setText(v);
+    if (!draftKey) return;
+    try {
+      if (v) sessionStorage.setItem(draftKey, v);
+      else sessionStorage.removeItem(draftKey);
+    } catch { /* ignore storage quota errors */ }
+  }
+
   async function send() {
     setBusy(true);
     setError(null);
     try {
       await api.sendSupport(text);
       setText("");
+      if (draftKey) sessionStorage.removeItem(draftKey);
       setSent(true);
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) setError({ kind: "wait", n: Number(e.data.minutesLeft) || 60 });
@@ -88,7 +99,7 @@ export function SupportTab() {
             maxLength={LIMITS.message}
             readOnly={busy}
             counter={`${text.length} / 10,000`}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => updateText(e.target.value)}
           />
           {error && (
             <div className="drop-in">
