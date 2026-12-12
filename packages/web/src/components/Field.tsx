@@ -9,7 +9,7 @@ export function TextArea({ label, error, counter, className = "", ...rest }: Tex
       <textarea
         id={id}
         aria-invalid={!!error}
-        className={`min-h-28 resize-none rounded-sm border-[1.5px] bg-card p-3 text-lg leading-7 text-text focus:border-2 focus:border-focus focus:outline-none ${error ? "border-error" : "border-border"} ${className}`}
+        className={`min-h-28 resize-none rounded-sm border-[1.5px] bg-card p-3 text-lg leading-7 text-text focus:border-2 focus:border-focus focus:outline-none ${error ? "border-error-on-card" : "border-accent-on-card"} ${className}`}
         {...rest}
       />
       <div className="flex justify-between gap-2 text-sm">

@@ -131,7 +131,7 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
             </div>
           </>
         ) : (
-          <div className="mt-4 flex min-h-[calc(100svh-10rem)] flex-col gap-4 lg:min-h-0">
+          <div className="mt-4 flex min-h-[calc(100svh-12.5rem)] flex-col gap-4 lg:min-h-0">
             {!minimalism && <p className="text-center font-semibold text-accent">{t("writeTwo", { word: word.word })}</p>}
             {phase === "failed" && <Banner title={t("timeoutTitle")}>{t("timeoutBody")}</Banner>}
             <div className="grid gap-4 lg:grid-cols-2">
