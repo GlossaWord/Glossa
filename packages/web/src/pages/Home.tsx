@@ -35,6 +35,7 @@ export default function Home() {
             </button>
             {menu && (
               <div className="absolute right-0 top-14 z-10 min-w-48 rounded-lg border-[1.5px] border-border bg-card p-2 shadow-panel">
+                <p className="truncate px-2 pb-2 text-sm text-text-muted">{auth.email}</p>
                 <PillButton icon="log-out" className="w-full" onClick={() => { auth.signOut(); setMenu(false); }}>{t("logOut")}</PillButton>
               </div>
             )}
