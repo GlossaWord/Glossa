@@ -115,7 +115,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
         >
           <div className="h-full rounded-full bg-accent-on-card" style={{ width: `${(left / SECONDS) * 100}%` }} />
         </div>
-        <span className="w-12 text-right text-sm font-semibold text-label tabular-nums">{t("secondsShort", { n: seconds })}</span>
+        <span className="w-12 text-right text-base font-semibold text-label tabular-nums">{t("secondsShort", { n: seconds })}</span>
       </div>
 
       <section className="flex min-h-[12.5rem] items-center rounded-lg border-[1.5px] border-border bg-card px-6 py-7 text-[1.625rem] font-semibold leading-[2.125rem] text-text lg:text-[1.875rem] lg:leading-10">
@@ -126,7 +126,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
         <span className="inline-flex min-h-12 items-center rounded-full border-2 border-accent-on-card px-5 text-xl font-bold text-accent-on-card">
           {t("synPrefix")} {q.synonym}
         </span>
-        <span className="text-sm text-text-muted">{t("wordOf", { i: index + 1, n: questions.length })}</span>
+        <span className="text-base text-text-muted">{t("wordOf", { i: index + 1, n: questions.length })}</span>
       </div>
 
       <p role="status" className="min-h-6 text-sm font-medium text-text">
