@@ -55,9 +55,10 @@ export function ModerateTab() {
       <div className={picked ? "hidden lg:block" : ""}>
         {notice && <div className="mb-3"><Banner title={t("alreadyAnswered")} /></div>}
         {tickets.length === 0 ? (
-          <div className="py-8 text-center">
-            <h2 className="text-xl font-bold text-label">{t("allAnswered")}</h2>
-            <p className="mt-1 text-text-muted">{t("newQuestions")}</p>
+          <div className="mt-12 flex flex-col items-center gap-3 text-center">
+            <span className="grid size-24 place-items-center rounded-full border-[3px] border-label text-label"><Icon name="check" size={48} /></span>
+            <h2 className="text-[1.375rem] font-bold leading-7 text-accent">{t("allAnswered")}</h2>
+            <p className="max-w-[17.5rem] text-text">{t("newQuestions")}</p>
           </div>
         ) : (
           <>
