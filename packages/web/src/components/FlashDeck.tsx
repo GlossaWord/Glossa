@@ -131,7 +131,7 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
                   aria-label={t("flipCard")}
                   aria-pressed={flipped}
                   onClick={() => { if (dragged.current) dragged.current = false; else setFlipped((f) => !f); }}
-                  className="relative block h-[24rem] w-full select-none rounded-lg lg:h-[25rem]"
+                  className="relative block h-[calc(100svh-11rem)] min-h-[24rem] w-full select-none rounded-lg lg:h-[25rem]"
                 >
                   <div
                     className="absolute inset-0 transition-transform duration-[250ms] ease-in-out [transform-style:preserve-3d]"
