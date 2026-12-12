@@ -48,13 +48,13 @@ export default function Home() {
         <p className="text-text">{t("tagline")}</p>
         {!auth.signedIn && <p className="text-sm text-text-muted">{t("loginHint")}</p>}
       </section>
-      <nav className="grid grid-cols-2 gap-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[64rem] lg:grid-cols-4 lg:gap-5 lg:pb-10">
+      <nav className="grid grid-cols-1 gap-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[64rem] lg:grid-cols-4 lg:gap-5 lg:pb-10">
         {modules.map((m) => (
           <button
             key={m.to}
             type="button"
             onClick={() => go(m.to)}
-            className="flex min-h-[4.75rem] flex-col items-center justify-center gap-1 rounded-md border-[1.5px] border-border bg-card text-xl font-semibold text-label shadow-raised-card transition-[transform,box-shadow] duration-[80ms] active:translate-y-[3px] active:shadow-pressed-card lg:min-h-32 [@media(hover:hover)]:hover:bg-card-hover"
+            className="flex min-h-[4.75rem] items-center justify-start gap-4 rounded-md px-5 lg:flex-col lg:justify-center lg:gap-1 lg:px-3 border-[1.5px] border-border bg-card text-xl font-semibold text-label shadow-raised-card transition-[transform,box-shadow] duration-[80ms] active:translate-y-[3px] active:shadow-pressed-card lg:min-h-32 [@media(hover:hover)]:hover:bg-card-hover"
           >
             <Icon name={m.icon} size={26} />
             {t(m.label)}
