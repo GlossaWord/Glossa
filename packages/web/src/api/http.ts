@@ -20,6 +20,51 @@ import {
 
 const BASE = `${(import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? ""}/api`;
 
+const SETTINGS_TABS = new Map<string, string>([
+  ["interface", "interface"],
+  ["language", "language"],
+  ["own-words", "own-words"],
+  ["support", "support"],
+  ["moderate", "moderate"],
+  ["guide", "guide"],
+]);
+
+// Reconstructs only known in-app routes from literals and integers so no raw URL data enters sessionStorage.
+export function safeReturnRoute(pathname: string, search: string): string | null {
+  if (pathname === "/quiz") {
+    const mode = new URLSearchParams(search).get("mode");
+    return mode === "easy" ? "/quiz?mode=easy" : mode === "hard" ? "/quiz?mode=hard" : "/quiz";
+  }
+  const quizMatch = /^\/quiz\/(easy|hard)\/(\d+)$/.exec(pathname);
+  if (quizMatch) {
+    const n = Number(quizMatch[2]);
+    return Number.isSafeInteger(n) && n > 0 ? `/quiz/${quizMatch[1] === "hard" ? "hard" : "easy"}/${n}` : null;
+  }
+  if (pathname === "/vocabulary") return "/vocabulary";
+  if (pathname === "/vocabulary/own") return "/vocabulary/own";
+  const ownMatch = /^\/vocabulary\/own\/(\d+)$/.exec(pathname);
+  if (ownMatch) {
+    const id = Number(ownMatch[1]);
+    return Number.isSafeInteger(id) && id > 0 ? `/vocabulary/own/${id}` : null;
+  }
+  const setMatch = /^\/vocabulary\/sets\/(\d+)$/.exec(pathname);
+  if (setMatch) {
+    const id = Number(setMatch[1]);
+    return Number.isSafeInteger(id) && id > 0 ? `/vocabulary/sets/${id}` : null;
+  }
+  if (pathname === "/practice") return "/practice";
+  const practiceMatch = /^\/practice\/(\d+)$/.exec(pathname);
+  if (practiceMatch) {
+    const n = Number(practiceMatch[1]);
+    return Number.isSafeInteger(n) && n > 0 ? `/practice/${n}` : null;
+  }
+  if (pathname === "/settings") {
+    const tab = SETTINGS_TABS.get(new URLSearchParams(search).get("tab") ?? "");
+    return tab ? `/settings?tab=${tab}` : "/settings";
+  }
+  return null;
+}
+
 let pendingSignal: AbortSignal | undefined;
 export function setPendingSignal(signal: AbortSignal | undefined) {
   pendingSignal = signal;
@@ -62,10 +107,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       localStorage.removeItem("email");
     }
     if (expiredEmail) sessionStorage.setItem("expiredEmail", expiredEmail);
-    const route = window.location.pathname + window.location.search;
-    if (!route.startsWith("/login") && !route.startsWith("/register")) {
-      sessionStorage.setItem("returnTo", route);
-    }
+    const route = safeReturnRoute(window.location.pathname, window.location.search);
+    if (route) sessionStorage.setItem("returnTo", route);
     sessionStorage.setItem("expired", "1");
     window.location.assign("/login");
   }

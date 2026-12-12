@@ -17,3 +17,13 @@ export const fmtDate = (iso: string, lang: Lang) =>
   new Intl.DateTimeFormat(lang === "uk" ? "uk-UA" : "en-GB", { day: "numeric", month: "short" }).format(new Date(iso));
 
 export const daysSince = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+
+export function sanitizeText(v: unknown): string {
+  if (typeof v !== "string") return "";
+  let out = "";
+  for (const ch of v) {
+    const code = ch.charCodeAt(0);
+    if (code === 9 || code === 10 || (code >= 32 && code !== 127)) out += ch;
+  }
+  return out;
+}

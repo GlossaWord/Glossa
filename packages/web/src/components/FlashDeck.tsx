@@ -8,21 +8,21 @@ import { Screen } from "./Screen";
 const MS = 200;
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function Back({ card, visible }: { card: Card; visible: boolean }) {
+function Back({ card }: { card: Card }) {
   const { t } = usePrefs();
   const def = useFitText<HTMLParagraphElement>(card.definition);
+  const synText = card.synonyms.join(", ");
+  const syn = useFitText<HTMLParagraphElement>(synText, 16, 11);
   return (
-    <div className="relative flex h-full flex-col overflow-y-auto p-5 text-center">
+    <div data-card-scroll className="relative flex h-full flex-col overflow-y-auto p-5 text-center">
       <div className="my-auto flex w-full flex-col items-center gap-3 pt-6">
         {card.pos && <span className="inline-flex rounded-full border-[1.5px] border-accent-on-card px-3 py-0.5 text-sm font-semibold text-accent-on-card">{t(`pos${card.pos}`)}</span>}
         <span className="font-display text-[2rem] font-extrabold leading-[2.25rem] text-accent-on-card">{card.word}</span>
-        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari needs tabIndex on scrollable text */}
-        <p ref={def} tabIndex={visible ? 0 : undefined} className="max-h-[40%] min-h-0 shrink overflow-y-auto rounded-xs px-1 text-[1.375rem] leading-[1.875rem] text-text focus:outline-2 focus:outline-focus">{card.definition}</p>
+        <p ref={def} data-card-scroll className="max-h-[40%] min-h-0 shrink overflow-y-auto rounded-xs px-1 text-[1.375rem] leading-[1.875rem] text-text">{card.definition}</p>
         {card.synonyms.length > 0 && (
           <>
             <span className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-text-muted">{t("synonyms")}</span>
-            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari needs tabIndex on scrollable text */}
-            <p tabIndex={visible ? 0 : undefined} className="max-h-[25%] min-h-0 shrink overflow-y-auto rounded-xs px-1 text-text-muted focus:outline-2 focus:outline-focus">{card.synonyms.join(", ")}</p>
+            <p ref={syn} data-card-scroll className="max-h-[25%] min-h-0 shrink overflow-y-auto rounded-xs px-1 text-text-muted">{synText}</p>
           </>
         )}
         {card.translation && (
@@ -75,10 +75,22 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") goRef.current(-1);
       if (e.key === "ArrowRight") goRef.current(1);
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && flipped && box.current) {
+        const scrollers = box.current.querySelectorAll<HTMLElement>("[data-card-scroll]");
+        const delta = e.key === "ArrowDown" ? 48 : -48;
+        let scrolled = false;
+        for (const el of scrollers) {
+          if (el.scrollHeight > el.clientHeight) {
+            el.scrollBy({ top: delta });
+            scrolled = true;
+          }
+        }
+        if (scrolled) e.preventDefault();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [flipped]);
 
   function down(e: PointerEvent) {
     if (busy.current || (e.target instanceof Element && e.target.closest("button"))) return;
@@ -154,7 +166,7 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
                       <span className="px-4 font-display text-[2.5rem] font-extrabold leading-[2.875rem] text-accent-on-card">{card.word}</span>
                     </div>
                     <div aria-hidden={!flipped} className="absolute inset-0 rounded-lg border-[1.5px] border-border bg-card shadow-panel [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                      <Back card={card} visible={flipped} />
+                      <Back card={card} />
                     </div>
                   </div>
                 </div>

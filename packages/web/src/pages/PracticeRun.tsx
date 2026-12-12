@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, type PracticeWord, type SentenceResult } from "../api";
 import { useAuth } from "../auth";
 import { useAsync } from "../hooks/useAsync";
+import { sanitizeText } from "../lib";
 import { usePrefs } from "../prefs";
 import { Banner } from "../components/Banner";
 import { Button } from "../components/Button";
@@ -17,15 +18,6 @@ type Phase = "write" | "checking" | "results" | "failed";
 const LIMIT_MS = 20000; // the app waits at most 20 s for the check
 
 const MAX_DRAFT_LEN = 2000;
-const sanitizeText = (v: unknown): string => {
-  if (typeof v !== "string") return "";
-  let out = "";
-  for (const ch of v) {
-    const code = ch.charCodeAt(0);
-    if (code === 9 || code === 10 || (code >= 32 && code !== 127)) out += ch;
-  }
-  return out;
-};
 const draftKey = (email: string, lesson: number, id: number): string | null =>
   email && Number.isSafeInteger(lesson) && lesson > 0 && Number.isSafeInteger(id) && id > 0
     ? `practice:${email.toLowerCase()}:${lesson}:${id}`
