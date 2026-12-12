@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
 import LessonGate from "./pages/LessonGate";
 import OwnDeck from "./pages/OwnDeck";
 import OwnSets from "./pages/OwnSets";
@@ -33,6 +34,7 @@ export default function App() {
       <Route path="/vocabulary/sets/:id" element={<Private><VocabDeck /></Private>} />
       <Route path="/practice" element={<Private><PracticeLessons /></Private>} />
       <Route path="/practice/:n" element={<Private><PracticeRun /></Private>} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
