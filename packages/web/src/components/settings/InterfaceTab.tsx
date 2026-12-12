@@ -29,10 +29,13 @@ export function InterfaceTab() {
       <Group label={t("hearts")}>
         <Segmented value={heartColor} onChange={setHeartColor} options={[{ value: "red", label: t("red"), icon: <HeartDisc /> }, { value: "gold", label: t("gold"), icon: <HeartDisc gold /> }]} />
       </Group>
-      <Group label={t("minimalism")}>
-        <p className="text-sm text-text">{t("minimalismHint")}</p>
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-md border-[1.5px] border-border bg-card px-4 py-2">
+        <div>
+          <b className="font-semibold text-label">{t("minimalism")}</b>
+          <small className="block text-sm text-text-muted">{t("minimalismHint")}</small>
+        </div>
         <Switch checked={minimalism} onChange={setMinimalism} label={t("minimalism")} />
-      </Group>
+      </div>
     </div>
   );
 }
