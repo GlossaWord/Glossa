@@ -18,6 +18,11 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [expired] = useState(() => {
+    const v = sessionStorage.getItem("expired") === "1";
+    sessionStorage.removeItem("expired");
+    return v;
+  });
   const [empty, setEmpty] = useState({ email: false, password: false });
 
   if (auth.signedIn) return <Navigate to="/" replace />;
@@ -51,6 +56,7 @@ export default function Login() {
         <p className="mt-1 text-text-muted">{t("authTagline")}</p>
       </div>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        {expired && !wrong && <Banner info title={t("sessionExpired")}>{t("sessionExpiredHint")}</Banner>}
         {wrong && <Banner title={t("wrongLogin")}>{t("wrongLoginHint")}</Banner>}
         <TextField label={t("email")} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={empty.email ? t("fieldEmpty") : undefined} />
         <TextField label={t("password")} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={empty.password ? t("fieldEmpty") : undefined} />

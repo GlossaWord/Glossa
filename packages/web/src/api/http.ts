@@ -41,6 +41,14 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
+  if (res.status === 401 && !path.startsWith("/auth/")) {
+    // The token is no longer valid: forget it and send the user to Login with a note.
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+    sessionStorage.setItem("expired", "1");
+    window.location.assign("/login");
+  }
+
   if (!res.ok) {
     const payload =
       data && typeof data === "object" ? (data as Record<string, unknown>) : {};
