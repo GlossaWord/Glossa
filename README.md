@@ -19,7 +19,7 @@
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![pnpm 10](https://img.shields.io/badge/pnpm-10-F69220?style=flat&logo=pnpm&logoColor=white)
 
-[Live demo](https://p01--glossa-web--4ksl8wmzj5b8.code.run/) · [Features](#-features) · [Quickstart](#-quickstart) · [Architecture](#-architecture) · [Scripts](#-scripts) · [Workflow](#-workflow) · [Documentation](#-documentation)
+[Live demo](https://p01--glossa-web--4ksl8wmzj5b8.code.run/) · [About](#-about) · [Quickstart](#-quickstart) · [Architecture](#-architecture) · [Scripts](#-scripts) · [Workflow](#-workflow) · [Documentation](#-documentation)
 
 </div>
 
@@ -29,17 +29,26 @@
 
 ---
 
-## ✨ Features
+## 📖 About
 
-- **Lessons** — 1,001 curated C1 words split into `50 EASY` + `25 HARD` lessons
-- **Quiz** — multiple-choice runs with hearts and per-lesson progress
-- **Vocabulary** — flashcard decks plus your own word sets
-- **Practice** — fill-in-the-sentence exercises with cached example sentences
-- **Accounts** — register / login (JWT), per-user settings (theme, font size, heart colour)
-- **Support** — in-app support tickets for moderators
-- **API docs** — Swagger UI outside production
+Glossa helps Ukrainian speakers learn **C1-level English vocabulary**. It is built around 1,001 curated words split into 75 short lessons, and you move through them in four ways:
+
+| Section        | What you do                                                                                              |
+| :------------- | :------------------------------------------------------------------------------------------------------- |
+| **Quiz**       | Pick the right answer for each word. You have `3 hearts` and `20 seconds` per word; a wrong answer costs a heart. |
+| **Vocabulary** | Flip flashcards (swipe to move between cards) in 25 always-open sets, or build your own sets of up to 40 words. |
+| **Practice**   | Write two sentences with words from lessons you finished; a checker underlines what is right and wrong and explains why. |
+| **Settings**   | Theme, font size, heart colour, Ukrainian / English interface, and a support form to message the developer. |
+
+**How progress works**
+
+- Lessons come in two levels: `50 Easy` and `25 Hard`. `Easy 1` and `Hard 1` are open from the start.
+- Finish a lesson with at least one heart left to unlock the next one in the same level.
+- Each Hard lesson contains two Easy lessons; finishing it opens them in Practice, so you never replay them.
+- Guests can read the in-app guide and open Settings. **Log in** to save progress.
 
 ---
+
 
 ## ⚡ Quickstart
 
