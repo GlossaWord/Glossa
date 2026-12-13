@@ -49,21 +49,38 @@ function stored<T extends string>(key: string, allowed: readonly T[], fallback: 
   return allowed.includes(v as T) ? (v as T) : fallback;
 }
 
+const DEFAULT_THEME: Theme = "dark-royal";
+const DEFAULT_FONT_SIZE: FontSize = "medium";
+const DEFAULT_HEART_COLOR: HeartColor = "red";
+const DEFAULT_MINIMALISM = false;
+const browserLang = (): Lang => (navigator.language.toLowerCase().startsWith("uk") ? "uk" : "en");
+
 export function PrefsProvider({ children }: { children: ReactNode }) {
   const { signedIn, token, email } = useAuth();
-  const [theme, setThemeState] = useState<Theme>(() => stored("theme", ["dark-royal", "light-aqua"], "dark-royal"));
-  const [fontSize, setFontSizeState] = useState<FontSize>(() => stored("fontSize", ["small", "medium", "large"], "medium"));
-  const [heartColor, setHeartColorState] = useState<HeartColor>(() => stored("heartColor", ["red", "gold"], "red"));
+  const [theme, setThemeState] = useState<Theme>(() => stored("theme", ["dark-royal", "light-aqua"], DEFAULT_THEME));
+  const [fontSize, setFontSizeState] = useState<FontSize>(() => stored("fontSize", ["small", "medium", "large"], DEFAULT_FONT_SIZE));
+  const [heartColor, setHeartColorState] = useState<HeartColor>(() => stored("heartColor", ["red", "gold"], DEFAULT_HEART_COLOR));
   const [minimalism, setMinimalismState] = useState(() => lsGet("minimalism") === "1");
   // first visit follows the browser language
-  const [lang, setLangState] = useState<Lang>(() => stored("lang", ["en", "uk"], navigator.language.toLowerCase().startsWith("uk") ? "uk" : "en"));
+  const [lang, setLangState] = useState<Lang>(() => stored("lang", ["en", "uk"], browserLang()));
 
   // Preferences the user changed before the server answered must not be overwritten by it.
   const touched = useRef(new Set<string>());
+  const prevAccount = useRef<string | null>(signedIn ? email.toLowerCase() : null);
 
   useEffect(() => {
     touched.current.clear();
     if (!signedIn || !token) return;
+    const account = email.toLowerCase();
+    const switchedAccount = prevAccount.current !== null && prevAccount.current !== account;
+    prevAccount.current = account;
+    if (switchedAccount) {
+      setThemeState(DEFAULT_THEME);
+      setFontSizeState(DEFAULT_FONT_SIZE);
+      setHeartColorState(DEFAULT_HEART_COLOR);
+      setMinimalismState(DEFAULT_MINIMALISM);
+      setLangState(browserLang());
+    }
     // Markers belong to one account's settings load; edits made while it is pending still win.
     const ac = new AbortController();
     let cancelled = false;

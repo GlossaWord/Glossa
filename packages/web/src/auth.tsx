@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { clearExpiryRecovery, clearSession, readSession, saveExpiryRecovery, SESSION_KEY, withSessionLock, writeSession } from "./api/session";
+import { clearExpiryRecovery, clearSession, readSession, readSessionRaw, saveExpiryRecovery, SESSION_KEY, withSessionLock, writeSession } from "./api/session";
 
 type Auth = { signedIn: boolean; token: string | null; email: string; signIn: (token: string, email: string) => Promise<void>; signOut: () => void };
 const Ctx = createContext<Auth | null>(null);
@@ -41,7 +41,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (t: string, e: string) => {
-    await withSessionLock(() => writeSession(t, e));
+    const beforeLogout = readSession().reason === "logout" ? readSessionRaw() : null;
+    let abortedByLogout = false;
+    await withSessionLock(() => {
+      const cur = readSession();
+      if (cur.reason === "logout" && readSessionRaw() !== beforeLogout) {
+        abortedByLogout = true;
+        return;
+      }
+      writeSession(t, e);
+    });
+    if (abortedByLogout) {
+      const latest = readSession();
+      sessionRef.current = latest;
+      setSession(latest);
+      return;
+    }
     const next = { token: t, email: e };
     sessionRef.current = next;
     setSession(next);

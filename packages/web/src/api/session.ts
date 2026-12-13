@@ -12,6 +12,14 @@ export type StoredSession = {
   expiredEmail?: string; // which account an "expired" tombstone belongs to
 };
 
+export function readSessionRaw(): string | null {
+  try {
+    return localStorage.getItem(SESSION_KEY);
+  } catch {
+    return null;
+  }
+}
+
 // One JSON record is the only source of truth, so token and owner can never come from different writes.
 export function readSession(): StoredSession {
   try {
@@ -57,7 +65,11 @@ export function writeSession(token: string, email: string) {
 
 export function clearSession(reason: "expired" | "logout", expiredEmail = "") {
   try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ token: null, email: "", reason, expiredEmail }));
+    const nonce =
+      reason === "logout"
+        ? (crypto.randomUUID?.() ?? `${Date.now()}:${Math.random()}`)
+        : undefined;
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ token: null, email: "", reason, expiredEmail, ...(nonce ? { nonce } : {}) }));
   } catch {
     // The tombstone is best-effort. Credential removal must still run.
     try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
