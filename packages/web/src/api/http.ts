@@ -1,4 +1,4 @@
-import { clearSession, readSession, saveExpiryRecovery, withSessionLock } from "./session";
+import { clearSession, hasMemoryPendingQuiz, notifySessionChanged, readSession, saveExpiryRecovery, withSessionLock } from "./session";
 import {
   ApiError,
   type Api,
@@ -103,7 +103,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
         if (latest.token === null ? latest.reason !== "expired" || latest.expiredEmail !== capturedEmail : latest.token !== token) return;
         if (latest.token === token) clearSession("expired", capturedEmail);
         saveExpiryRecovery(expiredEmail);
-        if (window.location.pathname !== "/login") window.location.assign("/login");
+        // Keep recovery inside the SPA when an unsaved result exists only in memory (avoid page reload).
+        if (hasMemoryPendingQuiz()) notifySessionChanged();
+        else if (window.location.pathname !== "/login") window.location.assign("/login");
       });
     }
   }

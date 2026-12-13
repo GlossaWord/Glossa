@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { clearExpiryRecovery, clearSession, parseSession, readSession, readSessionRaw, saveExpiryRecovery, SESSION_KEY, withSessionLock, writeSession } from "./api/session";
+import { clearExpiryRecovery, clearSession, parseSession, readSession, readSessionRaw, saveExpiryRecovery, SESSION_CHANGE_EVENT, SESSION_KEY, withSessionLock, writeSession } from "./api/session";
 
 type Auth = { signedIn: boolean; token: string | null; email: string; signIn: (token: string, email: string) => Promise<boolean>; signOut: () => void };
 const Ctx = createContext<Auth | null>(null);
@@ -36,8 +36,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
     window.addEventListener("storage", sync);
+    window.addEventListener(SESSION_CHANGE_EVENT, reconcile);
     reconcile();
-    return () => window.removeEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(SESSION_CHANGE_EVENT, reconcile);
+    };
   }, []);
 
   const signIn = async (t: string, e: string): Promise<boolean> => {

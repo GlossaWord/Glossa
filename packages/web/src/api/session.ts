@@ -1,6 +1,11 @@
 import type { Mode } from "./types";
 
 export const SESSION_KEY = "session";
+export const SESSION_CHANGE_EVENT = "glossa:session";
+
+export function notifySessionChanged() {
+  window.dispatchEvent(new Event(SESSION_CHANGE_EVENT));
+}
 
 // Thrown when the browser refuses to store the session, so callers can tell it from a network failure.
 export class SessionStorageError extends Error {}
@@ -130,18 +135,25 @@ export function safeReturnRoute(pathname: string, search: string): string | null
   return null;
 }
 
+let memoryExpiry: { email: string; returnTo: string | null } | null = null;
+
 // Expiry recovery is one record, so it is either complete or absent; Login never acts on half of it.
 export function saveExpiryRecovery(email: string) {
+  const returnTo = safeReturnRoute(window.location.pathname, window.location.search);
+  // A later expiry seen from a non-returnable page (e.g. Login) must not erase the route recorded first.
+  const prev = returnTo ? null : readExpiryRecovery();
+  if (prev && prev.email === email) return;
   try {
-    const returnTo = safeReturnRoute(window.location.pathname, window.location.search);
-    // A later expiry seen from a non-returnable page (e.g. Login) must not erase the route recorded first.
-    const prev = returnTo ? null : readExpiryRecovery();
-    if (prev && prev.email === email) return;
     sessionStorage.setItem("expiry", JSON.stringify({ email, returnTo }));
-  } catch { /* ignore storage quota errors */ }
+    memoryExpiry = null;
+  } catch {
+    memoryExpiry = { email, returnTo };
+    try { sessionStorage.removeItem("expiry"); } catch { /* ignore */ }
+  }
 }
 
 export function readExpiryRecovery(): { email: string; returnTo: string | null } | null {
+  if (memoryExpiry) return memoryExpiry;
   try {
     const raw = sessionStorage.getItem("expiry");
     if (!raw) return null;
@@ -159,6 +171,7 @@ export function readExpiryRecovery(): { email: string; returnTo: string | null }
 }
 
 export function clearExpiryRecovery() {
+  memoryExpiry = null;
   try {
     sessionStorage.removeItem("expiry");
   } catch { /* ignore storage errors */ }
@@ -173,6 +186,10 @@ export function quizPendingKey(email: string, mode: Mode, num: number): string {
 // In-tab fallback when sessionStorage rejects writes so timed-out/failed saves stay recoverable in memory.
 const memoryPending = new Map<string, PendingQuiz>();
 
+export function hasMemoryPendingQuiz(): boolean {
+  return memoryPending.size > 0;
+}
+
 export function writePendingQuiz(record: PendingQuiz): boolean {
   const key = quizPendingKey(record.email, record.mode, record.number);
   try {
@@ -180,7 +197,9 @@ export function writePendingQuiz(record: PendingQuiz): boolean {
     memoryPending.delete(key);
     return true;
   } catch {
+    // Newer in-memory record supersedes any older stored record for this lesson slot.
     memoryPending.set(key, record);
+    try { sessionStorage.removeItem(key); } catch { /* ignore */ }
     return false;
   }
 }
@@ -188,6 +207,11 @@ export function writePendingQuiz(record: PendingQuiz): boolean {
 export function readPendingQuiz(email: string, mode: Mode, num: number): PendingQuiz | null {
   if (!email) return null;
   const key = quizPendingKey(email, mode, num);
+  // Check memoryPending first so a newer failed-storage attempt is never shadowed by an older stored entry.
+  const mem = memoryPending.get(key);
+  if (mem && mem.email === email.toLowerCase() && mem.mode === mode && mem.number === num) {
+    return mem;
+  }
   try {
     const raw = sessionStorage.getItem(key);
     if (raw) {
@@ -210,8 +234,7 @@ export function readPendingQuiz(email: string, mode: Mode, num: number): Pending
   } catch {
     try { sessionStorage.removeItem(key); } catch { /* ignore */ }
   }
-  const mem = memoryPending.get(key);
-  return mem && mem.email === email.toLowerCase() && mem.mode === mode && mem.number === num ? mem : null;
+  return null;
 }
 
 export function clearPendingQuiz(email: string, mode: Mode, num: number, attemptId?: string) {
