@@ -6,11 +6,10 @@ import { QuizGenerator, QuizQuestionOutput } from './domain/quiz-generator';
 
 @Injectable()
 export class QuizService {
-  private readonly generator = new QuizGenerator();
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly lessonsService: LessonsService,
+    private readonly generator: QuizGenerator,
   ) {}
 
   public async getQuiz(
