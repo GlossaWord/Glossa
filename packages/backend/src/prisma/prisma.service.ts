@@ -31,6 +31,8 @@ export class PrismaService
     const key = `${scope}:${userId}`;
     try {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
+      // The bound is for this wait only; later statements keep the normal timeout.
+      await tx.$executeRaw`SET LOCAL lock_timeout TO DEFAULT`;
     } catch {
       // lock_timeout: retryable contention, not invalid input.
       throw new ServiceUnavailableException({ message: 'Busy, try again', reason: 'busy' });

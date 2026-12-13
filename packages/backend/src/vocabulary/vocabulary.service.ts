@@ -194,23 +194,27 @@ export class VocabularyService {
       throw new BadRequestException('Set name must be 1-30 characters');
     }
 
-    const sets = await this.prisma.ownWordSet.findMany({ where: { userId } });
-    const target = sets.find((s) => s.id === setId);
-    if (!target) {
-      throw new NotFoundException('Own word set not found');
-    }
-    if (
-      sets.some(
-        (s) => s.id !== setId && s.name.toLowerCase() === name.toLowerCase(),
-      )
-    ) {
-      throw new ConflictException({ reason: 'name' });
-    }
+    // Same vocabulary lock as create, so two renames cannot both pass the case-insensitive name check.
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await this.prisma.lockUser(tx, 'vocabulary', userId);
+      const sets = await tx.ownWordSet.findMany({ where: { userId } });
+      const target = sets.find((s) => s.id === setId);
+      if (!target) {
+        throw new NotFoundException('Own word set not found');
+      }
+      if (
+        sets.some(
+          (s) => s.id !== setId && s.name.toLowerCase() === name.toLowerCase(),
+        )
+      ) {
+        throw new ConflictException({ reason: 'name' });
+      }
 
-    const updated = await this.prisma.ownWordSet.update({
-      where: { id: setId },
-      data: { name },
-      include: { words: { orderBy: { id: 'asc' } } },
+      return tx.ownWordSet.update({
+        where: { id: setId },
+        data: { name },
+        include: { words: { orderBy: { id: 'asc' } } },
+      });
     });
     return this.mapOwnSet(updated);
   }

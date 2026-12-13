@@ -42,6 +42,7 @@ export const strings = {
     wrongLoginHint: "Check both and try again.",
     emailTaken: "This email is already registered. Sign in instead.",
     passwordShort: "Use at least 8 characters. You have {n}.",
+    passwordLong: "Use at most 72 characters. You have {n}.",
     fieldEmpty: "Fill in this field.",
     emailInvalid: "Enter a valid email address.",
     // lessons
@@ -152,6 +153,7 @@ export const strings = {
     wrongLoginHint: "Перевірте обидва поля й спробуйте ще раз.",
     emailTaken: "Ця пошта вже зареєстрована. Увійдіть.",
     passwordShort: "Використайте щонайменше 8 символів. Ви ввели {n}.",
+    passwordLong: "Використайте щонайбільше 72 символи. Ви ввели {n}.",
     fieldEmpty: "Заповніть це поле.",
     emailInvalid: "Введіть дійсну адресу пошти.",
     quizLessons: "Вікторина · Уроки",

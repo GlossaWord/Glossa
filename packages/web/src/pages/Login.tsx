@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
 import { clearExpiryRecovery, clearPendingQuizzesForEmail, readExpiryRecovery } from "../api/session";
@@ -25,6 +25,11 @@ export default function Login() {
   });
   const [empty, setEmpty] = useState({ email: false, password: false });
 
+  // Recovery is cleared only once the signed-in redirect has used it, so a remount cannot lose the route.
+  useEffect(() => {
+    if (auth.signedIn) clearExpiryRecovery();
+  }, [auth.signedIn]);
+
   // After a same-account re-login this component can remount before submit() navigates; keep the recovery target.
   const sameAccount = expired && !!returnTo && expiredEmail.toLowerCase() === auth.email.toLowerCase();
   if (auth.signedIn) return <Navigate to={sameAccount && returnTo ? returnTo : "/"} replace />;
@@ -42,7 +47,6 @@ export default function Login() {
       const { token } = await api.login(trimmed, password);
       const sameUser = !!(expired && expiredEmail && trimmed.toLowerCase() === expiredEmail.toLowerCase());
       await auth.signIn(token, trimmed);
-      clearExpiryRecovery();
       if (expired && !sameUser && expiredEmail) {
         clearPendingQuizzesForEmail(expiredEmail);
       }
