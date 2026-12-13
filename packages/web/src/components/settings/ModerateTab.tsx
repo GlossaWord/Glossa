@@ -47,6 +47,7 @@ export function ModerateTab() {
   const [spam, setSpam] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const waiting = (iso: string) => {
     const d = daysSince(iso);
@@ -64,10 +65,11 @@ export function ModerateTab() {
   async function send() {
     if (!picked) return;
     setBusy(true);
+    setFailed(false);
     try {
       await scope(token, () => api.answerTicket(picked.id, reply.trim(), spam));
     } catch (e) {
-      if (!(e instanceof ApiError && e.status === 409)) { setBusy(false); return; }
+      if (!(e instanceof ApiError && e.status === 409)) { setBusy(false); setFailed(true); return; }
       setNotice(true); // someone else answered first: the row disappears with a notice
     }
     setBusy(false);
@@ -141,6 +143,7 @@ export function ModerateTab() {
                   <p id={`${spamId}-hint`} className="block text-sm font-normal text-text-muted">{t("spamHint")}</p>
                 </div>
               </div>
+              {failed && <Banner title={t("notSent")}>{t("notSentBody")}</Banner>}
               <TextArea label={t("yourAnswer")} value={reply} readOnly={busy} onChange={(e) => setReply(e.target.value)} />
               <Button variant="primary" type="submit" disabled={busy || !reply.trim()} className="mt-auto flex items-center justify-center gap-2 lg:mt-0">
                 {busy && <Spinner />}{t("sendAnswer")}

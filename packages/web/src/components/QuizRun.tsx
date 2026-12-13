@@ -13,7 +13,7 @@ const SECONDS = 20;
 
 // One attempt at a lesson: 3 hearts, 20 s per word. A wrong word is disabled and shows its own definition;
 // the timer keeps running. Nothing is saved until the lesson is completed.
-export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Question[] }) {
+export function QuizRun({ lesson, questions, serverAttempt }: { lesson: Lesson; questions: Question[]; serverAttempt: string }) {
   const { t } = usePrefs();
   const { email, token } = useAuth();
   const mountedRef = useRef(true);
@@ -67,6 +67,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
       number: lesson.number,
       hearts: h,
       attemptId,
+      serverAttempt,
       ownsNavigation: () => mountedRef.current,
     });
     if (!mountedRef.current) return;

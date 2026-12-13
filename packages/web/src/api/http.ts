@@ -27,6 +27,9 @@ export type RequestContext = {
   ownsNavigation?: () => boolean;
 };
 
+// shortcut: the context is a module-level slot read synchronously by request(), so a scoped callback must
+// start its API call before its first await. Upgrade to an explicit per-call context argument if a caller
+// ever needs to chain calls inside one scope.
 let pendingContext: RequestContext | undefined;
 export function setPendingContext(ctx: RequestContext | undefined) {
   pendingContext = ctx;
@@ -125,12 +128,12 @@ export const httpApi: Api = {
     request<Lesson>(`/lessons/${mode}/${number}`),
 
   quiz: (mode: Mode, number: number) =>
-    request<{ lesson: Lesson; questions: Question[] }>(
+    request<{ lesson: Lesson; questions: Question[]; attempt: string }>(
       `/lessons/${mode}/${number}/quiz`,
     ),
 
-  submitResult: (mode: Mode, number: number, hearts: number) =>
-    request<QuizResult>(`/lessons/${mode}/${number}/result`, json({ hearts })),
+  submitResult: (mode: Mode, number: number, hearts: number, attempt: string) =>
+    request<QuizResult>(`/lessons/${mode}/${number}/result`, json({ hearts, attempt })),
 
   vocabularySets: () =>
     request<{ sets: VocabSet[]; ownSets: number }>("/vocabulary/sets"),

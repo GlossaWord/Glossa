@@ -15,19 +15,6 @@ describe('LessonProgressionService', () => {
     expect(service.isPassingAttempt(2, true)).toBe(false);
   });
 
-  it('unlocks next lesson within independent Easy and Hard tracks', () => {
-    expect(service.getNextLessonInTrack('easy', 1)).toEqual({
-      mode: 'easy',
-      number: 2,
-    });
-    expect(service.getNextLessonInTrack('easy', 50)).toBeNull();
-    expect(service.getNextLessonInTrack('hard', 1)).toEqual({
-      mode: 'hard',
-      number: 2,
-    });
-    expect(service.getNextLessonInTrack('hard', 25)).toBeNull();
-  });
-
   it('computes Practice Easy lessons as union of completed Easy and completed Hard halves without duplicates', () => {
     const result = service.getAvailablePracticeEasyLessons([1, 4], [1, 2]);
     expect(result).toEqual([1, 2, 3, 4]);

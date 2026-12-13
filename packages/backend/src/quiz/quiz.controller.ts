@@ -27,7 +27,11 @@ export class QuizController {
     @CurrentUser() user: AuthPayload,
     @Param('mode') modeRaw: string,
     @Param('number', ParseIntPipe) number: number,
-  ): Promise<{ lesson: LessonDto; questions: QuizQuestionOutput[] }> {
+  ): Promise<{
+    lesson: LessonDto;
+    questions: QuizQuestionOutput[];
+    attempt: string;
+  }> {
     const mode = this.lessonsService.parseMode(modeRaw);
     return this.quizService.getQuiz(user.sub, mode, number);
   }

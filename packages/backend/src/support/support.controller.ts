@@ -8,7 +8,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsBoolean, IsString } from 'class-validator';
+import { IsBoolean, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { AuthPayload, JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ModeratorGuard } from '../auth/moderator.guard';
@@ -16,11 +16,15 @@ import { SupportMessageDto, SupportService, TicketDto } from './support.service'
 
 class SendSupportDto {
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(10000)
   public body!: string;
 }
 
 class AnswerTicketDto {
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(10000)
   public reply!: string;
 
   @IsBoolean()

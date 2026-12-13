@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { Throttle } from '@nestjs/throttler';
+import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
 import { AuthPayload, JwtAuthGuard } from './jwt-auth.guard';
@@ -11,6 +12,7 @@ class CredentialsDto {
 
   @IsString()
   @MinLength(8)
+  @MaxLength(72) // bcrypt ignores bytes past 72, and huge inputs cost CPU
   public password!: string;
 }
 
@@ -19,6 +21,7 @@ class CredentialsDto {
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('auth/register')
   public async register(
     @Body() body: CredentialsDto,
@@ -26,6 +29,7 @@ export class AuthController {
     return this.authService.register(body.email, body.password);
   }
 
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('auth/login')
   public async login(@Body() body: CredentialsDto): Promise<{ token: string }> {
     return this.authService.login(body.email, body.password);

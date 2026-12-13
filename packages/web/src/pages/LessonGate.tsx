@@ -83,6 +83,7 @@ function LessonGateView({ email, token, mode, num }: { email: string; token: str
             number: num,
             hearts,
             attemptId,
+            serverAttempt: latest.serverAttempt,
             ownsNavigation: () => mountedRef.current,
           });
           if (!mountedRef.current) return;
@@ -96,7 +97,7 @@ function LessonGateView({ email, token, mode, num }: { email: string; token: str
     );
   }
 
-  if (state.status === "ok") return <QuizRun key={`${mode}-${num}`} lesson={state.data.lesson} questions={state.data.questions} />;
+  if (state.status === "ok") return <QuizRun key={`${mode}-${num}`} lesson={state.data.lesson} questions={state.data.questions} serverAttempt={state.data.attempt} />;
 
   const locked = state.status === "error" && state.error instanceof ApiError && state.error.status === 403;
   return (

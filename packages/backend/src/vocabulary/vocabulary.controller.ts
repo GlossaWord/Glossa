@@ -10,7 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { AuthPayload, JwtAuthGuard } from '../auth/jwt-auth.guard';
 import {
@@ -22,22 +22,29 @@ import {
 
 class SetNameDto {
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(30)
   public name!: string;
 }
 
 class OwnWordDtoBody {
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(1000)
   public word!: string;
 
   @IsString()
+  @IsNotEmpty()
+  @MaxLength(1000)
   public definition!: string;
 
   @IsOptional()
-  @IsString()
+  @IsIn(['v', 'adj', 'n', 'adv', 'other'])
   public pos?: Pos;
 
   @IsOptional()
   @IsString()
+  @MaxLength(200)
   public synonym?: string;
 }
 

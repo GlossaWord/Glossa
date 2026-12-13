@@ -62,8 +62,8 @@ export interface Api {
   register(email: string, password: string): Promise<{ token: string }>;
   lessons(mode: Mode): Promise<Lesson[]>;
   lesson(mode: Mode, number: number): Promise<Lesson>; // 403 with { prerequisite } when locked
-  quiz(mode: Mode, number: number): Promise<{ lesson: Lesson; questions: Question[] }>; // 403 when locked
-  submitResult(mode: Mode, number: number, hearts: number): Promise<QuizResult>; // best_hearts = max(old, new)
+  quiz(mode: Mode, number: number): Promise<{ lesson: Lesson; questions: Question[]; attempt: string }>; // 403 when locked
+  submitResult(mode: Mode, number: number, hearts: number, attempt: string): Promise<QuizResult>; // best_hearts = max(old, new)
   vocabularySets(): Promise<{ sets: VocabSet[]; ownSets: number }>;
   vocabularySet(id: number): Promise<{ number: number; cards: Card[] }>; // 404 when there is no such set
   practiceWords(lesson: number): Promise<{ lesson: Lesson; words: PracticeWord[] }>; // 403 when not available for practice

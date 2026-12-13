@@ -6,9 +6,13 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { LessonMode, LessonStatus } from '@prisma/client';
+import { LessonMode, LessonStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthPayload } from './jwt-auth.guard';
+import { jwtSecret } from './jwt-secret';
+
+// Compared when the email is unknown so login timing does not reveal which emails exist.
+const DUMMY_HASH = bcrypt.hashSync('glossa-dummy-password', 10);
 
 @Injectable()
 export class AuthService {
@@ -36,7 +40,8 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
-    const user = await this.prisma.$transaction(async (tx) => {
+    const user = await this.prisma
+      .$transaction(async (tx) => {
       const created = await tx.user.create({
         data: {
           email,
@@ -66,7 +71,16 @@ export class AuthService {
       }
 
       return created;
-    });
+    })
+      .catch((err: unknown) => {
+        if (
+          err instanceof Prisma.PrismaClientKnownRequestError &&
+          err.code === 'P2002'
+        ) {
+          throw new ConflictException('Email is already registered');
+        }
+        throw err;
+      });
 
     return { token: await this.signToken(user) };
   }
@@ -77,12 +91,11 @@ export class AuthService {
   ): Promise<{ token: string }> {
     const email = emailRaw.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user || !user.passwordHash) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
-
-    const matches = await bcrypt.compare(password, user.passwordHash);
-    if (!matches) {
+    const matches = await bcrypt.compare(
+      password,
+      user?.passwordHash ?? DUMMY_HASH,
+    );
+    if (!user || !user.passwordHash || !matches) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
@@ -113,7 +126,7 @@ export class AuthService {
       isModerator: user.isModerator,
     };
     return this.jwtService.signAsync(payload, {
-      secret: process.env.JWT_SECRET || 'dev-glossa-secret-key',
+      secret: jwtSecret(),
       expiresIn: (process.env.JWT_EXPIRES_IN || '7d') as '7d',
     });
   }

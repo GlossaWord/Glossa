@@ -40,29 +40,33 @@ export class SupportService {
       throw new BadRequestException('Message must be 1-10000 characters');
     }
 
-    const latest = await this.prisma.supportMessage.findFirst({
-      where: { userId },
-      orderBy: { createdAt: 'desc' },
-      select: { createdAt: true },
-    });
+    // The per-user lock makes the rate-limit check and the insert one step.
+    const saved = await this.prisma.$transaction(async (tx) => {
+      await this.prisma.lockUser(tx, userId);
+      const latest = await tx.supportMessage.findFirst({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
+      });
 
-    if (latest) {
-      const elapsed = Date.now() - latest.createdAt.getTime();
-      if (elapsed < ONE_HOUR_MS) {
-        const minutesLeft = Math.max(
-          1,
-          Math.ceil((ONE_HOUR_MS - elapsed) / 60000),
-        );
-        throw new HttpException(
-          { message: 'Rate limit exceeded', minutesLeft },
-          HttpStatus.TOO_MANY_REQUESTS,
-        );
+      if (latest) {
+        const elapsed = Date.now() - latest.createdAt.getTime();
+        if (elapsed < ONE_HOUR_MS) {
+          const minutesLeft = Math.max(
+            1,
+            Math.ceil((ONE_HOUR_MS - elapsed) / 60000),
+          );
+          throw new HttpException(
+            { message: 'Rate limit exceeded', minutesLeft },
+            HttpStatus.TOO_MANY_REQUESTS,
+          );
+        }
       }
-    }
 
-    const saved = await this.prisma.supportMessage.create({
-      data: { userId, body },
-      include: { user: { select: { email: true } } },
+      return tx.supportMessage.create({
+        data: { userId, body },
+        include: { user: { select: { email: true } } },
+      });
     });
 
     await this.notifyAdminEmail(saved.id, saved.user.email ?? userId, body);
@@ -121,8 +125,9 @@ export class SupportService {
       throw new ConflictException('Ticket already answered');
     }
 
-    await this.prisma.supportMessage.update({
-      where: { id: params.ticketId },
+    // Conditional update: only one moderator can move a ticket out of WAITING.
+    const { count } = await this.prisma.supportMessage.updateMany({
+      where: { id: params.ticketId, status: SupportStatus.WAITING },
       data: {
         status: SupportStatus.ANSWERED,
         reply,
@@ -131,6 +136,9 @@ export class SupportService {
         answeredAt: new Date(),
       },
     });
+    if (count === 0) {
+      throw new ConflictException('Ticket already answered');
+    }
   }
 
   private async notifyAdminEmail(

@@ -184,6 +184,8 @@ export default function PracticeRun() {
   const { state, retry } = useAsync(() => api.practiceWords(n), [n]);
   const { t } = usePrefs();
   const { email } = useAuth();
+  if (state.status === "ok" && state.data.words.length === 0)
+    return <Screen title={`${t("practice")} · ${t("easy")} ${n || ""}`} back="/practice"><p className="py-12 text-center text-text-muted">{t("emptySet")}</p></Screen>;
   if (state.status === "ok") return <Run key={`${email.toLowerCase()}-${n}`} lesson={n} words={state.data.words} />;
   const title = `${t("practice")} · ${t("easy")} ${n || ""}`;
   return (

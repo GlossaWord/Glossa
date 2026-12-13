@@ -129,6 +129,9 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
 
   const arrowBtn = "sr-only lg:not-sr-only lg:flex lg:size-14 lg:shrink-0 lg:items-center lg:justify-center lg:rounded-full lg:border-[1.5px] lg:border-border lg:bg-card lg:text-label lg:disabled:opacity-40 lg:[@media(hover:hover)]:hover:bg-card-hover";
 
+  if (!card)
+    return <Screen title={title} back={back}><p className="py-12 text-center text-text-muted">{t("emptySet")}</p></Screen>;
+
   return (
     <Screen title={title} back={back} wide>
       <div className="mx-auto flex max-w-[52rem] flex-col items-center gap-4 pt-2">

@@ -20,19 +20,20 @@ export function submitQuizAttempt(params: {
   number: number;
   hearts: number;
   attemptId: string;
+  serverAttempt: string;
   ownsNavigation: () => boolean;
 }): Promise<QuizSaveOutcome> {
-  const { email, token, mode, number, hearts, attemptId, ownsNavigation } = params;
+  const { email, token, mode, number, hearts, attemptId, serverAttempt, ownsNavigation } = params;
   const key = email ? quizPendingKey(email, mode, number) : `${mode}:${number}`;
   const existing = inFlight.get(key);
   if (existing) return existing;
 
   // Without a persisted record an expiry redirect would lose the result, so keep the in-place retry instead.
-  const persisted = email ? writePendingQuiz({ email: email.toLowerCase(), mode, number, hearts, attemptId }) : false;
+  const persisted = email ? writePendingQuiz({ email: email.toLowerCase(), mode, number, hearts, attemptId, serverAttempt }) : false;
 
   const p: Promise<QuizSaveOutcome> = withRequestContext(
     { expectedToken: token, ownsNavigation: () => persisted && ownsNavigation() },
-    () => httpApi.submitResult(mode, number, hearts),
+    () => httpApi.submitResult(mode, number, hearts, serverAttempt),
   )
     .then(
       (r): QuizSaveOutcome => {

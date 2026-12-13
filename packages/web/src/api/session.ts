@@ -126,7 +126,7 @@ export function clearExpiryRecovery() {
   } catch { /* ignore storage errors */ }
 }
 
-export type PendingQuiz = { email: string; mode: Mode; number: number; hearts: number; attemptId: string };
+export type PendingQuiz = { email: string; mode: Mode; number: number; hearts: number; attemptId: string; serverAttempt: string };
 
 export function quizPendingKey(email: string, mode: Mode, num: number): string {
   return `pendingQuizResult:${email.toLowerCase()}:${mode}:${num}`;
@@ -157,7 +157,9 @@ export function readPendingQuiz(email: string, mode: Mode, num: number): Pending
       p.hearts >= 1 &&
       p.hearts <= 3 &&
       typeof p.attemptId === "string" &&
-      p.attemptId.length > 0;
+      p.attemptId.length > 0 &&
+      typeof p.serverAttempt === "string" &&
+      p.serverAttempt.length > 0;
     if (!valid) {
       sessionStorage.removeItem(key);
       return null;

@@ -48,12 +48,24 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
     }
   }
 
+  async function remove(id: number) {
+    setBusy(true);
+    try {
+      onDone(await scope(token, () => api.deleteOwnWord(set.id, id)));
+    } catch {
+      setErr({ general: t("notSentBody") });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (confirm && word)
     return (
       <ConfirmDialog key="delete-word" title={t("deleteWordQ", { word: word.word })} onClose={() => setConfirm(false)}>
         <p className="mt-2 text-text">{t("deleteWordBody")}</p>
         <div className="mt-4 flex flex-col gap-3">
-          <Button onClick={async () => onDone(await scope(token, () => api.deleteOwnWord(set.id, word.id)))} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card">
+          {err.general && <p role="alert" className="text-sm font-medium text-error">{err.general}</p>}
+          <Button disabled={busy} onClick={() => void remove(word.id)} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card">
             <Icon name="trash" size={18} />{t("delete")}
           </Button>
           <Button autoFocus data-autofocus onClick={() => setConfirm(false)}>{t("keepWord")}</Button>

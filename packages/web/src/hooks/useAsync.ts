@@ -29,21 +29,24 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   useEffect(() => {
     let live = true;
     const ac = new AbortController();
-    void Promise.resolve()
-      .then(() => {
-        if (!live) return new Promise<T>(() => {});
-        setState({ status: "loading" });
-        setPendingContext({ signal: ac.signal, ownsNavigation: () => live });
-        try {
-          return fnRef.current();
-        } finally {
-          setPendingContext(undefined);
-        }
-      })
-      .then(
-        (data) => live && setState({ status: "ok", data }),
-        (error) => live && setState({ status: "error", error }),
-      );
+    void (async () => {
+      await Promise.resolve(); // defer so the effect body itself never sets state synchronously
+      if (!live) return;
+      setState({ status: "loading" });
+      setPendingContext({ signal: ac.signal, ownsNavigation: () => live });
+      let pending: Promise<T>;
+      try {
+        pending = fnRef.current();
+      } finally {
+        setPendingContext(undefined);
+      }
+      try {
+        const data = await pending;
+        if (live) setState({ status: "ok", data });
+      } catch (error) {
+        if (live) setState({ status: "error", error });
+      }
+    })();
     return () => {
       live = false;
       ac.abort();

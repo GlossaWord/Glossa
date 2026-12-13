@@ -26,4 +26,4 @@ RUN chown node:node /app /app/packages /app/packages/backend
 WORKDIR /app/packages/backend
 USER node
 EXPOSE 3001
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main.js"]
