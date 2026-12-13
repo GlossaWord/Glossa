@@ -20,9 +20,14 @@ export default function Login() {
   const [wrong, setWrong] = useState(false);
   const [offline, setOffline] = useState(false);
   const [{ expired, expiredEmail, returnTo }] = useState(() => {
-    const v = sessionStorage.getItem("expired") === "1";
-    const e = sessionStorage.getItem("expiredEmail") ?? "";
-    const r = sessionStorage.getItem("returnTo") ?? "";
+    let v = false;
+    let e = "";
+    let r = "";
+    try {
+      v = sessionStorage.getItem("expired") === "1";
+      e = sessionStorage.getItem("expiredEmail") ?? "";
+      r = sessionStorage.getItem("returnTo") ?? "";
+    } catch { /* storage unavailable: no recovery state */ }
     let safeRoute: string | null = null;
     if (r) {
       try {

@@ -18,7 +18,7 @@ export default function OwnSets() {
   return (
     <Screen title={t("ownSetsTitle")} back="/vocabulary">
       {state.status === "loading" && <Loading />}
-      {state.status === "error" && <LoadError onRetry={retry} />}
+      {state.status === "error" && <LoadError onRetry={retry} back="/vocabulary" />}
       {state.status === "ok" && state.data.length === 0 && (
         <div className="mt-12 flex flex-col items-center gap-3 text-center">
           <span className="grid size-24 place-items-center rounded-full border-[3px] border-label text-label"><Icon name="sheet" size={48} /></span>

@@ -1,17 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { Notice } from "./Notice";
+import { useModalDialog } from "../hooks/useModalDialog";
 import { usePrefs } from "../prefs";
 
 export function LoadError({ onRetry, back = "/", inline = false }: { onRetry: () => void; back?: string; inline?: boolean }) {
   const { t } = usePrefs();
   const go = useNavigate();
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (!inline) ref.current?.showModal();
-  }, [inline]);
+  useModalDialog(ref, !inline);
 
   function goBack() {
     const idx = (window.history.state as { idx?: number } | null)?.idx;

@@ -39,8 +39,9 @@ export function readSession(): StoredSession {
 export function writeSession(token: string, email: string) {
   try {
     localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
-    localStorage.setItem("email", email);
+    // emailToken first: a reader that sees the new email must also see its owner.
     localStorage.setItem("emailToken", token);
+    localStorage.setItem("email", email);
     localStorage.setItem("token", token);
   } catch (err) {
     try {

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Ticket } from "../../api";
 import { useAsync, useMountedScope } from "../../hooks/useAsync";
 import { useAuth } from "../../auth";
+import { useModalDialog } from "../../hooks/useModalDialog";
 import { daysSince, fmtDate, ukForm } from "../../lib";
 import { usePrefs } from "../../prefs";
 import { Banner } from "../Banner";
@@ -14,7 +15,7 @@ import { Spinner } from "../Spinner";
 
 function MobilePanel({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { ref.current?.showModal(); }, []);
+  useModalDialog(ref);
   return (
     <dialog
       ref={ref}
