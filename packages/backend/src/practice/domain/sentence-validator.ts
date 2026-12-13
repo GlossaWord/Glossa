@@ -17,3 +17,6 @@ export interface ISentenceValidator {
     ctx: SentenceValidationContext,
   ): Promise<[SentenceValidationResult, SentenceValidationResult]>;
 }
+
+/** Injection token for the ordered validator chain: cheap checks first, the language model last. */
+export const SENTENCE_VALIDATORS = Symbol('SENTENCE_VALIDATORS');
