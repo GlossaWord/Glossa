@@ -4,6 +4,7 @@
 
 **English vocabulary trainer for Ukrainian speakers — quizzes, flashcards and sentence practice**
 
+[![Live demo](https://img.shields.io/badge/Live_demo-open-2EA44F?style=flat&logo=googlechrome&logoColor=white)](https://p01--glossa-web--4ksl8wmzj5b8.code.run/)
 [![CI](https://github.com/GlossaWord/Glossa/actions/workflows/ci.yml/badge.svg)](https://github.com/GlossaWord/Glossa/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/GlossaWord/Glossa/actions/workflows/codeql.yml/badge.svg)](https://github.com/GlossaWord/Glossa/actions/workflows/codeql.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=GlossaWord_Glossa&metric=alert_status)](https://sonarcloud.io/project/overview?id=GlossaWord_Glossa)
@@ -18,11 +19,13 @@
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat&logo=postgresql&logoColor=white)
 ![pnpm 10](https://img.shields.io/badge/pnpm-10-F69220?style=flat&logo=pnpm&logoColor=white)
 
-[Features](#-features) · [Quickstart](#-quickstart) · [Architecture](#-architecture) · [Scripts](#-scripts) · [Workflow](#-workflow) · [Documentation](#-documentation)
+[Live demo](https://p01--glossa-web--4ksl8wmzj5b8.code.run/) · [Features](#-features) · [Quickstart](#-quickstart) · [Architecture](#-architecture) · [Scripts](#-scripts) · [Workflow](#-workflow) · [Documentation](#-documentation)
 
 </div>
 
 **Glossa** — a web app for learning C1-level English vocabulary. Pick a lesson, take a quiz, drill flashcards or practise words in sentences, and keep your own word sets.
+
+🌐 **Try it live:** <https://p01--glossa-web--4ksl8wmzj5b8.code.run/>
 
 ---
 
