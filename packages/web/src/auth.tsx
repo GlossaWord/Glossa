@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { clearExpiryRecovery, clearSession, readSession, saveExpiryRecovery, SESSION_KEY, writeSession } from "./api/session";
+import { clearExpiryRecovery, clearSession, readSession, saveExpiryRecovery, SESSION_KEY, withSessionLock, writeSession } from "./api/session";
 
-type Auth = { signedIn: boolean; token: string | null; email: string; signIn: (token: string, email: string) => void; signOut: () => void };
+type Auth = { signedIn: boolean; token: string | null; email: string; signIn: (token: string, email: string) => Promise<void>; signOut: () => void };
 const Ctx = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -13,7 +13,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const sync = (e: StorageEvent) => {
-      if (e.key === null || e.key === SESSION_KEY || e.key === "token" || e.key === "email") {
+      if (e.key === null || e.key === SESSION_KEY) {
         const prev = sessionRef.current;
         const next = readSession();
         if (prev.token && !next.token && next.reason === "expired") {
@@ -27,15 +27,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("storage", sync);
   }, []);
 
-  const signIn = (t: string, e: string) => {
-    writeSession(t, e);
+  const signIn = async (t: string, e: string) => {
+    await withSessionLock(() => writeSession(t, e));
     const next = { token: t, email: e };
     sessionRef.current = next;
     setSession(next);
   };
   const signOut = () => {
     clearExpiryRecovery();
-    clearSession("logout");
+    void withSessionLock(() => clearSession("logout"));
     const next = { token: null, email: "", reason: "logout" as const };
     sessionRef.current = next;
     setSession(next);

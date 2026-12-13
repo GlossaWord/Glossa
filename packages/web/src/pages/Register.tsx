@@ -36,7 +36,7 @@ export default function Register() {
     setOffline(false);
     try {
       const { token } = await api.register(email.trim(), password);
-      auth.signIn(token, email.trim());
+      await auth.signIn(token, email.trim());
       go("/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setErrors({ email: t("emailTaken") });

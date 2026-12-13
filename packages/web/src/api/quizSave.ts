@@ -6,11 +6,11 @@ export type QuizSaveOutcome =
   | { ok: true; next: { mode: Mode; number: number } | null }
   | { ok: false };
 
-const inFlight = new Map<string, Promise<QuizSaveOutcome>>();
+const inFlight = new Map<string, { attemptId: string; p: Promise<QuizSaveOutcome> }>();
 
 export function getInFlightQuizSave(email: string, mode: Mode, num: number): Promise<QuizSaveOutcome> | undefined {
   if (!email) return undefined;
-  return inFlight.get(quizPendingKey(email, mode, num));
+  return inFlight.get(quizPendingKey(email, mode, num))?.p;
 }
 
 export function submitQuizAttempt(params: {
@@ -26,7 +26,8 @@ export function submitQuizAttempt(params: {
   const { email, token, mode, number, hearts, attemptId, serverAttempt, ownsNavigation } = params;
   const key = email ? quizPendingKey(email, mode, number) : `${mode}:${number}`;
   const existing = inFlight.get(key);
-  if (existing) return existing;
+  // Share a save only with the same attempt; a different attempt must be sent on its own.
+  if (existing?.attemptId === attemptId) return existing.p;
 
   // Without a persisted record an expiry redirect would lose the result, so keep the in-place retry instead.
   const persisted = email ? writePendingQuiz({ email: email.toLowerCase(), mode, number, hearts, attemptId, serverAttempt }) : false;
@@ -43,9 +44,9 @@ export function submitQuizAttempt(params: {
       (): QuizSaveOutcome => ({ ok: false }),
     )
     .finally(() => {
-      if (inFlight.get(key) === p) inFlight.delete(key);
+      if (inFlight.get(key)?.p === p) inFlight.delete(key);
     });
 
-  inFlight.set(key, p);
+  inFlight.set(key, { attemptId, p });
   return p;
 }

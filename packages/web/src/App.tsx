@@ -21,10 +21,12 @@ function Private({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  const { email } = useAuth();
   return (
     <>
     <OfflineBar />
-    <Routes>
+    {/* Keyed by account: switching accounts in any tab remounts every view and aborts its reads. */}
+    <Routes key={email.toLowerCase()}>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />

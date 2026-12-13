@@ -53,9 +53,9 @@ export default function Login() {
       const trimmed = email.trim();
       const { token } = await api.login(trimmed, password);
       const sameUser = !!(expired && expiredEmail && trimmed.toLowerCase() === expiredEmail.toLowerCase());
-      auth.signIn(token, trimmed);
+      await auth.signIn(token, trimmed);
       clearExpiryRecovery();
-      if (!sameUser && expiredEmail) {
+      if (expired && !sameUser && expiredEmail) {
         clearPendingQuizzesForEmail(expiredEmail);
       }
       go(sameUser && returnTo ? returnTo : "/", { replace: true });

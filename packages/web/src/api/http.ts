@@ -1,4 +1,4 @@
-import { clearSession, readSession, saveExpiryRecovery } from "./session";
+import { clearSession, readSession, saveExpiryRecovery, withSessionLock } from "./session";
 import {
   ApiError,
   type Api,
@@ -86,16 +86,19 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     !signal?.aborted &&
     (ownsNavigation ? ownsNavigation() : true) &&
     token !== null &&
+    currentSession.reason !== "logout" && // a late 401 after an explicit sign-out is not an expiry
     (current === null || current === token)
   ) {
     const expiredEmail = currentSession.email || capturedEmail;
-    // Re-check right before acting so a successor session installed meanwhile is neither cleared nor navigated away from.
-    const latest = readSession().token;
-    if (latest === token || latest === null) {
+    // The re-check and the clear run under the cross-tab session lock, so a sign-in in another tab
+    // cannot slip in between them.
+    void withSessionLock(() => {
+      const latest = readSession().token;
+      if (latest !== token && latest !== null) return;
       if (latest === token) clearSession("expired");
       saveExpiryRecovery(expiredEmail);
       window.location.assign("/login");
-    }
+    });
   }
 
   if (!res.ok) {

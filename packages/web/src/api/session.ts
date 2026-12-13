@@ -8,47 +8,42 @@ export type StoredSession = {
   reason?: "expired" | "logout";
 };
 
+// One JSON record is the only source of truth, so token and owner can never come from different writes.
 export function readSession(): StoredSession {
-  let legacyToken: string | null = null;
-  let legacyEmail = "";
   try {
-    legacyToken = localStorage.getItem("token") || null;
-    legacyEmail = localStorage.getItem("email") ?? "";
     const raw = localStorage.getItem(SESSION_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<StoredSession>;
       if (parsed && typeof parsed === "object") {
-        const compositeToken = typeof parsed.token === "string" && parsed.token ? parsed.token : null;
-        const compositeEmail = typeof parsed.email === "string" ? parsed.email : "";
-        const reason = parsed.reason === "expired" || parsed.reason === "logout" ? parsed.reason : undefined;
-        // Reconcile if a legacy tab cleared or replaced the legacy token key.
-        // The legacy email is trusted only when it was published for this exact token; otherwise the
-        // owner is unknown, so account-scoped drafts and quiz results are never attributed to it.
-        if (compositeToken !== legacyToken) {
-          const owned = !!legacyToken && localStorage.getItem("emailToken") === legacyToken;
-          return { token: legacyToken, email: owned ? legacyEmail : "", reason: legacyToken ? undefined : reason };
-        }
-        return { token: compositeToken, email: compositeEmail, reason };
+        return {
+          token: typeof parsed.token === "string" && parsed.token ? parsed.token : null,
+          email: typeof parsed.email === "string" ? parsed.email : "",
+          reason: parsed.reason === "expired" || parsed.reason === "logout" ? parsed.reason : undefined,
+        };
       }
     }
-  } catch { /* ignore malformed or unavailable storage */ }
-  return { token: legacyToken, email: legacyEmail };
+    // Pre-upgrade session: adopt the legacy pair once; the next write or clear removes it.
+    return { token: localStorage.getItem("token") || null, email: localStorage.getItem("email") ?? "" };
+  } catch {
+    return { token: null, email: "" };
+  }
 }
 
-// Throws when storage rejects a write, so callers never show a signed-in state that requests cannot use.
+// Session changes from every tab run one at a time. Falls back to a plain call where Web Locks is missing.
+export function withSessionLock<T>(fn: () => T): Promise<T> {
+  return navigator.locks
+    ? navigator.locks.request("glossa-session", fn)
+    : Promise.resolve().then(fn);
+}
+
+// Throws when storage rejects the write, so callers never show a signed-in state that requests cannot use.
+// Nothing is rolled back: the single write either happened or it did not, and other tabs' sessions stay untouched.
 export function writeSession(token: string, email: string) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
   try {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
-    // emailToken first: a reader that sees the new email must also see its owner.
-    localStorage.setItem("emailToken", token);
-    localStorage.setItem("email", email);
-    localStorage.setItem("token", token);
-  } catch (err) {
-    try {
-      for (const k of [SESSION_KEY, "email", "emailToken", "token"]) localStorage.removeItem(k);
-    } catch { /* ignore */ }
-    throw err;
-  }
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+  } catch { /* ignore */ }
 }
 
 export function clearSession(reason: "expired" | "logout") {
