@@ -1,11 +1,11 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { LessonMode, LessonStatus } from '@prisma/client';
 import { LessonProgressionService } from '../lessons/domain/lesson-progression.service';
 import { LessonDto } from '../lessons/lessons.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { LlmGrammarValidator } from './domain/llm-grammar.validator';
-import { LocalPrecheckValidator } from './domain/local-precheck.validator';
 import {
+  ISentenceValidator,
+  SENTENCE_VALIDATORS,
   SentenceValidationResult,
   UiLang,
 } from './domain/sentence-validator';
@@ -15,8 +15,8 @@ export class PracticeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly progression: LessonProgressionService,
-    private readonly precheck: LocalPrecheckValidator,
-    private readonly llm: LlmGrammarValidator,
+    @Inject(SENTENCE_VALIDATORS)
+    private readonly validators: readonly ISentenceValidator[],
   ) {}
 
   public async listAvailableLessons(userId: string): Promise<LessonDto[]> {
@@ -98,11 +98,18 @@ export class PracticeService {
     sentences: [string, string];
     lang: UiLang;
   }): Promise<[SentenceValidationResult, SentenceValidationResult]> {
-    const precheckResult = await this.precheck.validate(input);
-    if (!precheckResult[0].ok || !precheckResult[1].ok) {
-      return precheckResult;
+    // Validators run in order; the first one that rejects a sentence ends the chain, so later (costlier) ones are skipped.
+    let result: [SentenceValidationResult, SentenceValidationResult] | undefined;
+    for (const validator of this.validators) {
+      result = await validator.validate(input);
+      if (!result[0].ok || !result[1].ok) {
+        return result;
+      }
     }
-    return this.llm.validate(input);
+    if (!result) {
+      throw new Error('No sentence validators are configured');
+    }
+    return result;
   }
 
   private async getAvailableEasyNumbers(userId: string): Promise<number[]> {
