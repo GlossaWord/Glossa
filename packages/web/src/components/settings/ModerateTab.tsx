@@ -45,6 +45,7 @@ export function ModerateTab() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
   const [reply, setReply] = useState("");
+  const drafts = useRef(new Map<number, string>());
   const [spam, setSpam] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(false);
@@ -61,10 +62,17 @@ export function ModerateTab() {
   const tickets = state.data;
   const picked: Ticket | undefined = tickets.find((x) => x.id === pickedId);
 
-  const choose = (x: Ticket | null) => { setPickedId(x?.id ?? null); setReply(""); setSpam(x?.isSpam ?? false); };
+  // Replies are kept per ticket, so a failed send never loses the text it says it kept.
+  const choose = (x: Ticket | null) => {
+    if (pickedId !== null) drafts.current.set(pickedId, reply);
+    setPickedId(x?.id ?? null);
+    setReply(x ? drafts.current.get(x.id) ?? "" : "");
+    setSpam(x?.isSpam ?? false);
+  };
 
   async function send() {
     if (!picked) return;
+    const sentId = picked.id;
     setBusy(true);
     setFailedId(null);
     try {
@@ -75,6 +83,7 @@ export function ModerateTab() {
     }
     setBusy(false);
     choose(null);
+    drafts.current.delete(sentId);
     setVersion((v) => v + 1);
   }
 

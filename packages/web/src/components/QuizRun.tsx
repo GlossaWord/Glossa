@@ -13,7 +13,7 @@ const SECONDS = 20;
 
 // One attempt at a lesson: 3 hearts, 20 s per word. A wrong word is disabled and shows its own definition;
 // the timer keeps running. Nothing is saved until the lesson is completed.
-export function QuizRun({ lesson, questions, serverAttempt }: { lesson: Lesson; questions: Question[]; serverAttempt: string }) {
+export function QuizRun({ lesson, questions, serverAttempt, onReload }: { lesson: Lesson; questions: Question[]; serverAttempt: string; onReload: () => void }) {
   const { t } = usePrefs();
   const { email, token } = useAuth();
   const mountedRef = useRef(true);
@@ -114,7 +114,8 @@ export function QuizRun({ lesson, questions, serverAttempt }: { lesson: Lesson; 
         outcome={outcome}
         mode={lesson.mode}
         number={lesson.number}
-        onRetry={retry}
+        // A rejected proof cannot be reused: a fresh run needs a freshly loaded quiz.
+        onRetry={outcome.kind === "completed" && outcome.saveRejected ? onReload : retry}
         onResave={() => outcome.kind === "completed" && void save(outcome.hearts, attemptIdRef.current || undefined)}
       />
     );

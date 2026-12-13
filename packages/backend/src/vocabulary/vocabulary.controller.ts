@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { AuthPayload, JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -20,7 +21,11 @@ import {
   VocabularyService,
 } from './vocabulary.service';
 
+const trim = ({ value }: { value: unknown }): unknown =>
+  typeof value === 'string' ? value.trim() : value;
+
 class SetNameDto {
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(30)
@@ -28,11 +33,13 @@ class SetNameDto {
 }
 
 class OwnWordDtoBody {
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(1000)
   public word!: string;
 
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(1000)
@@ -43,6 +50,7 @@ class OwnWordDtoBody {
   public pos?: Pos;
 
   @IsOptional()
+  @Transform(trim)
   @IsString()
   @MaxLength(1000)
   public synonym?: string;

@@ -97,7 +97,7 @@ function LessonGateView({ email, token, mode, num }: { email: string; token: str
     );
   }
 
-  if (state.status === "ok") return <QuizRun key={`${mode}-${num}`} lesson={state.data.lesson} questions={state.data.questions} serverAttempt={state.data.attempt} />;
+  if (state.status === "ok") return <QuizRun key={`${mode}-${num}-${state.data.attempt}`} lesson={state.data.lesson} questions={state.data.questions} serverAttempt={state.data.attempt} onReload={retry} />;
 
   const locked = state.status === "error" && state.error instanceof ApiError && state.error.status === 403;
   return (

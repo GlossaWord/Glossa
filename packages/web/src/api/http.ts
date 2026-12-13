@@ -92,12 +92,15 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const expiredEmail = currentSession.email || capturedEmail;
     // The checks and the clear run under the cross-tab session lock, and every condition is re-validated
     // there: the request may have been abandoned, or the session replaced or signed out, while waiting.
-    // Without Web Locks the shared session is never cleared automatically (no cross-tab exclusion).
-    if (typeof navigator !== "undefined" && navigator.locks) {
+    // Without Web Locks withSessionLock runs the same checks unserialized; that keeps reauthentication
+    // possible, at the cost of a narrow cross-tab window in browsers that lack the API.
+    {
       void withSessionLock(() => {
         if (signal?.aborted || (ownsNavigation && !ownsNavigation())) return;
         const latest = readSession();
-        if (latest.token === null ? latest.reason === "logout" : latest.token !== token) return;
+        // A cleared session counts as expiry only if it was cleared as such; an unknown reason (e.g. a failed
+        // logout marker write) must not start recovery or later purge saved results.
+        if (latest.token === null ? latest.reason !== "expired" : latest.token !== token) return;
         if (latest.token === token) clearSession("expired");
         saveExpiryRecovery(expiredEmail);
         window.location.assign("/login");

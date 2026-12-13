@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { LessonMode, LessonStatus } from '@prisma/client';
+import { createHmac } from 'node:crypto';
 import { jwtSecret } from '../auth/jwt-secret';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -15,6 +16,11 @@ import {
 
 // A passing result needs a quiz attempt issued at least this long ago per word, so results cannot be posted blind.
 const MIN_SECONDS_PER_WORD = 0.5;
+
+// Quiz proofs use a key derived from the access secret, so no access-token verifier (including an older
+// backend during rollback) can ever accept one as a bearer credential.
+const quizSecret = (): string =>
+  createHmac('sha256', jwtSecret()).update('glossa:quiz-attempt').digest('hex');
 
 export interface LessonDto {
   number: number;
@@ -42,21 +48,24 @@ export class LessonsService {
   ): Promise<string> {
     return this.jwt.signAsync(
       { sub: userId, mode, n: lessonNumber, w: wordCount, typ: 'quiz-attempt' },
-      { secret: jwtSecret(), expiresIn: '24h' },
+      { secret: quizSecret(), expiresIn: '24h' },
     );
   }
 
   private async verifyAttempt(
-    attempt: string,
+    attempt: string | undefined,
     userId: string,
     mode: TrackMode,
     lessonNumber: number,
   ): Promise<void> {
+    if (!attempt) {
+      throw new BadRequestException({ message: 'Quiz attempt is required', reason: 'attempt-invalid' });
+    }
     let p: { sub: string; mode: string; n: number; w: number; typ: string; iat: number };
     try {
-      p = await this.jwt.verifyAsync(attempt, { secret: jwtSecret() });
+      p = await this.jwt.verifyAsync(attempt, { secret: quizSecret() });
     } catch {
-      throw new BadRequestException('Quiz attempt is invalid or expired');
+      throw new BadRequestException({ message: 'Quiz attempt is invalid or expired', reason: 'attempt-invalid' });
     }
     if (
       p.typ !== 'quiz-attempt' ||
@@ -64,11 +73,12 @@ export class LessonsService {
       p.mode !== mode ||
       p.n !== lessonNumber
     ) {
-      throw new BadRequestException('Quiz attempt does not match this lesson');
+      throw new BadRequestException({ message: 'Quiz attempt does not match this lesson', reason: 'attempt-invalid' });
     }
     // iat has one-second resolution, hence the +1.
     if (Date.now() / 1000 - p.iat + 1 < p.w * MIN_SECONDS_PER_WORD) {
-      throw new BadRequestException('Quiz was completed too quickly');
+      // Temporary: the same proof passes once enough time has elapsed.
+      throw new BadRequestException({ message: 'Quiz was completed too quickly', reason: 'too-fast' });
     }
   }
 
@@ -165,7 +175,7 @@ export class LessonsService {
     mode: TrackMode;
     lessonNumber: number;
     hearts: number;
-    attempt: string;
+    attempt?: string;
   }): Promise<{
     bestHearts: number;
     next: { mode: TrackMode; number: number } | null;

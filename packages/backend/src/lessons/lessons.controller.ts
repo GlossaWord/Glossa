@@ -9,7 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsString, Max, Min } from 'class-validator';
+import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { AuthPayload, JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { TrackMode } from './domain/lesson-progression.service';
@@ -21,9 +21,10 @@ class SubmitResultDto {
   @Max(3)
   public hearts!: number;
 
+  // Required only for passing results; the service enforces that.
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
-  public attempt!: string;
+  public attempt?: string;
 }
 
 @ApiTags('lessons')
