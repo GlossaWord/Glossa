@@ -27,6 +27,7 @@ class SendSupportDto {
 }
 
 class AnswerTicketDto {
+  @Transform(trim)
   @IsString()
   @IsNotEmpty()
   @MaxLength(10000)

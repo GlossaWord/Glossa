@@ -67,11 +67,15 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   // Preferences the user changed before the server answered must not be overwritten by it.
   const touched = useRef(new Set<string>());
   const prevAccount = useRef<string | null>(signedIn ? email.toLowerCase() : null);
+  const account = signedIn && token ? email.toLowerCase() : "";
+  const tokenRef = useRef(token);
+  useEffect(() => {
+    tokenRef.current = token;
+  }, [token]);
 
   useEffect(() => {
     touched.current.clear();
-    if (!signedIn || !token) return;
-    const account = email.toLowerCase();
+    if (!account) return;
     const switchedAccount = prevAccount.current !== null && prevAccount.current !== account;
     prevAccount.current = account;
     if (switchedAccount) {
@@ -84,7 +88,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     // Markers belong to one account's settings load; edits made while it is pending still win.
     const ac = new AbortController();
     let cancelled = false;
-    withRequestContext({ signal: ac.signal, expectedToken: token }, () => api.settings())
+    withRequestContext({ signal: ac.signal, expectedToken: tokenRef.current }, () => api.settings())
       .then(({ settings }) => {
         if (cancelled) return;
         if (!touched.current.has("theme") && (settings.theme === "dark-royal" || settings.theme === "light-aqua")) {
@@ -108,7 +112,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       cancelled = true;
       ac.abort();
     };
-  }, [signedIn, token, email]);
+  }, [account]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

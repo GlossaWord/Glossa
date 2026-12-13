@@ -44,7 +44,8 @@ export default function Register() {
     setStorageFailed(false);
     try {
       const { token } = await api.register(email.trim(), password);
-      await auth.signIn(token, email.trim());
+      const signedIn = await auth.signIn(token, email.trim());
+      if (!signedIn) return;
       go("/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setErrors({ email: t("emailTaken") });
