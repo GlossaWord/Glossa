@@ -10,7 +10,7 @@ export function Underlined({ text, result }: { text: string; result: SentenceRes
   return (
     <>
       {text.slice(0, a)}
-      <span className={`${line} decoration-2 underline-offset-4`}>{text.slice(a, b)}</span>
+      <span className={`${line} decoration-2 underline-offset-4 [text-decoration-skip-ink:none]`}>{text.slice(a, b)}</span>
       {text.slice(b)}
     </>
   );
