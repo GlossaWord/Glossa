@@ -66,8 +66,11 @@ export class QuizGenerator {
     lessonWords: readonly QuizWordInput[],
     fallbackPool: readonly QuizWordInput[] = lessonWords,
   ): QuizQuestionOutput[] {
+    // Dedupe by id so a small lesson never offers the same word twice as an option.
     const pool =
-      lessonWords.length >= 4 ? lessonWords : [...lessonWords, ...fallbackPool];
+      lessonWords.length >= 4
+        ? lessonWords
+        : [...new Map([...lessonWords, ...fallbackPool].map((w) => [w.id, w])).values()];
     const shuffledTargets = shuffleFisherYates(lessonWords);
 
     return shuffledTargets.map((target) => {

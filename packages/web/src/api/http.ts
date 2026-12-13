@@ -1,3 +1,4 @@
+import { clearSession, readSession, saveExpiryRecovery, withSessionLock } from "./session";
 import {
   ApiError,
   type Api,
@@ -20,8 +21,44 @@ import {
 
 const BASE = `${(import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? ""}/api`;
 
+export type RequestContext = {
+  signal?: AbortSignal;
+  expectedToken?: string | null;
+  ownsNavigation?: () => boolean;
+};
+
+// shortcut: the context is a module-level slot read synchronously by request(), so a scoped callback must
+// start its API call before its first await. Upgrade to an explicit per-call context argument if a caller
+// ever needs to chain calls inside one scope.
+let pendingContext: RequestContext | undefined;
+export function setPendingContext(ctx: RequestContext | undefined) {
+  pendingContext = ctx;
+}
+
+export function withRequestContext<T>(ctx: RequestContext, fn: () => Promise<T>): Promise<T> {
+  const prev = pendingContext;
+  pendingContext = ctx;
+  try {
+    return fn();
+  } finally {
+    pendingContext = prev;
+  }
+}
+
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem("token");
+  const ctx = pendingContext;
+  const signal = init.signal ?? ctx?.signal;
+  const expectedToken = ctx?.expectedToken;
+  const ownsNavigation = ctx?.ownsNavigation;
+
+  const session = readSession();
+  const token = session.token;
+  const capturedEmail = session.email;
+
+  if (expectedToken !== undefined && token !== expectedToken) {
+    throw new ApiError(401, { message: "Session changed" });
+  }
+
   const headers = new Headers(init.headers);
   if (init.body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
@@ -30,7 +67,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const res = await fetch(`${BASE}${path}`, { ...init, headers });
+  const res = await fetch(`${BASE}${path}`, { ...init, headers, signal });
   const text = await res.text();
   let data: unknown = undefined;
   if (text) {
@@ -38,6 +75,37 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       data = JSON.parse(text);
     } catch {
       data = { message: text };
+    }
+  }
+
+  const currentSession = readSession();
+  const current = currentSession.token;
+  if (
+    res.status === 401 &&
+    !path.startsWith("/auth/") &&
+    !signal?.aborted &&
+    (ownsNavigation ? ownsNavigation() : true) &&
+    token !== null &&
+    currentSession.reason !== "logout" && // a late 401 after an explicit sign-out is not an expiry
+    (current === null || current === token)
+  ) {
+    const expiredEmail = capturedEmail;
+    // The checks and the clear run under the cross-tab session lock, and every condition is re-validated
+    // there: the request may have been abandoned, or the session replaced or signed out, while waiting.
+    // Without Web Locks withSessionLock runs the same checks unserialized; that keeps reauthentication
+    // possible, at the cost of a narrow cross-tab window in browsers that lack the API.
+    {
+      void withSessionLock(() => {
+        if (signal?.aborted || (ownsNavigation && !ownsNavigation())) return;
+        const latest = readSession();
+        // A cleared session counts as expiry only if it was cleared as such; an unknown reason (e.g. a failed
+        // logout marker write) must not start recovery or later purge saved results.
+        // A tombstone counts only for the account this request belonged to, not for a later session's expiry.
+        if (latest.token === null ? latest.reason !== "expired" || latest.expiredEmail !== capturedEmail : latest.token !== token) return;
+        if (latest.token === token) clearSession("expired", capturedEmail);
+        saveExpiryRecovery(expiredEmail);
+        if (window.location.pathname !== "/login") window.location.assign("/login");
+      });
     }
   }
 
@@ -71,12 +139,12 @@ export const httpApi: Api = {
     request<Lesson>(`/lessons/${mode}/${number}`),
 
   quiz: (mode: Mode, number: number) =>
-    request<{ lesson: Lesson; questions: Question[] }>(
+    request<{ lesson: Lesson; questions: Question[]; attempt: string }>(
       `/lessons/${mode}/${number}/quiz`,
     ),
 
-  submitResult: (mode: Mode, number: number, hearts: number) =>
-    request<QuizResult>(`/lessons/${mode}/${number}/result`, json({ hearts })),
+  submitResult: (mode: Mode, number: number, hearts: number, attempt: string) =>
+    request<QuizResult>(`/lessons/${mode}/${number}/result`, json({ hearts, attempt })),
 
   vocabularySets: () =>
     request<{ sets: VocabSet[]; ownSets: number }>("/vocabulary/sets"),

@@ -1,6 +1,13 @@
 import { usePrefs } from "../../prefs";
+import { Icon } from "../Icon";
 import { Segmented } from "../Segmented";
 import { Switch } from "../Switch";
+
+const HeartDisc = ({ gold }: { gold?: boolean }) => (
+  <span className={`mr-1 grid size-7 place-items-center rounded-full bg-bg ${gold ? "text-heart-gold" : "text-heart"}`}>
+    <Icon name="heart" size={16} />
+  </span>
+);
 
 const Group = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <section className="flex flex-col gap-2">
@@ -17,15 +24,18 @@ export function InterfaceTab() {
         <Segmented value={theme} onChange={setTheme} options={[{ value: "dark-royal", label: "Dark Royal" }, { value: "light-aqua", label: "Light Aqua" }]} />
       </Group>
       <Group label={t("fontSize")}>
-        <Segmented value={fontSize} onChange={setFontSize} options={[{ value: "small", label: t("small") }, { value: "medium", label: t("medium") }, { value: "large", label: t("large") }]} />
+        <Segmented value={fontSize} onChange={setFontSize} options={[{ value: "small", label: t("small"), className: "text-[0.875rem]" }, { value: "medium", label: t("medium") }, { value: "large", label: t("large"), className: "text-[1.1875rem]" }]} />
       </Group>
       <Group label={t("hearts")}>
-        <Segmented value={heartColor} onChange={setHeartColor} options={[{ value: "red", label: t("red") }, { value: "gold", label: t("gold") }]} />
+        <Segmented value={heartColor} onChange={setHeartColor} options={[{ value: "red", label: t("red"), icon: <HeartDisc /> }, { value: "gold", label: t("gold"), icon: <HeartDisc gold /> }]} />
       </Group>
-      <Group label={t("minimalism")}>
-        <p className="text-sm text-text">{t("minimalismHint")}</p>
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-md border-[1.5px] border-border bg-card px-4 py-2">
+        <div>
+          <b className="font-semibold text-label">{t("minimalism")}</b>
+          <small className="block text-sm text-text-muted">{t("minimalismHint")}</small>
+        </div>
         <Switch checked={minimalism} onChange={setMinimalism} label={t("minimalism")} />
-      </Group>
+      </div>
     </div>
   );
 }

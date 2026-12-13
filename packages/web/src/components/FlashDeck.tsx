@@ -11,17 +11,27 @@ const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function Back({ card }: { card: Card }) {
   const { t } = usePrefs();
   const def = useFitText<HTMLParagraphElement>(card.definition);
+  const synText = card.synonyms.join(", ");
+  const syn = useFitText<HTMLParagraphElement>(synText, 16, 11);
   return (
-    <div className="flex h-full flex-col gap-2 p-5 text-left">
-      {card.pos && <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">{t(`pos${card.pos}`)}</span>}
-      <span className="font-display text-2xl font-extrabold text-accent-on-card">{card.word}</span>
-      <p ref={def} className="min-h-0 flex-1 overflow-y-auto leading-snug text-text">{card.definition}</p>
-      {card.synonyms.length > 0 && (
-        <p className="text-sm text-text"><span className="font-semibold text-text-muted">{t("synonyms")}: </span>{card.synonyms.join(", ")}</p>
-      )}
-      {card.translation && (
-        <p className="text-sm text-text"><span className="font-semibold text-text-muted">{t("ukrainian")}: </span>{card.translation}</p>
-      )}
+    <div data-card-scroll className="relative flex h-full flex-col overflow-y-auto p-5 text-center">
+      <div className="my-auto flex w-full flex-col items-center gap-3 pt-6">
+        {card.pos && <span className="inline-flex rounded-full border-[1.5px] border-accent-on-card px-3 py-0.5 text-sm font-semibold text-accent-on-card">{t(`pos${card.pos}`)}</span>}
+        <span className="font-display text-[2rem] font-extrabold leading-[2.25rem] text-accent-on-card">{card.word}</span>
+        <p ref={def} data-card-scroll className="max-h-[40%] min-h-0 shrink overflow-y-auto rounded-xs px-1 text-[1.375rem] leading-[1.875rem] text-text">{card.definition}</p>
+        {card.synonyms.length > 0 && (
+          <>
+            <span className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-text-muted">{t("synonyms")}</span>
+            <p ref={syn} data-card-scroll className="max-h-[25%] min-h-0 shrink overflow-y-auto rounded-xs px-1 text-text-muted">{synText}</p>
+          </>
+        )}
+        {card.translation && (
+          <>
+            <span className="text-xs font-semibold uppercase leading-4 tracking-[0.08em] text-text-muted">{t("ukrainian")}</span>
+            <p className="text-2xl font-bold leading-[1.875rem] text-accent-on-card">{card.translation}</p>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -39,7 +49,6 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
   const drag = useRef<{ x: number; t: number; id: number } | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const busy = useRef(false);
-  const dragged = useRef(false); // a drag ends with a click event; it must not flip the card
   const card = cards[index];
   const total = cards.length;
 
@@ -66,14 +75,26 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "ArrowLeft") goRef.current(-1);
       if (e.key === "ArrowRight") goRef.current(1);
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && flipped && box.current) {
+        const scrollers = box.current.querySelectorAll<HTMLElement>("[data-card-scroll]");
+        const delta = e.key === "ArrowDown" ? 48 : -48;
+        let scrolled = false;
+        for (const el of scrollers) {
+          const canMove = delta > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+          if (canMove) {
+            el.scrollBy({ top: delta });
+            scrolled = true;
+          }
+        }
+        if (scrolled) e.preventDefault();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [flipped]);
 
   function down(e: PointerEvent) {
-    if (busy.current) return;
-    dragged.current = false;
+    if (busy.current || (e.target instanceof Element && e.target.closest("button"))) return;
     setIsDragging(true);
     if (box.current) setCardWidth(box.current.offsetWidth);
     drag.current = { x: e.clientX, t: Date.now(), id: e.pointerId };
@@ -94,9 +115,10 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
     const delta = e.clientX - d.x;
     const w = box.current?.offsetWidth ?? 1;
     const fast = Math.abs(delta) / Math.max(1, Date.now() - d.t) > 0.6 && Math.abs(delta) > 20;
-    dragged.current = Math.abs(delta) >= 6;
-    if (Math.abs(delta) < 6) setDx(0);
-    else if (Math.abs(delta) > 0.3 * w || fast) go(delta < 0 ? 1 : -1);
+    if (Math.abs(delta) < 6) {
+      setDx(0);
+      setFlipped((f) => !f);
+    } else if (Math.abs(delta) > 0.3 * w || fast) go(delta < 0 ? 1 : -1);
     else setDx(0);
   }
 
@@ -106,6 +128,9 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
     : { transform: `translateX(${dx}px) rotate(${tilt}deg)`, transition: isDragging ? "none" : `transform ${MS}ms ease-out` };
 
   const arrowBtn = "sr-only lg:not-sr-only lg:flex lg:size-14 lg:shrink-0 lg:items-center lg:justify-center lg:rounded-full lg:border-[1.5px] lg:border-border lg:bg-card lg:text-label lg:disabled:opacity-40 lg:[@media(hover:hover)]:hover:bg-card-hover";
+
+  if (!card)
+    return <Screen title={title} back={back}><p className="py-12 text-center text-text-muted">{t("emptySet")}</p></Screen>;
 
   return (
     <Screen title={title} back={back} wide>
@@ -126,13 +151,16 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
                 onPointerCancel={() => { drag.current = null; setIsDragging(false); setDx(0); }}
                 style={{ ...style, touchAction: "pan-y", perspective: "1200px" }}
               >
-                <button
-                  type="button"
-                  aria-label={t("flipCard")}
-                  aria-pressed={flipped}
-                  onClick={() => { if (dragged.current) dragged.current = false; else setFlipped((f) => !f); }}
-                  className="relative block h-[24rem] w-full select-none rounded-lg lg:h-[25rem]"
-                >
+                <div className="relative block h-[calc(100svh-11rem)] min-h-[24rem] w-full select-none rounded-lg lg:h-[25rem]">
+                  <button
+                    type="button"
+                    aria-label={t("flipCard")}
+                    aria-pressed={flipped}
+                    onClick={() => setFlipped((f) => !f)}
+                    className={`absolute right-2 top-2 z-10 flex size-11 items-center justify-center rounded-md ${flipped ? "text-label" : "text-accent-on-card"}`}
+                  >
+                    <Icon name="flip" size={22} />
+                  </button>
                   <div
                     className="absolute inset-0 transition-transform duration-[250ms] ease-in-out [transform-style:preserve-3d]"
                     style={{ transform: flipped ? "rotateY(180deg)" : "none" }}
@@ -140,13 +168,12 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
                     <div aria-hidden={flipped} className="absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-lg border-[1.5px] border-border bg-card shadow-panel [backface-visibility:hidden]">
                       <span className="text-xs font-semibold tracking-widest text-text-muted">{t("doYouKnow")}</span>
                       <span className="px-4 font-display text-[2.5rem] font-extrabold leading-[2.875rem] text-accent-on-card">{card.word}</span>
-                      <span className="absolute right-4 top-4 text-accent-on-card"><Icon name="flip" size={22} /></span>
                     </div>
                     <div aria-hidden={!flipped} className="absolute inset-0 rounded-lg border-[1.5px] border-border bg-card shadow-panel [backface-visibility:hidden] [transform:rotateY(180deg)]">
                       <Back card={card} />
                     </div>
                   </div>
-                </button>
+                </div>
               </div>
             </div>
           </div>

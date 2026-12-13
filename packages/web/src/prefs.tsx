@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, type RemoteSettings } from "./api";
 import { useAuth } from "./auth";
 import { strings, type Lang, type StringKey } from "./i18n/strings";
@@ -35,8 +35,16 @@ const FONT_TO_API: Record<FontSize, "sm" | "md" | "lg"> = {
   large: "lg",
 };
 
+// Storage can throw (blocked, quota); preferences must degrade to in-memory only.
+const lsGet = (key: string): string | null => {
+  try { return localStorage.getItem(key); } catch { return null; }
+};
+const lsSet = (key: string, value: string) => {
+  try { localStorage.setItem(key, value); } catch { /* ignore */ }
+};
+
 function stored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
-  const v = localStorage.getItem(key);
+  const v = lsGet(key);
   return allowed.includes(v as T) ? (v as T) : fallback;
 }
 
@@ -45,30 +53,35 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => stored("theme", ["dark-royal", "light-aqua"], "dark-royal"));
   const [fontSize, setFontSizeState] = useState<FontSize>(() => stored("fontSize", ["small", "medium", "large"], "medium"));
   const [heartColor, setHeartColorState] = useState<HeartColor>(() => stored("heartColor", ["red", "gold"], "red"));
-  const [minimalism, setMinimalismState] = useState(() => localStorage.getItem("minimalism") === "1");
+  const [minimalism, setMinimalismState] = useState(() => lsGet("minimalism") === "1");
   // first visit follows the browser language
   const [lang, setLangState] = useState<Lang>(() => stored("lang", ["en", "uk"], navigator.language.toLowerCase().startsWith("uk") ? "uk" : "en"));
 
+  // Preferences the user changed before the server answered must not be overwritten by it.
+  const touched = useRef(new Set<string>());
+
   useEffect(() => {
     if (!signedIn) return;
+    // Markers belong to one account's settings load; edits made while it is pending still win.
+    touched.current.clear();
     let cancelled = false;
     api
       .settings()
       .then(({ settings }) => {
         if (cancelled) return;
-        if (settings.theme === "dark-royal" || settings.theme === "light-aqua") {
+        if (!touched.current.has("theme") && (settings.theme === "dark-royal" || settings.theme === "light-aqua")) {
           setThemeState(settings.theme);
         }
-        if (settings.fontSize && settings.fontSize in FONT_FROM_API) {
+        if (!touched.current.has("fontSize") && settings.fontSize && settings.fontSize in FONT_FROM_API) {
           setFontSizeState(FONT_FROM_API[settings.fontSize]);
         }
-        if (settings.heartColor === "red" || settings.heartColor === "gold") {
+        if (!touched.current.has("heartColor") && (settings.heartColor === "red" || settings.heartColor === "gold")) {
           setHeartColorState(settings.heartColor);
         }
-        if (typeof settings.minimalism === "boolean") {
+        if (!touched.current.has("minimalism") && typeof settings.minimalism === "boolean") {
           setMinimalismState(settings.minimalism);
         }
-        if (settings.language === "en" || settings.language === "uk") {
+        if (!touched.current.has("language") && (settings.language === "en" || settings.language === "uk")) {
           setLangState(settings.language);
         }
       })
@@ -80,19 +93,19 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStorage.setItem("theme", theme);
+    lsSet("theme", theme);
   }, [theme]);
   useEffect(() => {
     document.documentElement.style.setProperty("--fs", String({ small: 0.875, medium: 1, large: 1.125 }[fontSize]));
-    localStorage.setItem("fontSize", fontSize);
+    lsSet("fontSize", fontSize);
   }, [fontSize]);
-  useEffect(() => { localStorage.setItem("heartColor", heartColor); }, [heartColor]);
+  useEffect(() => { lsSet("heartColor", heartColor); }, [heartColor]);
   useEffect(() => {
-    localStorage.setItem("minimalism", minimalism ? "1" : "0");
+    lsSet("minimalism", minimalism ? "1" : "0");
   }, [minimalism]);
   useEffect(() => {
     document.documentElement.lang = lang;
-    localStorage.setItem("lang", lang);
+    lsSet("lang", lang);
   }, [lang]);
 
   const sync = (patch: RemoteSettings) => {
@@ -102,22 +115,27 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   };
 
   const setTheme = (v: Theme) => {
+    touched.current.add("theme");
     setThemeState(v);
     sync({ theme: v });
   };
   const setFontSize = (v: FontSize) => {
+    touched.current.add("fontSize");
     setFontSizeState(v);
     sync({ fontSize: FONT_TO_API[v] });
   };
   const setHeartColor = (v: HeartColor) => {
+    touched.current.add("heartColor");
     setHeartColorState(v);
     sync({ heartColor: v });
   };
   const setMinimalism = (v: boolean) => {
+    touched.current.add("minimalism");
     setMinimalismState(v);
     sync({ minimalism: v });
   };
   const setLang = (v: Lang) => {
+    touched.current.add("language");
     setLangState(v);
     sync({ language: v });
   };

@@ -17,7 +17,11 @@ export class QuizService {
     userId: string,
     mode: TrackMode,
     lessonNumber: number,
-  ): Promise<{ lesson: LessonDto; questions: QuizQuestionOutput[] }> {
+  ): Promise<{
+    lesson: LessonDto;
+    questions: QuizQuestionOutput[];
+    attempt: string;
+  }> {
     const { id, dto } = await this.lessonsService.getLessonOrThrow(
       userId,
       mode,
@@ -42,6 +46,12 @@ export class QuizService {
 
     const words = rows.map((r) => r.word);
     const questions = this.generator.generate(words);
-    return { lesson: dto, questions };
+    const attempt = await this.lessonsService.issueAttempt(
+      userId,
+      mode,
+      lessonNumber,
+      questions.length,
+    );
+    return { lesson: dto, questions, attempt };
   }
 }

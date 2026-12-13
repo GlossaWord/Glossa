@@ -18,6 +18,13 @@ pnpm start:dev              # http://localhost:3001
 
 > Note: PostgreSQL applies `POSTGRES_PASSWORD` only when initializing an empty `pgdata` volume. If rotating the password on an existing volume, first ensure `POSTGRES_PASSWORD` is nonempty in `.env` (this only satisfies `docker compose` interpolation and does not change the existing database role), then open `psql` (`docker compose exec postgres psql -U glossa -d glossa`) and run `\password glossa` at the prompt (which handles shell and SQL special characters safely), update `DATABASE_URL` and `POSTGRES_PASSWORD` in `.env`, restart the backend (`pnpm start:dev`) so it reloads `.env`, and verify login over the backend's password-authenticated connection path works with the new password while the old one is rejected.
 
+### Production configuration
+
+- `JWT_SECRET` is required when `NODE_ENV=production`; the API does not start without it. Use a long random secret generated for that environment.
+- `CORS_ORIGIN` is blank by default, which allows only same-origin browser requests. If the web build uses a `VITE_API_URL` on another origin, set `CORS_ORIGIN` to that web origin.
+- `TRUST_PROXY_HOPS` must equal the number of reverse proxies in front of the API. With the default 0 behind a proxy, all users share one rate-limit bucket. The proxy must overwrite `X-Forwarded-For` with the address it received the connection from (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`), and the API port must not be reachable except through the proxy, or clients can spoof the header and bypass the rate limits.
+- Swagger is served only outside production.
+
 - Swagger UI: http://localhost:3001/api/docs
 - Health check: GET http://localhost:3001/api/health
 

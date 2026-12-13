@@ -8,7 +8,7 @@ import { LessonRow } from "../components/LessonRow";
 import { LoadError } from "../components/LoadError";
 import { Screen } from "../components/Screen";
 import { Segmented } from "../components/Segmented";
-import { SkeletonRows } from "../components/Skeleton";
+import { Loading } from "../components/Loading";
 
 export function useWordsLabel() {
   const { t, lang } = usePrefs();
@@ -39,7 +39,7 @@ export default function QuizLessons() {
         />
         </div>
       </div>
-      {state.status === "loading" && <SkeletonRows />}
+      {state.status === "loading" && <Loading />}
       {state.status === "error" && <LoadError onRetry={retry} />}
       {state.status === "ok" && (
         <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-4 lg:gap-4">

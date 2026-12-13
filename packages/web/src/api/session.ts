@@ -1,0 +1,219 @@
+import type { Mode } from "./types";
+
+export const SESSION_KEY = "session";
+
+// Thrown when the browser refuses to store the session, so callers can tell it from a network failure.
+export class SessionStorageError extends Error {}
+
+export type StoredSession = {
+  token: string | null;
+  email: string;
+  reason?: "expired" | "logout";
+  expiredEmail?: string; // which account an "expired" tombstone belongs to
+};
+
+// One JSON record is the only source of truth, so token and owner can never come from different writes.
+export function readSession(): StoredSession {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<StoredSession>;
+      if (parsed && typeof parsed === "object") {
+        return {
+          token: typeof parsed.token === "string" && parsed.token ? parsed.token : null,
+          email: typeof parsed.email === "string" ? parsed.email : "",
+          reason: parsed.reason === "expired" || parsed.reason === "logout" ? parsed.reason : undefined,
+          expiredEmail: typeof parsed.expiredEmail === "string" ? parsed.expiredEmail : undefined,
+        };
+      }
+    }
+    // Legacy token/email keys are deliberately not adopted: their owner cannot be verified, so a fresh sign-in is required.
+    return { token: null, email: "" };
+  } catch {
+    return { token: null, email: "" };
+  }
+}
+
+// Session changes from every tab run one at a time. Falls back to a plain call where Web Locks is missing.
+export function withSessionLock<T>(fn: () => T): Promise<T> {
+  return navigator.locks
+    ? navigator.locks.request("glossa-session", fn)
+    : Promise.resolve().then(fn);
+}
+
+// Throws when storage rejects the write, so callers never show a signed-in state that requests cannot use.
+// Nothing is rolled back: the single write either happened or it did not, and other tabs' sessions stay untouched.
+export function writeSession(token: string, email: string) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
+  } catch {
+    throw new SessionStorageError("session storage rejected the write");
+  }
+  try {
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+  } catch { /* ignore */ }
+}
+
+export function clearSession(reason: "expired" | "logout", expiredEmail = "") {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ token: null, email: "", reason, expiredEmail }));
+  } catch {
+    // The tombstone is best-effort. Credential removal must still run.
+    try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
+  }
+  try {
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+    localStorage.removeItem("emailToken");
+  } catch { /* ignore */ }
+}
+
+const SETTINGS_TABS = new Map<string, string>([
+  ["interface", "interface"],
+  ["language", "language"],
+  ["own-words", "own-words"],
+  ["support", "support"],
+  ["moderate", "moderate"],
+  ["guide", "guide"],
+]);
+
+// Reconstructs only known in-app routes from literals and integers so no raw URL data enters sessionStorage.
+export function safeReturnRoute(pathname: string, search: string): string | null {
+  if (pathname === "/quiz") {
+    const mode = new URLSearchParams(search).get("mode");
+    return mode === "easy" ? "/quiz?mode=easy" : mode === "hard" ? "/quiz?mode=hard" : "/quiz";
+  }
+  const quizMatch = /^\/quiz\/(easy|hard)\/(\d+)$/.exec(pathname);
+  if (quizMatch) {
+    const n = Number(quizMatch[2]);
+    return Number.isSafeInteger(n) && n > 0 ? `/quiz/${quizMatch[1] === "hard" ? "hard" : "easy"}/${n}` : null;
+  }
+  if (pathname === "/vocabulary") return "/vocabulary";
+  if (pathname === "/vocabulary/own") return "/vocabulary/own";
+  const ownMatch = /^\/vocabulary\/own\/(\d+)$/.exec(pathname);
+  if (ownMatch) {
+    const id = Number(ownMatch[1]);
+    return Number.isSafeInteger(id) && id > 0 ? `/vocabulary/own/${id}` : null;
+  }
+  const setMatch = /^\/vocabulary\/sets\/(\d+)$/.exec(pathname);
+  if (setMatch) {
+    const id = Number(setMatch[1]);
+    return Number.isSafeInteger(id) && id > 0 ? `/vocabulary/sets/${id}` : null;
+  }
+  if (pathname === "/practice") return "/practice";
+  const practiceMatch = /^\/practice\/(\d+)$/.exec(pathname);
+  if (practiceMatch) {
+    const n = Number(practiceMatch[1]);
+    return Number.isSafeInteger(n) && n > 0 ? `/practice/${n}` : null;
+  }
+  if (pathname === "/settings") {
+    const tab = SETTINGS_TABS.get(new URLSearchParams(search).get("tab") ?? "");
+    return tab ? `/settings?tab=${tab}` : "/settings";
+  }
+  return null;
+}
+
+// Expiry recovery is one record, so it is either complete or absent; Login never acts on half of it.
+export function saveExpiryRecovery(email: string) {
+  try {
+    const returnTo = safeReturnRoute(window.location.pathname, window.location.search);
+    // A later expiry seen from a non-returnable page (e.g. Login) must not erase the route recorded first.
+    const prev = returnTo ? null : readExpiryRecovery();
+    if (prev && prev.email === email) return;
+    sessionStorage.setItem("expiry", JSON.stringify({ email, returnTo }));
+  } catch { /* ignore storage quota errors */ }
+}
+
+export function readExpiryRecovery(): { email: string; returnTo: string | null } | null {
+  try {
+    const raw = sessionStorage.getItem("expiry");
+    if (!raw) return null;
+    const p = JSON.parse(raw) as { email?: unknown; returnTo?: unknown };
+    if (typeof p.email !== "string") return null;
+    let returnTo: string | null = null;
+    if (typeof p.returnTo === "string") {
+      const u = new URL(p.returnTo, window.location.origin);
+      returnTo = safeReturnRoute(u.pathname, u.search); // validated again on read
+    }
+    return { email: p.email, returnTo };
+  } catch {
+    return null;
+  }
+}
+
+export function clearExpiryRecovery() {
+  try {
+    sessionStorage.removeItem("expiry");
+  } catch { /* ignore storage errors */ }
+}
+
+export type PendingQuiz = { email: string; mode: Mode; number: number; hearts: number; attemptId: string; serverAttempt: string };
+
+export function quizPendingKey(email: string, mode: Mode, num: number): string {
+  return `pendingQuizResult:${email.toLowerCase()}:${mode}:${num}`;
+}
+
+export function writePendingQuiz(record: PendingQuiz): boolean {
+  try {
+    sessionStorage.setItem(quizPendingKey(record.email, record.mode, record.number), JSON.stringify(record));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readPendingQuiz(email: string, mode: Mode, num: number): PendingQuiz | null {
+  if (!email) return null;
+  const key = quizPendingKey(email, mode, num);
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const p = JSON.parse(raw) as Partial<PendingQuiz>;
+    const valid =
+      p.email === email.toLowerCase() &&
+      p.mode === mode &&
+      p.number === num &&
+      typeof p.hearts === "number" &&
+      Number.isInteger(p.hearts) &&
+      p.hearts >= 1 &&
+      p.hearts <= 3 &&
+      typeof p.attemptId === "string" &&
+      p.attemptId.length > 0 &&
+      typeof p.serverAttempt === "string" &&
+      p.serverAttempt.length > 0;
+    if (!valid) {
+      sessionStorage.removeItem(key);
+      return null;
+    }
+    return p as PendingQuiz;
+  } catch {
+    try { sessionStorage.removeItem(key); } catch { /* ignore */ }
+    return null;
+  }
+}
+
+export function clearPendingQuiz(email: string, mode: Mode, num: number, attemptId?: string) {
+  if (!email) return;
+  const key = quizPendingKey(email, mode, num);
+  try {
+    if (attemptId) {
+      const current = readPendingQuiz(email, mode, num);
+      if (!current || current.attemptId !== attemptId) return;
+    }
+    sessionStorage.removeItem(key);
+  } catch { /* ignore storage errors */ }
+}
+
+export function clearPendingQuizzesForEmail(email: string) {
+  if (!email) return;
+  const prefix = `pendingQuizResult:${email.toLowerCase()}:`;
+  try {
+    const toRemove: string[] = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k?.startsWith(prefix)) toRemove.push(k);
+    }
+    for (const k of toRemove) sessionStorage.removeItem(k);
+  } catch { /* ignore storage errors */ }
+}

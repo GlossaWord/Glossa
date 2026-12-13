@@ -1,24 +1,55 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { clearExpiryRecovery, clearSession, readSession, saveExpiryRecovery, SESSION_KEY, withSessionLock, writeSession } from "./api/session";
 
-type Auth = { signedIn: boolean; email: string; signIn: (token: string, email: string) => void; signOut: () => void };
+type Auth = { signedIn: boolean; token: string | null; email: string; signIn: (token: string, email: string) => Promise<void>; signOut: () => void };
 const Ctx = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState(() => localStorage.getItem("token"));
-  const [email, setEmail] = useState(() => localStorage.getItem("email") ?? "");
-  const signIn = (t: string, e: string) => {
-    localStorage.setItem("token", t);
-    localStorage.setItem("email", e);
-    setToken(t);
-    setEmail(e);
+  const [session, setSession] = useState(() => readSession());
+  const sessionRef = useRef(session);
+  // A session adopted at load supersedes any expiry recorded earlier in this tab.
+  useEffect(() => {
+    if (readSession().token) clearExpiryRecovery();
+  }, []);
+
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (e.key === null || e.key === SESSION_KEY) {
+        const prev = sessionRef.current;
+        const next = readSession();
+        // Only record recovery for the account whose expiry this tombstone is; it may belong to a later session.
+        if (prev.token && !next.token && next.reason === "expired" && next.expiredEmail === prev.email) {
+          saveExpiryRecovery(prev.email);
+        } else if (next.token) {
+          clearExpiryRecovery(); // a live replacement session supersedes any recorded expiry
+        }
+        sessionRef.current = next;
+        setSession(next);
+      }
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  const signIn = async (t: string, e: string) => {
+    await withSessionLock(() => writeSession(t, e));
+    const next = { token: t, email: e };
+    sessionRef.current = next;
+    setSession(next);
   };
   const signOut = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("email");
-    setToken(null);
-    setEmail("");
+    clearExpiryRecovery();
+    // Synchronous: the credential is gone before the UI says signed out, even if the tab closes now.
+    clearSession("logout");
+    const next = { token: null, email: "", reason: "logout" as const };
+    sessionRef.current = next;
+    setSession(next);
   };
-  return <Ctx.Provider value={{ signedIn: !!token, email, signIn, signOut }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ signedIn: !!session.token, token: session.token, email: session.email, signIn, signOut }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth() {
