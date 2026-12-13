@@ -41,7 +41,14 @@ export function SupportTab() {
   const { signedIn, token, email } = useAuth();
   const scope = useMountedScope();
   const draftKey = email ? `supportDraft:${email.toLowerCase()}` : null;
-  const [text, setText] = useState(() => (draftKey ? sanitizeText(sessionStorage.getItem(draftKey)).slice(0, LIMITS.message) : ""));
+  const [text, setText] = useState(() => {
+    if (!draftKey) return "";
+    try {
+      return sanitizeText(sessionStorage.getItem(draftKey)).slice(0, LIMITS.message);
+    } catch {
+      return "";
+    }
+  });
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<{ kind: "net" } | { kind: "wait"; n: number } | null>(null);

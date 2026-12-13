@@ -1,0 +1,51 @@
+import { httpApi, withRequestContext } from "./http";
+import { clearPendingQuiz, quizPendingKey, writePendingQuiz } from "./session";
+import type { Mode } from "./types";
+
+export type QuizSaveOutcome =
+  | { ok: true; next: { mode: Mode; number: number } | null }
+  | { ok: false };
+
+const inFlight = new Map<string, Promise<QuizSaveOutcome>>();
+
+export function getInFlightQuizSave(email: string, mode: Mode, num: number): Promise<QuizSaveOutcome> | undefined {
+  if (!email) return undefined;
+  return inFlight.get(quizPendingKey(email, mode, num));
+}
+
+export function submitQuizAttempt(params: {
+  email: string;
+  token: string | null;
+  mode: Mode;
+  number: number;
+  hearts: number;
+  attemptId: string;
+  ownsNavigation: () => boolean;
+}): Promise<QuizSaveOutcome> {
+  const { email, token, mode, number, hearts, attemptId, ownsNavigation } = params;
+  const key = email ? quizPendingKey(email, mode, number) : `${mode}:${number}`;
+  const existing = inFlight.get(key);
+  if (existing) return existing;
+
+  if (email) {
+    writePendingQuiz({ email: email.toLowerCase(), mode, number, hearts, attemptId });
+  }
+
+  const p: Promise<QuizSaveOutcome> = withRequestContext(
+    { expectedToken: token, ownsNavigation },
+    () => httpApi.submitResult(mode, number, hearts),
+  )
+    .then(
+      (r): QuizSaveOutcome => {
+        clearPendingQuiz(email, mode, number, attemptId);
+        return { ok: true, next: r.next };
+      },
+      (): QuizSaveOutcome => ({ ok: false }),
+    )
+    .finally(() => {
+      if (inFlight.get(key) === p) inFlight.delete(key);
+    });
+
+  inFlight.set(key, p);
+  return p;
+}

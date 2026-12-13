@@ -12,8 +12,8 @@ export function useMountedScope() {
     };
   }, []);
   return useCallback(
-    <T,>(expectedToken: string | null | undefined, fn: () => Promise<T>): Promise<T> =>
-      withRequestContext({ expectedToken, ownsNavigation: () => mounted.current }, fn),
+    <T,>(expectedToken: string | null | undefined, fn: () => Promise<T>, signal?: AbortSignal): Promise<T> =>
+      withRequestContext({ expectedToken, signal, ownsNavigation: () => mounted.current }, fn),
     [],
   );
 }

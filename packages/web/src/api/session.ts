@@ -9,34 +9,48 @@ export type StoredSession = {
 };
 
 export function readSession(): StoredSession {
+  let legacyToken: string | null = null;
+  let legacyEmail = "";
   try {
+    legacyToken = localStorage.getItem("token") || null;
+    legacyEmail = localStorage.getItem("email") ?? "";
     const raw = localStorage.getItem(SESSION_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<StoredSession>;
       if (parsed && typeof parsed === "object") {
-        return {
-          token: typeof parsed.token === "string" && parsed.token ? parsed.token : null,
-          email: typeof parsed.email === "string" ? parsed.email : "",
-          reason: parsed.reason === "expired" || parsed.reason === "logout" ? parsed.reason : undefined,
-        };
+        const compositeToken = typeof parsed.token === "string" && parsed.token ? parsed.token : null;
+        const compositeEmail = typeof parsed.email === "string" ? parsed.email : "";
+        const reason = parsed.reason === "expired" || parsed.reason === "logout" ? parsed.reason : undefined;
+        // Reconcile if a legacy tab cleared or replaced the legacy token key.
+        if (compositeToken !== legacyToken) {
+          return { token: legacyToken, email: legacyEmail, reason: legacyToken ? undefined : reason };
+        }
+        return { token: compositeToken, email: compositeEmail, reason };
       }
     }
-  } catch { /* ignore malformed storage */ }
-  const token = localStorage.getItem("token");
-  const email = localStorage.getItem("email") ?? "";
-  return { token: token || null, email };
+  } catch { /* ignore malformed or unavailable storage */ }
+  return { token: legacyToken, email: legacyEmail };
 }
 
 export function writeSession(token: string, email: string) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
-  localStorage.removeItem("token");
-  localStorage.removeItem("email");
+  try {
+    localStorage.setItem("email", email);
+    localStorage.setItem("token", token);
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
+  } catch { /* ignore storage quota errors */ }
 }
 
 export function clearSession(reason: "expired" | "logout") {
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ token: null, email: "", reason }));
-  localStorage.removeItem("token");
-  localStorage.removeItem("email");
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ token: null, email: "", reason }));
+  } catch {
+    // The tombstone is best-effort. Credential removal must still run.
+    try { localStorage.removeItem(SESSION_KEY); } catch { /* ignore */ }
+  }
+  try {
+    localStorage.removeItem("token");
+    localStorage.removeItem("email");
+  } catch { /* ignore */ }
 }
 
 const SETTINGS_TABS = new Map<string, string>([

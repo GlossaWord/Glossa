@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Loading } from "../components/Loading";
 import { api, ApiError, type Mode } from "../api";
+import { getInFlightQuizSave, submitQuizAttempt } from "../api/quizSave";
 import { clearPendingQuiz, readPendingQuiz, readSession } from "../api/session";
 import { useAuth } from "../auth";
-import { useAsync, useMountedScope } from "../hooks/useAsync";
+import { useAsync } from "../hooks/useAsync";
 import { usePrefs } from "../prefs";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
@@ -16,11 +17,38 @@ import { Screen } from "../components/Screen";
 function LessonGateView({ email, token, mode, num }: { email: string; token: string | null; mode: Mode; num: number }) {
   const { t } = usePrefs();
   const go = useNavigate();
-  const scope = useMountedScope();
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const [restored, setRestored] = useState<{ outcome: Outcome; attemptId: string } | null>(() => {
     const p = readPendingQuiz(email, mode, num);
-    return p ? { outcome: { kind: "completed", hearts: p.hearts, next: null, saveFailed: true }, attemptId: p.attemptId } : null;
+    if (!p) return null;
+    const active = getInFlightQuizSave(email, mode, num);
+    return { outcome: { kind: "completed", hearts: p.hearts, next: null, saveFailed: !active }, attemptId: p.attemptId };
   });
+
+  useEffect(() => {
+    if (!restored || restored.outcome.kind !== "completed" || restored.outcome.saveFailed) return;
+    const active = getInFlightQuizSave(email, mode, num);
+    if (!active) return;
+    let live = true;
+    const hearts = restored.outcome.hearts;
+    const attemptId = restored.attemptId;
+    void active.then((res) => {
+      if (!live) return;
+      if (res.ok) setRestored({ outcome: { kind: "completed", hearts, next: res.next, saveFailed: false }, attemptId });
+      else setRestored({ outcome: { kind: "completed", hearts, next: null, saveFailed: true }, attemptId });
+    });
+    return () => {
+      live = false;
+    };
+  }, [email, mode, num, restored]);
+
   const { state, retry } = useAsync(() => api.quiz(mode, num), [mode, num]);
   const name = (md: Mode, k: number) => `${t(md)} ${k}`;
   const back = `/quiz?mode=${mode}`;
@@ -48,11 +76,19 @@ function LessonGateView({ email, token, mode, num }: { email: string; token: str
             setRestored(null);
             return;
           }
-          try {
-            const r = await scope(token, () => api.submitResult(mode, num, hearts));
-            clearPendingQuiz(email, mode, num, attemptId);
-            setRestored({ outcome: { kind: "completed", hearts, next: r.next, saveFailed: false }, attemptId });
-          } catch {
+          const res = await submitQuizAttempt({
+            email,
+            token,
+            mode,
+            number: num,
+            hearts,
+            attemptId,
+            ownsNavigation: () => mountedRef.current,
+          });
+          if (!mountedRef.current) return;
+          if (res.ok) {
+            setRestored({ outcome: { kind: "completed", hearts, next: res.next, saveFailed: false }, attemptId });
+          } else {
             setRestored({ outcome: { kind: "completed", hearts, next: null, saveFailed: true }, attemptId });
           }
         }}

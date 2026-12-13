@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loading } from "../components/Loading";
 import { useNavigate, useParams } from "react-router-dom";
 import { api, ApiError, type PracticeWord, type SentenceResult } from "../api";
 import { useAuth } from "../auth";
-import { useAsync } from "../hooks/useAsync";
+import { useAsync, useMountedScope } from "../hooks/useAsync";
 import { sanitizeText } from "../lib";
 import { usePrefs } from "../prefs";
 import { Banner } from "../components/Banner";
@@ -45,7 +45,10 @@ const saveDraft = (k: string | null, pair: [string, string]): boolean => {
 
 function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
   const { t, lang, minimalism } = usePrefs();
-  const { email } = useAuth();
+  const { email, token } = useAuth();
+  const scope = useMountedScope();
+  const checkCtrl = useRef<AbortController | null>(null);
+  useEffect(() => () => checkCtrl.current?.abort(), []);
   const go = useNavigate();
   const [index, setIndex] = useState(0);
   const [text, setText] = useState<[string, string]>(() => loadDraft(draftKey(email, lesson, words[0].id)));
@@ -74,13 +77,25 @@ function Run({ lesson, words }: { lesson: number; words: PracticeWord[] }) {
   }
 
   async function check() {
+    checkCtrl.current?.abort();
+    const ac = new AbortController();
+    checkCtrl.current = ac;
     setPhase("checking");
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
     try {
-      const limit = new Promise<never>((_, rej) => setTimeout(() => rej(new ApiError(504)), LIMIT_MS));
-      setResults(await Promise.race([api.checkSentences(word.word, text, lang), limit]));
+      const limit = new Promise<never>((_, rej) => {
+        timer = setTimeout(() => { timedOut = true; ac.abort(); rej(new ApiError(504)); }, LIMIT_MS);
+      });
+      const res = await Promise.race([scope(token, () => api.checkSentences(word.word, text, lang), ac.signal), limit]);
+      if (ac.signal.aborted) return;
+      setResults(res);
       setPhase("results");
     } catch {
-      setPhase("failed"); // timeout, daily limit or offline: the drafts stay
+      if (!ac.signal.aborted || timedOut) setPhase("failed"); // timeout, daily limit or offline: the drafts stay
+    } finally {
+      clearTimeout(timer);
+      if (checkCtrl.current === ac) checkCtrl.current = null;
     }
   }
 

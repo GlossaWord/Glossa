@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { api, type Lesson, type Question } from "../api";
-import { clearPendingQuiz, writePendingQuiz } from "../api/session";
+import { type Lesson, type Question } from "../api";
+import { submitQuizAttempt } from "../api/quizSave";
+import { clearPendingQuiz } from "../api/session";
 import { useAuth } from "../auth";
-import { useMountedScope } from "../hooks/useAsync";
 import { usePrefs } from "../prefs";
 import { Hearts } from "./Hearts";
 import { Icon } from "./Icon";
@@ -16,7 +16,13 @@ const SECONDS = 20;
 export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Question[] }) {
   const { t } = usePrefs();
   const { email, token } = useAuth();
-  const scope = useMountedScope();
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
   const go = useNavigate();
   const [attempt, setAttempt] = useState(0);
   const [index, setIndex] = useState(0);
@@ -54,14 +60,19 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
       (crypto.randomUUID?.() ??
         Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join(""));
     attemptIdRef.current = attemptId;
-    if (email) {
-      writePendingQuiz({ email: email.toLowerCase(), mode: lesson.mode, number: lesson.number, hearts: h, attemptId });
-    }
-    try {
-      const r = await scope(token, () => api.submitResult(lesson.mode, lesson.number, h));
-      clearPendingQuiz(email, lesson.mode, lesson.number, attemptId);
-      setOutcome({ kind: "completed", hearts: h, next: r.next, saveFailed: false });
-    } catch {
+    const res = await submitQuizAttempt({
+      email,
+      token,
+      mode: lesson.mode,
+      number: lesson.number,
+      hearts: h,
+      attemptId,
+      ownsNavigation: () => mountedRef.current,
+    });
+    if (!mountedRef.current) return;
+    if (res.ok) {
+      setOutcome({ kind: "completed", hearts: h, next: res.next, saveFailed: false });
+    } else {
       setOutcome({ kind: "completed", hearts: h, next: null, saveFailed: true });
     }
   }

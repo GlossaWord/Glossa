@@ -47,15 +47,13 @@ export default function Login() {
     try {
       const trimmed = email.trim();
       const { token } = await api.login(trimmed, password);
-      const sameUser = expired && expiredEmail && trimmed.toLowerCase() === expiredEmail.toLowerCase();
+      const sameUser = !!(expired && expiredEmail && trimmed.toLowerCase() === expiredEmail.toLowerCase());
       clearExpiryRecovery();
       auth.signIn(token, trimmed);
-      if (sameUser && returnTo) {
-        go(returnTo, { replace: true });
-      } else {
-        if (expiredEmail) clearPendingQuizzesForEmail(expiredEmail);
-        go("/");
+      if (!sameUser && expiredEmail) {
+        clearPendingQuizzesForEmail(expiredEmail);
       }
+      go(sameUser && returnTo ? returnTo : "/", { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setWrong(true);
       else setOffline(true);
