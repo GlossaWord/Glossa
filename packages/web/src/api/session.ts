@@ -109,6 +109,9 @@ export function safeReturnRoute(pathname: string, search: string): string | null
 export function saveExpiryRecovery(email: string) {
   try {
     const returnTo = safeReturnRoute(window.location.pathname, window.location.search);
+    // A later expiry seen from a non-returnable page (e.g. Login) must not erase the route recorded first.
+    const prev = returnTo ? null : readExpiryRecovery();
+    if (prev && prev.email === email) return;
     sessionStorage.setItem("expiry", JSON.stringify({ email, returnTo }));
   } catch { /* ignore storage quota errors */ }
 }

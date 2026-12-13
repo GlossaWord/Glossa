@@ -42,7 +42,7 @@ export class SupportService {
 
     // The per-user lock makes the rate-limit check and the insert one step.
     const saved = await this.prisma.$transaction(async (tx) => {
-      await this.prisma.lockUser(tx, userId);
+      await this.prisma.lockUser(tx, 'support', userId);
       const latest = await tx.supportMessage.findFirst({
         where: { userId },
         orderBy: { createdAt: 'desc' },

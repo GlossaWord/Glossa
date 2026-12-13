@@ -64,6 +64,7 @@ function LessonGateView({ email, token, mode, num }: { email: string; token: str
         onRetry={() => {
           clearPendingQuiz(email, mode, num, attemptId);
           setRestored(null);
+          retry(); // a fresh proof, not the one preloaded while the result was shown
         }}
         onResave={async () => {
           const liveSession = readSession();

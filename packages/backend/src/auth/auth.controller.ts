@@ -16,14 +16,13 @@ class RegisterDto {
   public password!: string;
 }
 
-// Login accepts any password registration used to accept, within a sane bound.
+// Login accepts any password registration ever accepted; the JSON body limit bounds size, and bcrypt reads only 72 bytes.
 class LoginDto {
   @IsEmail()
   public email!: string;
 
   @IsString()
   @MinLength(1)
-  @MaxLength(1024)
   public password!: string;
 }
 

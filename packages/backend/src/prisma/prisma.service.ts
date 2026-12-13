@@ -1,4 +1,9 @@
-import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleDestroy,
+  OnModuleInit,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
 
 @Injectable()
@@ -15,9 +20,20 @@ export class PrismaService
   }
 
   /** Serializes check-then-write sections per user inside a transaction. */
-  async lockUser(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+  async lockUser(
+    tx: Prisma.TransactionClient,
+    scope: 'support' | 'vocabulary',
+    userId: string,
+  ): Promise<void> {
     // Bounded wait: a stuck lock holder must fail requests, not pin their connections.
     await tx.$executeRaw`SET LOCAL lock_timeout = '3s'`;
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+    // Separate namespaces so one feature's pending write never blocks another's.
+    const key = `${scope}:${userId}`;
+    try {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
+    } catch {
+      // lock_timeout: retryable contention, not invalid input.
+      throw new ServiceUnavailableException({ message: 'Busy, try again', reason: 'busy' });
+    }
   }
 }

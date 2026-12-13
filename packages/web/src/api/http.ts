@@ -103,7 +103,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
         if (latest.token === null ? latest.reason !== "expired" : latest.token !== token) return;
         if (latest.token === token) clearSession("expired");
         saveExpiryRecovery(expiredEmail);
-        window.location.assign("/login");
+        if (window.location.pathname !== "/login") window.location.assign("/login");
       });
     }
   }

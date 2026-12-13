@@ -160,7 +160,7 @@ export class VocabularyService {
 
     // The per-user lock keeps the limit checks and the insert atomic.
     const created = await this.prisma.$transaction(async (tx) => {
-      await this.prisma.lockUser(tx, userId);
+      await this.prisma.lockUser(tx, 'vocabulary', userId);
       const existing = await tx.ownWordSet.findMany({
         where: { userId },
         include: { _count: { select: { words: true } } },
@@ -244,7 +244,7 @@ export class VocabularyService {
     }
 
     await this.prisma.$transaction(async (tx) => {
-      await this.prisma.lockUser(tx, params.userId);
+      await this.prisma.lockUser(tx, 'vocabulary', params.userId);
       const set = await tx.ownWordSet.findFirst({
         where: { id: params.setId, userId: params.userId },
         include: { _count: { select: { words: true } } },

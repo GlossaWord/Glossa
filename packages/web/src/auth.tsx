@@ -18,6 +18,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const next = readSession();
         if (prev.token && !next.token && next.reason === "expired") {
           saveExpiryRecovery(prev.email);
+        } else if (next.token) {
+          clearExpiryRecovery(); // a live replacement session supersedes any recorded expiry
         }
         sessionRef.current = next;
         setSession(next);
@@ -35,7 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   const signOut = () => {
     clearExpiryRecovery();
-    void withSessionLock(() => clearSession("logout"));
+    // Synchronous: the credential is gone before the UI says signed out, even if the tab closes now.
+    clearSession("logout");
     const next = { token: null, email: "", reason: "logout" as const };
     sessionRef.current = next;
     setSession(next);

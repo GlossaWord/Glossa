@@ -200,7 +200,8 @@ export function OwnWordsTab() {
       refresh();
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) setErr(e.data.reason === "name" ? t("nameInUse") : e.data.reason === "limit" ? t("setLimit") : t("addWordFirst", { name: empty?.name ?? "" }));
-      else setErr(t("nameEmpty"));
+      else if (e instanceof ApiError && e.status === 400) setErr(t("nameEmpty"));
+      else setErr(t("notSentBody")); // busy or offline: the name is kept, try again
     }
   }
 
