@@ -74,7 +74,7 @@ pnpm dev:web
 | Service    | Local URL                                              | Notes                          |
 | :--------- | :----------------------------------------------------- | :----------------------------- |
 | **Web**    | [localhost:5173](http://localhost:5173)                | Vite dev server, proxies `/api` |
-| **API**    | [localhost:3001/api](http://localhost:3001/api)        | NestJS                         |
+| **API**    | `localhost:3001/api`                                   | NestJS base path (no `GET /api` route) |
 | **Swagger**| [localhost:3001/api/docs](http://localhost:3001/api/docs) | Disabled in production      |
 | **Health** | [localhost:3001/api/health](http://localhost:3001/api/health) | `GET`                    |
 
@@ -121,7 +121,7 @@ Run from the repository root.
 ```bash
 pnpm --filter @glossa/backend prisma:generate   # regenerate the Prisma client
 pnpm --filter @glossa/backend prisma:migrate    # apply / create migrations
-pnpm --filter @glossa/backend seed              # (re)load the dataset
+pnpm --filter @glossa/backend seed              # first-time load; deletes user progress on C1 content if the dataset grows
 ```
 
 </details>
