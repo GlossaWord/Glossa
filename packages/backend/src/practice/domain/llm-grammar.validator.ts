@@ -26,7 +26,8 @@ export class LlmGrammarValidator implements ISentenceValidator {
     }
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    // Must stay below the 20 s the web app waits (LIMIT_MS in PracticeRun), or the user sees a client timeout instead of this error.
+    const timer = setTimeout(() => controller.abort(), 15000);
 
     try {
       const prompt = [
