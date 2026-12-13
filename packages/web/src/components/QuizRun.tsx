@@ -74,7 +74,7 @@ export function QuizRun({ lesson, questions, serverAttempt }: { lesson: Lesson; 
     if (res.ok) {
       setOutcome({ kind: "completed", hearts: h, next: res.next, saveFailed: false });
     } else {
-      setOutcome({ kind: "completed", hearts: h, next: null, saveFailed: true });
+      setOutcome({ kind: "completed", hearts: h, next: null, saveFailed: true, saveRejected: res.rejected });
     }
   }
 

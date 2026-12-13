@@ -1,10 +1,10 @@
 import { httpApi, withRequestContext } from "./http";
 import { clearPendingQuiz, quizPendingKey, writePendingQuiz } from "./session";
-import type { Mode } from "./types";
+import { ApiError, type Mode } from "./types";
 
 export type QuizSaveOutcome =
   | { ok: true; next: { mode: Mode; number: number } | null }
-  | { ok: false };
+  | { ok: false; rejected?: boolean }; // rejected: the server refuses this attempt for good (e.g. its proof expired)
 
 const inFlight = new Map<string, { attemptId: string; p: Promise<QuizSaveOutcome> }>();
 
@@ -41,7 +41,11 @@ export function submitQuizAttempt(params: {
         clearPendingQuiz(email, mode, number, attemptId);
         return { ok: true, next: r.next };
       },
-      (): QuizSaveOutcome => ({ ok: false }),
+      (err: unknown): QuizSaveOutcome => {
+        const rejected = err instanceof ApiError && err.status === 400;
+        if (rejected) clearPendingQuiz(email, mode, number, attemptId);
+        return { ok: false, rejected };
+      },
     )
     .finally(() => {
       if (inFlight.get(key)?.p === p) inFlight.delete(key);

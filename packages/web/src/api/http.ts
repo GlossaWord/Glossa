@@ -90,15 +90,19 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     (current === null || current === token)
   ) {
     const expiredEmail = currentSession.email || capturedEmail;
-    // The re-check and the clear run under the cross-tab session lock, so a sign-in in another tab
-    // cannot slip in between them.
-    void withSessionLock(() => {
-      const latest = readSession().token;
-      if (latest !== token && latest !== null) return;
-      if (latest === token) clearSession("expired");
-      saveExpiryRecovery(expiredEmail);
-      window.location.assign("/login");
-    });
+    // The checks and the clear run under the cross-tab session lock, and every condition is re-validated
+    // there: the request may have been abandoned, or the session replaced or signed out, while waiting.
+    // Without Web Locks the shared session is never cleared automatically (no cross-tab exclusion).
+    if (typeof navigator !== "undefined" && navigator.locks) {
+      void withSessionLock(() => {
+        if (signal?.aborted || (ownsNavigation && !ownsNavigation())) return;
+        const latest = readSession();
+        if (latest.token === null ? latest.reason === "logout" : latest.token !== token) return;
+        if (latest.token === token) clearSession("expired");
+        saveExpiryRecovery(expiredEmail);
+        window.location.assign("/login");
+      });
+    }
   }
 
   if (!res.ok) {

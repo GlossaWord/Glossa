@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
-import { clearExpiryRecovery, clearPendingQuizzesForEmail, safeReturnRoute } from "../api/session";
+import { clearExpiryRecovery, clearPendingQuizzesForEmail, readExpiryRecovery } from "../api/session";
 import { useAuth } from "../auth";
 import { usePrefs } from "../prefs";
 import { Banner } from "../components/Banner";
@@ -20,22 +20,8 @@ export default function Login() {
   const [wrong, setWrong] = useState(false);
   const [offline, setOffline] = useState(false);
   const [{ expired, expiredEmail, returnTo }] = useState(() => {
-    let v = false;
-    let e = "";
-    let r = "";
-    try {
-      v = sessionStorage.getItem("expired") === "1";
-      e = sessionStorage.getItem("expiredEmail") ?? "";
-      r = sessionStorage.getItem("returnTo") ?? "";
-    } catch { /* storage unavailable: no recovery state */ }
-    let safeRoute: string | null = null;
-    if (r) {
-      try {
-        const parsed = new URL(r, window.location.origin);
-        safeRoute = safeReturnRoute(parsed.pathname, parsed.search);
-      } catch { safeRoute = null; }
-    }
-    return { expired: v, expiredEmail: e, returnTo: safeRoute };
+    const rec = readExpiryRecovery();
+    return { expired: !!rec, expiredEmail: rec?.email ?? "", returnTo: rec?.returnTo ?? null };
   });
   const [empty, setEmpty] = useState({ email: false, password: false });
 

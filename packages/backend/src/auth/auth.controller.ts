@@ -6,13 +6,24 @@ import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
 import { AuthPayload, JwtAuthGuard } from './jwt-auth.guard';
 
-class CredentialsDto {
+class RegisterDto {
   @IsEmail()
   public email!: string;
 
   @IsString()
   @MinLength(8)
   @MaxLength(72) // bcrypt ignores bytes past 72, and huge inputs cost CPU
+  public password!: string;
+}
+
+// Login accepts any password registration used to accept, within a sane bound.
+class LoginDto {
+  @IsEmail()
+  public email!: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(1024)
   public password!: string;
 }
 
@@ -24,14 +35,14 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('auth/register')
   public async register(
-    @Body() body: CredentialsDto,
+    @Body() body: RegisterDto,
   ): Promise<{ token: string }> {
     return this.authService.register(body.email, body.password);
   }
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post('auth/login')
-  public async login(@Body() body: CredentialsDto): Promise<{ token: string }> {
+  public async login(@Body() body: LoginDto): Promise<{ token: string }> {
     return this.authService.login(body.email, body.password);
   }
 

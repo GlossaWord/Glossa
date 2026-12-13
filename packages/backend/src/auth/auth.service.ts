@@ -124,6 +124,7 @@ export class AuthService {
       sub: user.id,
       email: user.email ?? '',
       isModerator: user.isModerator,
+      typ: 'access',
     };
     return this.jwtService.signAsync(payload, {
       secret: jwtSecret(),

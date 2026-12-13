@@ -22,8 +22,8 @@ export function readSession(): StoredSession {
         };
       }
     }
-    // Pre-upgrade session: adopt the legacy pair once; the next write or clear removes it.
-    return { token: localStorage.getItem("token") || null, email: localStorage.getItem("email") ?? "" };
+    // Legacy token/email keys are deliberately not adopted: their owner cannot be verified, so a fresh sign-in is required.
+    return { token: null, email: "" };
   } catch {
     return { token: null, email: "" };
   }
@@ -105,20 +105,34 @@ export function safeReturnRoute(pathname: string, search: string): string | null
   return null;
 }
 
+// Expiry recovery is one record, so it is either complete or absent; Login never acts on half of it.
 export function saveExpiryRecovery(email: string) {
   try {
-    if (email) sessionStorage.setItem("expiredEmail", email);
-    const route = safeReturnRoute(window.location.pathname, window.location.search);
-    if (route) sessionStorage.setItem("returnTo", route);
-    sessionStorage.setItem("expired", "1");
+    const returnTo = safeReturnRoute(window.location.pathname, window.location.search);
+    sessionStorage.setItem("expiry", JSON.stringify({ email, returnTo }));
   } catch { /* ignore storage quota errors */ }
+}
+
+export function readExpiryRecovery(): { email: string; returnTo: string | null } | null {
+  try {
+    const raw = sessionStorage.getItem("expiry");
+    if (!raw) return null;
+    const p = JSON.parse(raw) as { email?: unknown; returnTo?: unknown };
+    if (typeof p.email !== "string") return null;
+    let returnTo: string | null = null;
+    if (typeof p.returnTo === "string") {
+      const u = new URL(p.returnTo, window.location.origin);
+      returnTo = safeReturnRoute(u.pathname, u.search); // validated again on read
+    }
+    return { email: p.email, returnTo };
+  } catch {
+    return null;
+  }
 }
 
 export function clearExpiryRecovery() {
   try {
-    sessionStorage.removeItem("expired");
-    sessionStorage.removeItem("expiredEmail");
-    sessionStorage.removeItem("returnTo");
+    sessionStorage.removeItem("expiry");
   } catch { /* ignore storage errors */ }
 }
 

@@ -44,7 +44,7 @@ class OwnWordDtoBody {
 
   @IsOptional()
   @IsString()
-  @MaxLength(200)
+  @MaxLength(1000)
   public synonym?: string;
 }
 

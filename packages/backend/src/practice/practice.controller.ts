@@ -34,7 +34,7 @@ class CheckSentencesDto {
   @ArrayMinSize(2)
   @ArrayMaxSize(2)
   @IsString({ each: true })
-  @MaxLength(500, { each: true })
+  @MaxLength(2000, { each: true })
   public sentences!: [string, string];
 
   @IsIn(['en', 'uk'])

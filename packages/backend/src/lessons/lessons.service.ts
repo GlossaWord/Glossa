@@ -14,7 +14,7 @@ import {
 } from './domain/lesson-progression.service';
 
 // A passing result needs a quiz attempt issued at least this long ago per word, so results cannot be posted blind.
-const MIN_SECONDS_PER_WORD = 1;
+const MIN_SECONDS_PER_WORD = 0.5;
 
 export interface LessonDto {
   number: number;

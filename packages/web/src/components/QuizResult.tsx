@@ -7,7 +7,7 @@ import { usePrefs } from "../prefs";
 import type { Mode } from "../api";
 
 export type Outcome =
-  | { kind: "completed"; hearts: number; next: { mode: Mode; number: number } | null; saveFailed: boolean }
+  | { kind: "completed"; hearts: number; next: { mode: Mode; number: number } | null; saveFailed: boolean; saveRejected?: boolean }
   | { kind: "hearts" }
   | { kind: "timeout" };
 
@@ -42,12 +42,16 @@ export function QuizResult({ outcome, mode, number, onRetry, onResave }: Props) 
       <p className="mt-4 max-w-sm text-text">{body}</p>
       {done && outcome.saveFailed && (
         <div className="mt-4 w-full text-left">
-          <Banner title={t("saveFailed")}>{t("saveFailedHint")}</Banner>
+          <Banner title={outcome.saveRejected ? t("saveRejected") : t("saveFailed")}>
+            {outcome.saveRejected ? t("saveRejectedHint") : t("saveFailedHint")}
+          </Banner>
         </div>
       )}
       <div className="mt-auto flex w-full max-w-sm flex-col gap-3 pt-8">
         {done && outcome.saveFailed ? (
-          <Button variant="primary" onClick={onResave}>{t("retry")}</Button>
+          outcome.saveRejected
+            ? <Button variant="primary" onClick={onRetry}>{t("retryLesson")}</Button>
+            : <Button variant="primary" onClick={onResave}>{t("retry")}</Button>
         ) : done ? (
           <Button variant="primary" onClick={back}>{t("backToLessons")}</Button>
         ) : (

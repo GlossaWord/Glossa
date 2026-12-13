@@ -16,6 +16,8 @@ export class PrismaService
 
   /** Serializes check-then-write sections per user inside a transaction. */
   async lockUser(tx: Prisma.TransactionClient, userId: string): Promise<void> {
+    // Bounded wait: a stuck lock holder must fail requests, not pin their connections.
+    await tx.$executeRaw`SET LOCAL lock_timeout = '3s'`;
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
   }
 }

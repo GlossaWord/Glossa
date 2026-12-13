@@ -62,6 +62,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!signedIn) return;
+    // Markers belong to one account's settings load; edits made while it is pending still win.
+    touched.current.clear();
     let cancelled = false;
     api
       .settings()

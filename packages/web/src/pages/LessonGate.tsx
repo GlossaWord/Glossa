@@ -42,7 +42,7 @@ function LessonGateView({ email, token, mode, num }: { email: string; token: str
     void active.then((res) => {
       if (!live) return;
       if (res.ok) setRestored({ outcome: { kind: "completed", hearts, next: res.next, saveFailed: false }, attemptId });
-      else setRestored({ outcome: { kind: "completed", hearts, next: null, saveFailed: true }, attemptId });
+      else setRestored({ outcome: { kind: "completed", hearts, next: null, saveFailed: true, saveRejected: res.rejected }, attemptId });
     });
     return () => {
       live = false;
@@ -90,7 +90,7 @@ function LessonGateView({ email, token, mode, num }: { email: string; token: str
           if (res.ok) {
             setRestored({ outcome: { kind: "completed", hearts, next: res.next, saveFailed: false }, attemptId });
           } else {
-            setRestored({ outcome: { kind: "completed", hearts, next: null, saveFailed: true }, attemptId });
+            setRestored({ outcome: { kind: "completed", hearts, next: null, saveFailed: true, saveRejected: res.rejected }, attemptId });
           }
         }}
       />
