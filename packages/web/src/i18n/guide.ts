@@ -20,6 +20,12 @@ const user: Record<Lang, GuideSection[]> = {
       "Write two sentences. The checker underlines what is right and wrong.",
       "With Minimalism on, only the underlines show. Tap an underlined sentence to see why.",
     ] },
+    { title: "Support", items: [
+      "Open Settings, then support, to ask the developer a question or share an idea.",
+      "You can send one message per hour. If it does not send, your text is kept.",
+      "Answers appear on the same page under Your questions.",
+      "Log in to send a message.",
+    ] },
   ],
   uk: [
     { title: "Акаунт", items: ["Гості можуть читати цей посібник і відкривати налаштування.", "Увійдіть, щоб зберігати прогрес."] },
@@ -36,6 +42,12 @@ const user: Record<Lang, GuideSection[]> = {
       "Слова з ваших пройдених уроків: легких, а також двох легких уроків усередині кожного пройденого складного.",
       "Напишіть два речення. Перевірка підкреслює правильне й помилкове.",
       "У режимі мінімалізму видно лише підкреслення. Торкніться підкресленого речення, щоб побачити причину.",
+    ] },
+    { title: "Підтримка", items: [
+      "Відкрийте «Налаштування», потім «підтримка», щоб поставити запитання розробнику або поділитися ідеєю.",
+      "Можна надсилати одне повідомлення на годину. Якщо воно не надішлеться, текст збережеться.",
+      "Відповіді з’являються на тій самій сторінці в розділі «Ваші запитання».",
+      "Щоб надіслати повідомлення, увійдіть в акаунт.",
     ] },
   ],
 };

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, LIMITS, type OwnSet, type OwnWord, type Pos } from "../../api";
-import { useAsync } from "../../hooks/useAsync";
+import { useAsync, useMountedScope } from "../../hooks/useAsync";
 import { useAuth } from "../../auth";
 import { usePrefs } from "../../prefs";
 import { Button } from "../Button";
@@ -9,7 +9,7 @@ import { ConfirmDialog } from "../ConfirmDialog";
 import { TextArea } from "../Field";
 import { Icon } from "../Icon";
 import { LoadError } from "../LoadError";
-import { SkeletonRows } from "../Skeleton";
+import { Loading } from "../Loading";
 import { Spinner } from "../Spinner";
 import { TextField } from "../TextField";
 
@@ -21,6 +21,8 @@ const countLabel = (t: ReturnType<typeof usePrefs>["t"], s: OwnSet) => (s.words.
 
 function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord; onDone: (s: OwnSet) => void; onClose: () => void }) {
   const { t } = usePrefs();
+  const { token } = useAuth();
+  const scope = useMountedScope();
   const [w, setW] = useState(word?.word ?? "");
   const [def, setDef] = useState(word?.definition ?? "");
   const [pos, setPos] = useState<Pos | undefined>(word?.pos);
@@ -38,7 +40,7 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
     if (next.word || next.def) return;
     setBusy(true);
     try {
-      onDone(await api.saveOwnWord(set.id, { word: w, definition: def, pos, synonym: syn }, word?.id));
+      onDone(await scope(token, () => api.saveOwnWord(set.id, { word: w, definition: def, pos, synonym: syn }, word?.id)));
     } catch (e) {
       setErr({ general: e instanceof ApiError && e.status === 409 ? t("setFull") : t("notSentBody") });
     } finally {
@@ -46,15 +48,27 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
     }
   }
 
+  async function remove(id: number) {
+    setBusy(true);
+    try {
+      onDone(await scope(token, () => api.deleteOwnWord(set.id, id)));
+    } catch {
+      setErr({ general: t("notSentBody") });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (confirm && word)
     return (
-      <ConfirmDialog title={t("deleteWordQ", { word: word.word })} onClose={() => setConfirm(false)}>
+      <ConfirmDialog key="delete-word" title={t("deleteWordQ", { word: word.word })} onClose={() => setConfirm(false)}>
         <p className="mt-2 text-text">{t("deleteWordBody")}</p>
         <div className="mt-4 flex flex-col gap-3">
-          <Button autoFocus onClick={() => setConfirm(false)}>{t("keepWord")}</Button>
-          <Button onClick={async () => onDone(await api.deleteOwnWord(set.id, word.id))} className="flex items-center justify-center gap-2 text-error-on-card">
+          {err.general && <p role="alert" className="text-sm font-medium text-error-on-card">{err.general}</p>}
+          <Button disabled={busy} onClick={() => void remove(word.id)} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card">
             <Icon name="trash" size={18} />{t("delete")}
           </Button>
+          <Button autoFocus data-autofocus onClick={() => setConfirm(false)}>{t("keepWord")}</Button>
         </div>
       </ConfirmDialog>
     );
@@ -82,7 +96,7 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
           </div>
         </fieldset>
         <TextField label={t("synonymOptional")} value={syn} onChange={(e) => setSyn(e.target.value)} />
-        {err.general && <p role="alert" className="text-sm font-medium text-error">{err.general}</p>}
+        {err.general && <p role="alert" className="text-sm font-medium text-error-on-card">{err.general}</p>}
         <Button variant="primary" type="submit" disabled={busy} className="flex items-center justify-center gap-2">{busy && <Spinner />}{t("saveWord")}</Button>
         {word && <Button type="button" onClick={() => setConfirm(true)} className="flex items-center justify-center gap-2 text-error-on-card"><Icon name="trash" size={18} />{t("deleteWord")}</Button>}
         <Button type="button" onClick={onClose}>{t("cancel")}</Button>
@@ -93,6 +107,8 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
 
 function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: (s: OwnSet) => void; onBack: () => void; onDeleted: () => void }) {
   const { t } = usePrefs();
+  const { token } = useAuth();
+  const scope = useMountedScope();
   const [form, setForm] = useState<{ word?: OwnWord } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -102,11 +118,12 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
 
   async function rename() {
     try {
-      onChange(await api.renameOwnSet(set.id, name));
+      onChange(await scope(token, () => api.renameOwnSet(set.id, name)));
       setRenaming(false);
       setNameErr("");
     } catch (e) {
-      setNameErr(e instanceof ApiError && e.status === 409 ? t("nameInUse") : t("nameEmpty"));
+      // 409: duplicate name; 400: empty/too long; anything else (busy, offline) is retryable and keeps the name.
+      setNameErr(e instanceof ApiError && e.status === 409 ? t("nameInUse") : e instanceof ApiError && e.status === 400 ? t("nameEmpty") : t("notSentBody"));
     }
   }
 
@@ -144,8 +161,8 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
         <ConfirmDialog title={t("deleteSetQ", { name: set.name })} onClose={() => setConfirm(false)}>
           <p className="mt-2 text-text">{t("deleteSetBody", { n: set.words.length })}</p>
           <div className="mt-4 flex flex-col gap-3">
-            <Button autoFocus onClick={() => setConfirm(false)}>{t("keepSet")}</Button>
-            <Button onClick={async () => { await api.deleteOwnSet(set.id); onDeleted(); }} className="flex items-center justify-center gap-2 text-error-on-card"><Icon name="trash" size={18} />{t("deleteSet")}</Button>
+            <Button onClick={async () => { await scope(token, () => api.deleteOwnSet(set.id)); onDeleted(); }} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card"><Icon name="trash" size={18} />{t("deleteSet")}</Button>
+            <Button autoFocus data-autofocus onClick={() => setConfirm(false)}>{t("keepSet")}</Button>
           </div>
         </ConfirmDialog>
       )}
@@ -155,7 +172,8 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
 
 export function OwnWordsTab() {
   const { t } = usePrefs();
-  const { signedIn } = useAuth();
+  const { signedIn, token } = useAuth();
+  const scope = useMountedScope();
   const [version, setVersion] = useState(0);
   const { state, retry } = useAsync(() => (signedIn ? api.ownSets() : Promise.resolve([] as OwnSet[])), [signedIn, version]);
   const [sel, setSel] = useState<number | null>(null);
@@ -164,8 +182,8 @@ export function OwnWordsTab() {
   const [err, setErr] = useState("");
 
   if (!signedIn) return <p className="text-text">{t("guestOwn")} <Link to="/login" className="font-semibold text-accent underline">{t("logIn")}</Link></p>;
-  if (state.status === "loading") return <SkeletonRows n={3} />;
-  if (state.status === "error") return <LoadError onRetry={retry} />;
+  if (state.status === "loading") return <Loading inline />;
+  if (state.status === "error") return <LoadError inline onRetry={retry} />;
 
   const sets = state.data;
   const empty = sets.find((s) => s.words.length === 0);
@@ -175,7 +193,7 @@ export function OwnWordsTab() {
 
   async function create() {
     try {
-      const s = await api.createOwnSet(name);
+      const s = await scope(token, () => api.createOwnSet(name));
       setCreating(false);
       setName("");
       setErr("");
@@ -183,7 +201,8 @@ export function OwnWordsTab() {
       refresh();
     } catch (e) {
       if (e instanceof ApiError && e.status === 409) setErr(e.data.reason === "name" ? t("nameInUse") : e.data.reason === "limit" ? t("setLimit") : t("addWordFirst", { name: empty?.name ?? "" }));
-      else setErr(t("nameEmpty"));
+      else if (e instanceof ApiError && e.status === 400) setErr(t("nameEmpty"));
+      else setErr(t("notSentBody")); // busy or offline: the name is kept, try again
     }
   }
 

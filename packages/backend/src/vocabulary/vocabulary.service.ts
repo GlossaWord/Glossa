@@ -158,24 +158,28 @@ export class VocabularyService {
       throw new BadRequestException('Set name must be 1-30 characters');
     }
 
-    const existing = await this.prisma.ownWordSet.findMany({
-      where: { userId },
-      include: { _count: { select: { words: true } } },
-    });
+    // The per-user lock keeps the limit checks and the insert atomic.
+    const created = await this.prisma.$transaction(async (tx) => {
+      await this.prisma.lockUser(tx, 'vocabulary', userId);
+      const existing = await tx.ownWordSet.findMany({
+        where: { userId },
+        include: { _count: { select: { words: true } } },
+      });
 
-    if (existing.length >= LIMITS.sets) {
-      throw new ConflictException({ reason: 'limit' });
-    }
-    if (existing.some((s) => s._count.words === 0)) {
-      throw new ConflictException({ reason: 'empty-set' });
-    }
-    if (existing.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
-      throw new ConflictException({ reason: 'name' });
-    }
+      if (existing.length >= LIMITS.sets) {
+        throw new ConflictException({ reason: 'limit' });
+      }
+      if (existing.some((s) => s._count.words === 0)) {
+        throw new ConflictException({ reason: 'empty-set' });
+      }
+      if (existing.some((s) => s.name.toLowerCase() === name.toLowerCase())) {
+        throw new ConflictException({ reason: 'name' });
+      }
 
-    const created = await this.prisma.ownWordSet.create({
-      data: { userId, name },
-      include: { words: true },
+      return tx.ownWordSet.create({
+        data: { userId, name },
+        include: { words: true },
+      });
     });
     return this.mapOwnSet(created);
   }
@@ -190,23 +194,27 @@ export class VocabularyService {
       throw new BadRequestException('Set name must be 1-30 characters');
     }
 
-    const sets = await this.prisma.ownWordSet.findMany({ where: { userId } });
-    const target = sets.find((s) => s.id === setId);
-    if (!target) {
-      throw new NotFoundException('Own word set not found');
-    }
-    if (
-      sets.some(
-        (s) => s.id !== setId && s.name.toLowerCase() === name.toLowerCase(),
-      )
-    ) {
-      throw new ConflictException({ reason: 'name' });
-    }
+    // Same vocabulary lock as create, so two renames cannot both pass the case-insensitive name check.
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await this.prisma.lockUser(tx, 'vocabulary', userId);
+      const sets = await tx.ownWordSet.findMany({ where: { userId } });
+      const target = sets.find((s) => s.id === setId);
+      if (!target) {
+        throw new NotFoundException('Own word set not found');
+      }
+      if (
+        sets.some(
+          (s) => s.id !== setId && s.name.toLowerCase() === name.toLowerCase(),
+        )
+      ) {
+        throw new ConflictException({ reason: 'name' });
+      }
 
-    const updated = await this.prisma.ownWordSet.update({
-      where: { id: setId },
-      data: { name },
-      include: { words: { orderBy: { id: 'asc' } } },
+      return tx.ownWordSet.update({
+        where: { id: setId },
+        data: { name },
+        include: { words: { orderBy: { id: 'asc' } } },
+      });
     });
     return this.mapOwnSet(updated);
   }
@@ -239,47 +247,50 @@ export class VocabularyService {
       throw new HttpException('Card text too long', HttpStatus.PAYLOAD_TOO_LARGE);
     }
 
-    const set = await this.prisma.ownWordSet.findFirst({
-      where: { id: params.setId, userId: params.userId },
-      include: { _count: { select: { words: true } } },
+    await this.prisma.$transaction(async (tx) => {
+      await this.prisma.lockUser(tx, 'vocabulary', params.userId);
+      const set = await tx.ownWordSet.findFirst({
+        where: { id: params.setId, userId: params.userId },
+        include: { _count: { select: { words: true } } },
+      });
+      if (!set) {
+        throw new NotFoundException('Own word set not found');
+      }
+
+      const synonyms = params.input.synonym?.trim()
+        ? [params.input.synonym.trim()]
+        : [];
+      const partOfSpeech = params.input.pos ?? 'other';
+
+      if (params.wordId !== undefined) {
+        const existingWord = await tx.word.findFirst({
+          where: { id: params.wordId, setId: params.setId, ownerId: params.userId },
+        });
+        if (!existingWord) {
+          throw new NotFoundException('Own word not found');
+        }
+        await tx.word.update({
+          where: { id: params.wordId },
+          data: { word, definition, partOfSpeech, synonyms },
+        });
+      } else {
+        if (set._count.words >= LIMITS.words) {
+          throw new ConflictException({ reason: 'full' });
+        }
+        await tx.word.create({
+          data: {
+            languageCode: 'en',
+            level: 'OWN',
+            word,
+            definition,
+            partOfSpeech,
+            synonyms,
+            ownerId: params.userId,
+            setId: params.setId,
+          },
+        });
+      }
     });
-    if (!set) {
-      throw new NotFoundException('Own word set not found');
-    }
-
-    const synonyms = params.input.synonym?.trim()
-      ? [params.input.synonym.trim()]
-      : [];
-    const partOfSpeech = params.input.pos ?? 'other';
-
-    if (params.wordId !== undefined) {
-      const existingWord = await this.prisma.word.findFirst({
-        where: { id: params.wordId, setId: params.setId, ownerId: params.userId },
-      });
-      if (!existingWord) {
-        throw new NotFoundException('Own word not found');
-      }
-      await this.prisma.word.update({
-        where: { id: params.wordId },
-        data: { word, definition, partOfSpeech, synonyms },
-      });
-    } else {
-      if (set._count.words >= LIMITS.words) {
-        throw new ConflictException({ reason: 'full' });
-      }
-      await this.prisma.word.create({
-        data: {
-          languageCode: 'en',
-          level: 'OWN',
-          word,
-          definition,
-          partOfSpeech,
-          synonyms,
-          ownerId: params.userId,
-          setId: params.setId,
-        },
-      });
-    }
 
     return this.getOwnSet(params.userId, params.setId);
   }

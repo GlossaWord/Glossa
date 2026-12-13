@@ -12,8 +12,8 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       onClick={() => onChange(!checked)}
       className="flex items-center gap-3"
     >
-      <span className={`relative h-7 w-12 rounded-full border-[1.5px] border-border transition-colors ${checked ? "bg-select-bg" : "bg-bg"}`}>
-        <span className={`absolute top-1 size-5 rounded-full bg-accent-on-card transition-[left] duration-150 ${checked ? "left-[1.375rem]" : "left-1"}`} />
+      <span className={`relative h-7 w-12 rounded-full border-2 transition-colors ${checked ? "border-accent-fill bg-accent-fill" : "border-border bg-bg"}`}>
+        <span className={`absolute top-0.5 size-5 rounded-full transition-[left] duration-150 ${checked ? "left-[1.375rem] bg-on-accent" : "left-0.5 bg-text-muted"}`} />
       </span>
       <span className="w-10 text-left text-sm font-semibold text-text">{checked ? t("on") : t("off")}</span>
     </button>

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, LIMITS, type SupportMessage } from "../../api";
-import { useAsync } from "../../hooks/useAsync";
-import { fmtDate, ukForm } from "../../lib";
+import { useAsync, useMountedScope } from "../../hooks/useAsync";
+import { fmtDate, sanitizeText, ukForm } from "../../lib";
 import { useAuth } from "../../auth";
 import { usePrefs } from "../../prefs";
 import { Banner } from "../Banner";
@@ -38,8 +38,17 @@ function Message({ m }: { m: SupportMessage }) {
 
 export function SupportTab() {
   const { t, lang } = usePrefs();
-  const { signedIn } = useAuth();
-  const [text, setText] = useState("");
+  const { signedIn, token, email } = useAuth();
+  const scope = useMountedScope();
+  const draftKey = email ? `supportDraft:${email.toLowerCase()}` : null;
+  const [text, setText] = useState(() => {
+    if (!draftKey) return "";
+    try {
+      return sanitizeText(sessionStorage.getItem(draftKey)).slice(0, LIMITS.message);
+    } catch {
+      return "";
+    }
+  });
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<{ kind: "net" } | { kind: "wait"; n: number } | null>(null);
@@ -52,12 +61,31 @@ export function SupportTab() {
       </p>
     );
 
+  function updateText(v: string) {
+    setText(v);
+    if (!draftKey) return;
+    const clean = sanitizeText(v).slice(0, LIMITS.message);
+    try {
+      if (clean) sessionStorage.setItem(draftKey, clean);
+      else sessionStorage.removeItem(draftKey);
+    } catch { /* ignore storage quota errors */ }
+  }
+
   async function send() {
+    const sentText = text;
+    const sentClean = sanitizeText(sentText).slice(0, LIMITS.message);
     setBusy(true);
     setError(null);
     try {
-      await api.sendSupport(text);
+      await scope(token, () => api.sendSupport(sentText));
       setText("");
+      if (draftKey) {
+        try {
+          if (sessionStorage.getItem(draftKey) === sentClean) {
+            sessionStorage.removeItem(draftKey);
+          }
+        } catch { /* ignore storage errors */ }
+      }
       setSent(true);
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) setError({ kind: "wait", n: Number(e.data.minutesLeft) || 60 });
@@ -88,7 +116,7 @@ export function SupportTab() {
             maxLength={LIMITS.message}
             readOnly={busy}
             counter={`${text.length} / 10,000`}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => updateText(e.target.value)}
           />
           {error && (
             <div className="drop-in">

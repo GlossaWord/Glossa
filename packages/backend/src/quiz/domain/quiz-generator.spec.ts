@@ -64,6 +64,14 @@ describe('QuizGenerator', () => {
     }
   });
 
+  it('never repeats a word among the options of a small lesson', () => {
+    const questions = new QuizGenerator().generate(words.slice(0, 2));
+    for (const q of questions) {
+      const optionWords = q.options.map((o) => o.word);
+      expect(new Set(optionWords).size).toBe(optionWords.length);
+    }
+  });
+
   it('strips [A2]-[C2] level tags from synonyms', () => {
     expect(stripLevelTag('[B2] anomaly')).toBe('anomaly');
     expect(stripLevelTag('[C1] deviation')).toBe('deviation');

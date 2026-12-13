@@ -7,7 +7,7 @@ import { Icon } from "../components/Icon";
 import { LessonRow } from "../components/LessonRow";
 import { LoadError } from "../components/LoadError";
 import { Screen } from "../components/Screen";
-import { SkeletonRows } from "../components/Skeleton";
+import { Loading } from "../components/Loading";
 import { useWordsLabel } from "./QuizLessons";
 
 export default function PracticeLessons() {
@@ -17,7 +17,7 @@ export default function PracticeLessons() {
   const { state, retry } = useAsync(() => api.practiceLessons(), []);
   return (
     <Screen title={t("practiceLessons")} wide>
-      {state.status === "loading" && <SkeletonRows />}
+      {state.status === "loading" && <Loading />}
       {state.status === "error" && <LoadError onRetry={retry} />}
       {state.status === "ok" && state.data.length === 0 && (
         <div className="mx-auto flex max-w-sm flex-col items-center gap-3 py-12 text-center">

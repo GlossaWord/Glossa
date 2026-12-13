@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth";
+import { OfflineBar } from "./components/OfflineBar";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
 import LessonGate from "./pages/LessonGate";
 import OwnDeck from "./pages/OwnDeck";
 import OwnSets from "./pages/OwnSets";
@@ -19,8 +21,12 @@ function Private({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  const { email } = useAuth();
   return (
-    <Routes>
+    <>
+    <OfflineBar />
+    {/* Keyed by account: switching accounts in any tab remounts every view and aborts its reads. */}
+    <Routes key={email.toLowerCase()}>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
@@ -33,6 +39,8 @@ export default function App() {
       <Route path="/vocabulary/sets/:id" element={<Private><VocabDeck /></Private>} />
       <Route path="/practice" element={<Private><PracticeLessons /></Private>} />
       <Route path="/practice/:n" element={<Private><PracticeRun /></Private>} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
+    </>
   );
 }
