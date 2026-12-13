@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Loading } from "../components/Loading";
 import { api, ApiError, type Mode } from "../api";
-import { getInFlightQuizSave, submitQuizAttempt } from "../api/quizSave";
+import { getInFlightQuizSave, submitQuizAttempt, type QuizSaveOutcome } from "../api/quizSave";
 import { clearPendingQuiz, readPendingQuiz, readSession } from "../api/session";
 import { useAuth } from "../auth";
 import { useAsync } from "../hooks/useAsync";
@@ -25,17 +25,17 @@ function LessonGateView({ email, token, mode, num }: { email: string; token: str
     };
   }, []);
 
-  const [restored, setRestored] = useState<{ outcome: Outcome; attemptId: string } | null>(() => {
+  const [restored, setRestored] = useState<{ outcome: Outcome; attemptId: string; pending?: Promise<QuizSaveOutcome> } | null>(() => {
     const p = readPendingQuiz(email, mode, num);
     if (!p) return null;
-    const active = getInFlightQuizSave(email, mode, num);
-    return { outcome: { kind: "completed", hearts: p.hearts, next: null, saveFailed: !active }, attemptId: p.attemptId };
+    // Keep the promise that decided ownership: the registry entry may be gone before the effect subscribes.
+    const pending = getInFlightQuizSave(email, mode, num);
+    return { outcome: { kind: "completed", hearts: p.hearts, next: null, saveFailed: !pending }, attemptId: p.attemptId, pending };
   });
 
   useEffect(() => {
-    if (!restored || restored.outcome.kind !== "completed" || restored.outcome.saveFailed) return;
-    const active = getInFlightQuizSave(email, mode, num);
-    if (!active) return;
+    const active = restored?.pending;
+    if (!restored || restored.outcome.kind !== "completed" || !active) return;
     let live = true;
     const hearts = restored.outcome.hearts;
     const attemptId = restored.attemptId;

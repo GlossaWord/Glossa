@@ -22,8 +22,11 @@ export function readSession(): StoredSession {
         const compositeEmail = typeof parsed.email === "string" ? parsed.email : "";
         const reason = parsed.reason === "expired" || parsed.reason === "logout" ? parsed.reason : undefined;
         // Reconcile if a legacy tab cleared or replaced the legacy token key.
+        // The legacy email is trusted only when it was published for this exact token; otherwise the
+        // owner is unknown, so account-scoped drafts and quiz results are never attributed to it.
         if (compositeToken !== legacyToken) {
-          return { token: legacyToken, email: legacyEmail, reason: legacyToken ? undefined : reason };
+          const owned = !!legacyToken && localStorage.getItem("emailToken") === legacyToken;
+          return { token: legacyToken, email: owned ? legacyEmail : "", reason: legacyToken ? undefined : reason };
         }
         return { token: compositeToken, email: compositeEmail, reason };
       }
@@ -32,12 +35,19 @@ export function readSession(): StoredSession {
   return { token: legacyToken, email: legacyEmail };
 }
 
+// Throws when storage rejects a write, so callers never show a signed-in state that requests cannot use.
 export function writeSession(token: string, email: string) {
   try {
-    localStorage.setItem("email", email);
-    localStorage.setItem("token", token);
     localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
-  } catch { /* ignore storage quota errors */ }
+    localStorage.setItem("email", email);
+    localStorage.setItem("emailToken", token);
+    localStorage.setItem("token", token);
+  } catch (err) {
+    try {
+      for (const k of [SESSION_KEY, "email", "emailToken", "token"]) localStorage.removeItem(k);
+    } catch { /* ignore */ }
+    throw err;
+  }
 }
 
 export function clearSession(reason: "expired" | "logout") {
@@ -50,6 +60,7 @@ export function clearSession(reason: "expired" | "logout") {
   try {
     localStorage.removeItem("token");
     localStorage.removeItem("email");
+    localStorage.removeItem("emailToken");
   } catch { /* ignore */ }
 }
 
@@ -121,10 +132,13 @@ export function quizPendingKey(email: string, mode: Mode, num: number): string {
   return `pendingQuizResult:${email.toLowerCase()}:${mode}:${num}`;
 }
 
-export function writePendingQuiz(record: PendingQuiz) {
+export function writePendingQuiz(record: PendingQuiz): boolean {
   try {
     sessionStorage.setItem(quizPendingKey(record.email, record.mode, record.number), JSON.stringify(record));
-  } catch { /* ignore storage quota errors */ }
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function readPendingQuiz(email: string, mode: Mode, num: number): PendingQuiz | null {

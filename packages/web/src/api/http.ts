@@ -86,11 +86,13 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     (current === null || current === token)
   ) {
     const expiredEmail = currentSession.email || capturedEmail;
-    if (readSession().token === token) {
-      clearSession("expired");
+    // Re-check right before acting so a successor session installed meanwhile is neither cleared nor navigated away from.
+    const latest = readSession().token;
+    if (latest === token || latest === null) {
+      if (latest === token) clearSession("expired");
+      saveExpiryRecovery(expiredEmail);
+      window.location.assign("/login");
     }
-    saveExpiryRecovery(expiredEmail);
-    window.location.assign("/login");
   }
 
   if (!res.ok) {
