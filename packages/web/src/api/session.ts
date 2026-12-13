@@ -67,7 +67,8 @@ export function clearSession(reason: "expired" | "logout", expiredEmail = "") {
   try {
     const nonce =
       reason === "logout"
-        ? (crypto.randomUUID?.() ?? `${Date.now()}:${Math.random()}`)
+        ? (crypto.randomUUID?.() ??
+          Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join(""))
         : undefined;
     localStorage.setItem(SESSION_KEY, JSON.stringify({ token: null, email: "", reason, expiredEmail, ...(nonce ? { nonce } : {}) }));
   } catch {
