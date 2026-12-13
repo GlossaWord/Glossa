@@ -49,7 +49,10 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
   const attemptIdRef = useRef("");
 
   async function save(h: number, existingAttemptId?: string) {
-    const attemptId = existingAttemptId ?? (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
+    const attemptId =
+      existingAttemptId ??
+      (crypto.randomUUID?.() ??
+        Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join(""));
     attemptIdRef.current = attemptId;
     if (email) {
       writePendingQuiz({ email: email.toLowerCase(), mode: lesson.mode, number: lesson.number, hearts: h, attemptId });
