@@ -3,7 +3,12 @@ import { useEffect, useRef, type ReactNode } from "react";
 // Native <dialog>: focus is trapped, Escape closes, focus returns to the opener. The safe choice is first and focused.
 export function ConfirmDialog({ title, children, onClose }: { title: string; children: ReactNode; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { ref.current?.showModal(); }, []);
+  useEffect(() => {
+    const dlg = ref.current;
+    if (!dlg) return;
+    dlg.showModal();
+    dlg.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+  }, []);
   return (
     <dialog
       ref={ref}

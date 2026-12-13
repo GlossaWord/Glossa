@@ -1,7 +1,22 @@
-import { useEffect, useRef, useState } from "react";
-import { setPendingSignal } from "../api/http";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { setPendingContext, withRequestContext } from "../api/http";
 
 type State<T> = { status: "loading" } | { status: "error"; error: unknown } | { status: "ok"; data: T };
+
+export function useMountedScope() {
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  return useCallback(
+    <T,>(expectedToken: string | null | undefined, fn: () => Promise<T>): Promise<T> =>
+      withRequestContext({ expectedToken, ownsNavigation: () => mounted.current }, fn),
+    [],
+  );
+}
 
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
   const [state, setState] = useState<State<T>>({ status: "loading" });
@@ -18,11 +33,11 @@ export function useAsync<T>(fn: () => Promise<T>, deps: unknown[]) {
       .then(() => {
         if (!live) return new Promise<T>(() => {});
         setState({ status: "loading" });
-        setPendingSignal(ac.signal);
+        setPendingContext({ signal: ac.signal, ownsNavigation: () => live });
         try {
           return fnRef.current();
         } finally {
-          setPendingSignal(undefined);
+          setPendingContext(undefined);
         }
       })
       .then(

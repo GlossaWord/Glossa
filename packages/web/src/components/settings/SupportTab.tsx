@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, LIMITS, type SupportMessage } from "../../api";
-import { useAsync } from "../../hooks/useAsync";
+import { useAsync, useMountedScope } from "../../hooks/useAsync";
 import { fmtDate, sanitizeText, ukForm } from "../../lib";
 import { useAuth } from "../../auth";
 import { usePrefs } from "../../prefs";
@@ -38,7 +38,8 @@ function Message({ m }: { m: SupportMessage }) {
 
 export function SupportTab() {
   const { t, lang } = usePrefs();
-  const { signedIn, email } = useAuth();
+  const { signedIn, token, email } = useAuth();
+  const scope = useMountedScope();
   const draftKey = email ? `supportDraft:${email.toLowerCase()}` : null;
   const [text, setText] = useState(() => (draftKey ? sanitizeText(sessionStorage.getItem(draftKey)).slice(0, LIMITS.message) : ""));
   const [busy, setBusy] = useState(false);
@@ -64,12 +65,20 @@ export function SupportTab() {
   }
 
   async function send() {
+    const sentText = text;
+    const sentClean = sanitizeText(sentText).slice(0, LIMITS.message);
     setBusy(true);
     setError(null);
     try {
-      await api.sendSupport(text);
+      await scope(token, () => api.sendSupport(sentText));
       setText("");
-      if (draftKey) sessionStorage.removeItem(draftKey);
+      if (draftKey) {
+        try {
+          if (sessionStorage.getItem(draftKey) === sentClean) {
+            sessionStorage.removeItem(draftKey);
+          }
+        } catch { /* ignore storage errors */ }
+      }
       setSent(true);
     } catch (e) {
       if (e instanceof ApiError && e.status === 429) setError({ kind: "wait", n: Number(e.data.minutesLeft) || 60 });

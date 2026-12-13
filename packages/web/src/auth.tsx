@@ -1,34 +1,46 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { clearExpiryRecovery, clearSession, readSession, saveExpiryRecovery, SESSION_KEY, writeSession } from "./api/session";
 
-type Auth = { signedIn: boolean; email: string; signIn: (token: string, email: string) => void; signOut: () => void };
+type Auth = { signedIn: boolean; token: string | null; email: string; signIn: (token: string, email: string) => void; signOut: () => void };
 const Ctx = createContext<Auth | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState(() => localStorage.getItem("token"));
-  const [email, setEmail] = useState(() => localStorage.getItem("email") ?? "");
+  const [session, setSession] = useState(() => readSession());
+  const sessionRef = useRef(session);
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+
   useEffect(() => {
     const sync = (e: StorageEvent) => {
-      if (e.key === null || e.key === "token" || e.key === "email") {
-        setToken(localStorage.getItem("token"));
-        setEmail(localStorage.getItem("email") ?? "");
+      if (e.key === null || e.key === SESSION_KEY || e.key === "token" || e.key === "email") {
+        const prev = sessionRef.current;
+        const next = readSession();
+        if (prev.token && !next.token && next.reason === "expired") {
+          saveExpiryRecovery(prev.email);
+        }
+        sessionRef.current = next;
+        setSession(next);
       }
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
+
   const signIn = (t: string, e: string) => {
-    localStorage.setItem("token", t);
-    localStorage.setItem("email", e);
-    setToken(t);
-    setEmail(e);
+    writeSession(t, e);
+    const next = { token: t, email: e };
+    sessionRef.current = next;
+    setSession(next);
   };
   const signOut = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("email");
-    setToken(null);
-    setEmail("");
+    clearExpiryRecovery();
+    clearSession("logout");
+    const next = { token: null, email: "", reason: "logout" as const };
+    sessionRef.current = next;
+    setSession(next);
   };
-  return <Ctx.Provider value={{ signedIn: !!token, email, signIn, signOut }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ signedIn: !!session.token, token: session.token, email: session.email, signIn, signOut }}>{children}</Ctx.Provider>;
 }
 
 export function useAuth() {

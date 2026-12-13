@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Loading } from "../components/Loading";
 import { api, ApiError, type Mode } from "../api";
+import { clearPendingQuiz, readPendingQuiz, readSession } from "../api/session";
 import { useAuth } from "../auth";
-import { useAsync } from "../hooks/useAsync";
+import { useAsync, useMountedScope } from "../hooks/useAsync";
 import { usePrefs } from "../prefs";
 import { Button } from "../components/Button";
 import { Icon } from "../components/Icon";
@@ -12,54 +13,47 @@ import { QuizResult, type Outcome } from "../components/QuizResult";
 import { QuizRun } from "../components/QuizRun";
 import { Screen } from "../components/Screen";
 
-type PendingQuiz = { email: string; mode: Mode; number: number; hearts: number };
-function readPending(email: string, mode: Mode, num: number): PendingQuiz | null {
-  try {
-    const raw = sessionStorage.getItem("pendingQuizResult");
-    if (!raw) return null;
-    const p = JSON.parse(raw) as Partial<PendingQuiz>;
-    return p.email === email.toLowerCase() && p.mode === mode && p.number === num && typeof p.hearts === "number"
-      ? (p as PendingQuiz)
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-// /quiz/:mode/:n — loads the quiz; a locked lesson (403) shows the locked message instead.
-export default function LessonGate() {
+function LessonGateView({ email, token, mode, num }: { email: string; token: string | null; mode: Mode; num: number }) {
   const { t } = usePrefs();
-  const { email } = useAuth();
   const go = useNavigate();
-  const { mode: m, n } = useParams();
-  const mode: Mode = m === "hard" ? "hard" : "easy";
-  const num = Number(n);
-  const [pending, setPending] = useState<Outcome | null>(() => {
-    const p = readPending(email, mode, num);
-    return p ? { kind: "completed", hearts: p.hearts, next: null, saveFailed: true } : null;
+  const scope = useMountedScope();
+  const [restored, setRestored] = useState<{ outcome: Outcome; attemptId: string } | null>(() => {
+    const p = readPendingQuiz(email, mode, num);
+    return p ? { outcome: { kind: "completed", hearts: p.hearts, next: null, saveFailed: true }, attemptId: p.attemptId } : null;
   });
   const { state, retry } = useAsync(() => api.quiz(mode, num), [mode, num]);
   const name = (md: Mode, k: number) => `${t(md)} ${k}`;
   const back = `/quiz?mode=${mode}`;
 
-  if (pending && pending.kind === "completed") {
-    const hearts = pending.hearts;
+  if (restored && restored.outcome.kind === "completed") {
+    const hearts = restored.outcome.hearts;
+    const attemptId = restored.attemptId;
     return (
       <QuizResult
-        outcome={pending}
+        outcome={restored.outcome}
         mode={mode}
         number={num}
         onRetry={() => {
-          sessionStorage.removeItem("pendingQuizResult");
-          setPending(null);
+          clearPendingQuiz(email, mode, num, attemptId);
+          setRestored(null);
         }}
         onResave={async () => {
+          const liveSession = readSession();
+          if (liveSession.email.toLowerCase() !== email.toLowerCase() || liveSession.token !== token) {
+            setRestored(null);
+            return;
+          }
+          const latest = readPendingQuiz(email, mode, num);
+          if (!latest || latest.attemptId !== attemptId) {
+            setRestored(null);
+            return;
+          }
           try {
-            const r = await api.submitResult(mode, num, hearts);
-            sessionStorage.removeItem("pendingQuizResult");
-            setPending({ kind: "completed", hearts, next: r.next, saveFailed: false });
+            const r = await scope(token, () => api.submitResult(mode, num, hearts));
+            clearPendingQuiz(email, mode, num, attemptId);
+            setRestored({ outcome: { kind: "completed", hearts, next: r.next, saveFailed: false }, attemptId });
           } catch {
-            setPending({ kind: "completed", hearts, next: null, saveFailed: true });
+            setRestored({ outcome: { kind: "completed", hearts, next: null, saveFailed: true }, attemptId });
           }
         }}
       />
@@ -86,4 +80,13 @@ export default function LessonGate() {
       )}
     </Screen>
   );
+}
+
+// /quiz/:mode/:n — loads the quiz; a locked lesson (403) shows the locked message instead.
+export default function LessonGate() {
+  const { email, token } = useAuth();
+  const { mode: m, n } = useParams();
+  const mode: Mode = m === "hard" ? "hard" : "easy";
+  const num = Number(n);
+  return <LessonGateView key={`${email.toLowerCase()}:${mode}:${num}`} email={email} token={token} mode={mode} num={num} />;
 }

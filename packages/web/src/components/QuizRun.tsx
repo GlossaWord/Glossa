@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, type Lesson, type Question } from "../api";
+import { clearPendingQuiz, writePendingQuiz } from "../api/session";
 import { useAuth } from "../auth";
+import { useMountedScope } from "../hooks/useAsync";
 import { usePrefs } from "../prefs";
 import { Hearts } from "./Hearts";
 import { Icon } from "./Icon";
@@ -13,7 +15,8 @@ const SECONDS = 20;
 // the timer keeps running. Nothing is saved until the lesson is completed.
 export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Question[] }) {
   const { t } = usePrefs();
-  const { email } = useAuth();
+  const { email, token } = useAuth();
+  const scope = useMountedScope();
   const go = useNavigate();
   const [attempt, setAttempt] = useState(0);
   const [index, setIndex] = useState(0);
@@ -43,16 +46,17 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
     return () => clearInterval(id);
   }, [outcome, index, attempt]);
 
-  async function save(h: number) {
+  const attemptIdRef = useRef("");
+
+  async function save(h: number, existingAttemptId?: string) {
+    const attemptId = existingAttemptId ?? (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
+    attemptIdRef.current = attemptId;
+    if (email) {
+      writePendingQuiz({ email: email.toLowerCase(), mode: lesson.mode, number: lesson.number, hearts: h, attemptId });
+    }
     try {
-      sessionStorage.setItem(
-        "pendingQuizResult",
-        JSON.stringify({ email: email.toLowerCase(), mode: lesson.mode, number: lesson.number, hearts: h }),
-      );
-    } catch { /* ignore storage quota errors */ }
-    try {
-      const r = await api.submitResult(lesson.mode, lesson.number, h);
-      sessionStorage.removeItem("pendingQuizResult");
+      const r = await scope(token, () => api.submitResult(lesson.mode, lesson.number, h));
+      clearPendingQuiz(email, lesson.mode, lesson.number, attemptId);
       setOutcome({ kind: "completed", hearts: h, next: r.next, saveFailed: false });
     } catch {
       setOutcome({ kind: "completed", hearts: h, next: null, saveFailed: true });
@@ -79,7 +83,8 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
   }
 
   function retry() {
-    sessionStorage.removeItem("pendingQuizResult");
+    clearPendingQuiz(email, lesson.mode, lesson.number, attemptIdRef.current || undefined);
+    attemptIdRef.current = "";
     setAttempt((a) => a + 1);
     setIndex(0);
     setHearts(3);
@@ -95,7 +100,7 @@ export function QuizRun({ lesson, questions }: { lesson: Lesson; questions: Ques
         mode={lesson.mode}
         number={lesson.number}
         onRetry={retry}
-        onResave={() => outcome.kind === "completed" && void save(outcome.hearts)}
+        onResave={() => outcome.kind === "completed" && void save(outcome.hearts, attemptIdRef.current || undefined)}
       />
     );
 

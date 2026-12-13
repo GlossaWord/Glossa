@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
-import { safeReturnRoute } from "../api/http";
+import { clearExpiryRecovery, clearPendingQuizzesForEmail, safeReturnRoute } from "../api/session";
 import { useAuth } from "../auth";
 import { usePrefs } from "../prefs";
 import { Banner } from "../components/Banner";
@@ -23,11 +23,13 @@ export default function Login() {
     const v = sessionStorage.getItem("expired") === "1";
     const e = sessionStorage.getItem("expiredEmail") ?? "";
     const r = sessionStorage.getItem("returnTo") ?? "";
-    sessionStorage.removeItem("expired");
-    sessionStorage.removeItem("expiredEmail");
-    sessionStorage.removeItem("returnTo");
-    const parsed = r ? new URL(r, window.location.origin) : null;
-    const safeRoute = parsed ? safeReturnRoute(parsed.pathname, parsed.search) : null;
+    let safeRoute: string | null = null;
+    if (r) {
+      try {
+        const parsed = new URL(r, window.location.origin);
+        safeRoute = safeReturnRoute(parsed.pathname, parsed.search);
+      } catch { safeRoute = null; }
+    }
     return { expired: v, expiredEmail: e, returnTo: safeRoute };
   });
   const [empty, setEmpty] = useState({ email: false, password: false });
@@ -45,12 +47,13 @@ export default function Login() {
     try {
       const trimmed = email.trim();
       const { token } = await api.login(trimmed, password);
-      auth.signIn(token, trimmed);
       const sameUser = expired && expiredEmail && trimmed.toLowerCase() === expiredEmail.toLowerCase();
+      clearExpiryRecovery();
+      auth.signIn(token, trimmed);
       if (sameUser && returnTo) {
         go(returnTo, { replace: true });
       } else {
-        sessionStorage.removeItem("pendingQuizResult");
+        if (expiredEmail) clearPendingQuizzesForEmail(expiredEmail);
         go("/");
       }
     } catch (err) {

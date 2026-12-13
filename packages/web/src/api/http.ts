@@ -1,3 +1,4 @@
+import { clearSession, readSession, saveExpiryRecovery } from "./session";
 import {
   ApiError,
   type Api,
@@ -20,59 +21,41 @@ import {
 
 const BASE = `${(import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? ""}/api`;
 
-const SETTINGS_TABS = new Map<string, string>([
-  ["interface", "interface"],
-  ["language", "language"],
-  ["own-words", "own-words"],
-  ["support", "support"],
-  ["moderate", "moderate"],
-  ["guide", "guide"],
-]);
+export type RequestContext = {
+  signal?: AbortSignal;
+  expectedToken?: string | null;
+  ownsNavigation?: () => boolean;
+};
 
-// Reconstructs only known in-app routes from literals and integers so no raw URL data enters sessionStorage.
-export function safeReturnRoute(pathname: string, search: string): string | null {
-  if (pathname === "/quiz") {
-    const mode = new URLSearchParams(search).get("mode");
-    return mode === "easy" ? "/quiz?mode=easy" : mode === "hard" ? "/quiz?mode=hard" : "/quiz";
-  }
-  const quizMatch = /^\/quiz\/(easy|hard)\/(\d+)$/.exec(pathname);
-  if (quizMatch) {
-    const n = Number(quizMatch[2]);
-    return Number.isSafeInteger(n) && n > 0 ? `/quiz/${quizMatch[1] === "hard" ? "hard" : "easy"}/${n}` : null;
-  }
-  if (pathname === "/vocabulary") return "/vocabulary";
-  if (pathname === "/vocabulary/own") return "/vocabulary/own";
-  const ownMatch = /^\/vocabulary\/own\/(\d+)$/.exec(pathname);
-  if (ownMatch) {
-    const id = Number(ownMatch[1]);
-    return Number.isSafeInteger(id) && id > 0 ? `/vocabulary/own/${id}` : null;
-  }
-  const setMatch = /^\/vocabulary\/sets\/(\d+)$/.exec(pathname);
-  if (setMatch) {
-    const id = Number(setMatch[1]);
-    return Number.isSafeInteger(id) && id > 0 ? `/vocabulary/sets/${id}` : null;
-  }
-  if (pathname === "/practice") return "/practice";
-  const practiceMatch = /^\/practice\/(\d+)$/.exec(pathname);
-  if (practiceMatch) {
-    const n = Number(practiceMatch[1]);
-    return Number.isSafeInteger(n) && n > 0 ? `/practice/${n}` : null;
-  }
-  if (pathname === "/settings") {
-    const tab = SETTINGS_TABS.get(new URLSearchParams(search).get("tab") ?? "");
-    return tab ? `/settings?tab=${tab}` : "/settings";
-  }
-  return null;
+let pendingContext: RequestContext | undefined;
+export function setPendingContext(ctx: RequestContext | undefined) {
+  pendingContext = ctx;
 }
 
-let pendingSignal: AbortSignal | undefined;
-export function setPendingSignal(signal: AbortSignal | undefined) {
-  pendingSignal = signal;
+export function withRequestContext<T>(ctx: RequestContext, fn: () => Promise<T>): Promise<T> {
+  const prev = pendingContext;
+  pendingContext = ctx;
+  try {
+    return fn();
+  } finally {
+    pendingContext = prev;
+  }
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const signal = init.signal ?? pendingSignal;
-  const token = localStorage.getItem("token");
+  const ctx = pendingContext;
+  const signal = init.signal ?? ctx?.signal;
+  const expectedToken = ctx?.expectedToken;
+  const ownsNavigation = ctx?.ownsNavigation;
+
+  const session = readSession();
+  const token = session.token;
+  const capturedEmail = session.email;
+
+  if (expectedToken !== undefined && token !== expectedToken) {
+    throw new ApiError(401, { message: "Session changed" });
+  }
+
   const headers = new Headers(init.headers);
   if (init.body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
@@ -92,24 +75,21 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     }
   }
 
-  const current = localStorage.getItem("token");
+  const currentSession = readSession();
+  const current = currentSession.token;
   if (
     res.status === 401 &&
     !path.startsWith("/auth/") &&
     !signal?.aborted &&
+    (ownsNavigation ? ownsNavigation() : true) &&
     token !== null &&
     (current === null || current === token)
   ) {
-    const expiredEmail = localStorage.getItem("email") ?? "";
-    // Re-check right before clearing so a concurrent sign-in in another tab is never clobbered.
-    if (localStorage.getItem("token") === token) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("email");
+    const expiredEmail = currentSession.email || capturedEmail;
+    if (readSession().token === token) {
+      clearSession("expired");
     }
-    if (expiredEmail) sessionStorage.setItem("expiredEmail", expiredEmail);
-    const route = safeReturnRoute(window.location.pathname, window.location.search);
-    if (route) sessionStorage.setItem("returnTo", route);
-    sessionStorage.setItem("expired", "1");
+    saveExpiryRecovery(expiredEmail);
     window.location.assign("/login");
   }
 

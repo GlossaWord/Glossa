@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError, LIMITS, type OwnSet, type OwnWord, type Pos } from "../../api";
-import { useAsync } from "../../hooks/useAsync";
+import { useAsync, useMountedScope } from "../../hooks/useAsync";
 import { useAuth } from "../../auth";
 import { usePrefs } from "../../prefs";
 import { Button } from "../Button";
@@ -21,6 +21,8 @@ const countLabel = (t: ReturnType<typeof usePrefs>["t"], s: OwnSet) => (s.words.
 
 function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord; onDone: (s: OwnSet) => void; onClose: () => void }) {
   const { t } = usePrefs();
+  const { token } = useAuth();
+  const scope = useMountedScope();
   const [w, setW] = useState(word?.word ?? "");
   const [def, setDef] = useState(word?.definition ?? "");
   const [pos, setPos] = useState<Pos | undefined>(word?.pos);
@@ -38,7 +40,7 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
     if (next.word || next.def) return;
     setBusy(true);
     try {
-      onDone(await api.saveOwnWord(set.id, { word: w, definition: def, pos, synonym: syn }, word?.id));
+      onDone(await scope(token, () => api.saveOwnWord(set.id, { word: w, definition: def, pos, synonym: syn }, word?.id)));
     } catch (e) {
       setErr({ general: e instanceof ApiError && e.status === 409 ? t("setFull") : t("notSentBody") });
     } finally {
@@ -48,13 +50,13 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
 
   if (confirm && word)
     return (
-      <ConfirmDialog title={t("deleteWordQ", { word: word.word })} onClose={() => setConfirm(false)}>
+      <ConfirmDialog key="delete-word" title={t("deleteWordQ", { word: word.word })} onClose={() => setConfirm(false)}>
         <p className="mt-2 text-text">{t("deleteWordBody")}</p>
         <div className="mt-4 flex flex-col gap-3">
-          <Button onClick={async () => onDone(await api.deleteOwnWord(set.id, word.id))} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card">
+          <Button onClick={async () => onDone(await scope(token, () => api.deleteOwnWord(set.id, word.id)))} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card">
             <Icon name="trash" size={18} />{t("delete")}
           </Button>
-          <Button autoFocus onClick={() => setConfirm(false)}>{t("keepWord")}</Button>
+          <Button autoFocus data-autofocus onClick={() => setConfirm(false)}>{t("keepWord")}</Button>
         </div>
       </ConfirmDialog>
     );
@@ -93,6 +95,8 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
 
 function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: (s: OwnSet) => void; onBack: () => void; onDeleted: () => void }) {
   const { t } = usePrefs();
+  const { token } = useAuth();
+  const scope = useMountedScope();
   const [form, setForm] = useState<{ word?: OwnWord } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -102,7 +106,7 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
 
   async function rename() {
     try {
-      onChange(await api.renameOwnSet(set.id, name));
+      onChange(await scope(token, () => api.renameOwnSet(set.id, name)));
       setRenaming(false);
       setNameErr("");
     } catch (e) {
@@ -144,8 +148,8 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
         <ConfirmDialog title={t("deleteSetQ", { name: set.name })} onClose={() => setConfirm(false)}>
           <p className="mt-2 text-text">{t("deleteSetBody", { n: set.words.length })}</p>
           <div className="mt-4 flex flex-col gap-3">
-            <Button onClick={async () => { await api.deleteOwnSet(set.id); onDeleted(); }} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card"><Icon name="trash" size={18} />{t("deleteSet")}</Button>
-            <Button autoFocus onClick={() => setConfirm(false)}>{t("keepSet")}</Button>
+            <Button onClick={async () => { await scope(token, () => api.deleteOwnSet(set.id)); onDeleted(); }} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card"><Icon name="trash" size={18} />{t("deleteSet")}</Button>
+            <Button autoFocus data-autofocus onClick={() => setConfirm(false)}>{t("keepSet")}</Button>
           </div>
         </ConfirmDialog>
       )}
@@ -155,7 +159,8 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
 
 export function OwnWordsTab() {
   const { t } = usePrefs();
-  const { signedIn } = useAuth();
+  const { signedIn, token } = useAuth();
+  const scope = useMountedScope();
   const [version, setVersion] = useState(0);
   const { state, retry } = useAsync(() => (signedIn ? api.ownSets() : Promise.resolve([] as OwnSet[])), [signedIn, version]);
   const [sel, setSel] = useState<number | null>(null);
@@ -175,7 +180,7 @@ export function OwnWordsTab() {
 
   async function create() {
     try {
-      const s = await api.createOwnSet(name);
+      const s = await scope(token, () => api.createOwnSet(name));
       setCreating(false);
       setName("");
       setErr("");

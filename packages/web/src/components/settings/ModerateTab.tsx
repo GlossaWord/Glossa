@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { api, ApiError, type Ticket } from "../../api";
-import { useAsync } from "../../hooks/useAsync";
+import { useAsync, useMountedScope } from "../../hooks/useAsync";
+import { useAuth } from "../../auth";
 import { daysSince, fmtDate, ukForm } from "../../lib";
 import { usePrefs } from "../../prefs";
 import { Banner } from "../Banner";
@@ -30,6 +31,8 @@ function MobilePanel({ label, onClose, children }: { label: string; onClose: () 
 export function ModerateTab() {
   const spamId = useId();
   const { t, lang } = usePrefs();
+  const { token } = useAuth();
+  const scope = useMountedScope();
   const [version, setVersion] = useState(0);
   const { state, retry } = useAsync(() => api.openTickets(), [version]);
   const [pickedId, setPickedId] = useState<number | null>(null);
@@ -62,7 +65,7 @@ export function ModerateTab() {
     if (!picked) return;
     setBusy(true);
     try {
-      await api.answerTicket(picked.id, reply.trim(), spam);
+      await scope(token, () => api.answerTicket(picked.id, reply.trim(), spam));
     } catch (e) {
       if (!(e instanceof ApiError && e.status === 409)) { setBusy(false); return; }
       setNotice(true); // someone else answered first: the row disappears with a notice

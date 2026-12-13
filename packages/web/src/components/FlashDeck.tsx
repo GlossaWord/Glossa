@@ -80,7 +80,8 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
         const delta = e.key === "ArrowDown" ? 48 : -48;
         let scrolled = false;
         for (const el of scrollers) {
-          if (el.scrollHeight > el.clientHeight) {
+          const canMove = delta > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0;
+          if (canMove) {
             el.scrollBy({ top: delta });
             scrolled = true;
           }
