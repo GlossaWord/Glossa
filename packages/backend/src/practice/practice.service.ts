@@ -12,11 +12,12 @@ import {
 
 @Injectable()
 export class PracticeService {
-  private readonly progression = new LessonProgressionService();
-  private readonly precheck = new LocalPrecheckValidator();
-  private readonly llm = new LlmGrammarValidator();
-
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly progression: LessonProgressionService,
+    private readonly precheck: LocalPrecheckValidator,
+    private readonly llm: LlmGrammarValidator,
+  ) {}
 
   public async listAvailableLessons(userId: string): Promise<LessonDto[]> {
     const availableNumbers = await this.getAvailableEasyNumbers(userId);

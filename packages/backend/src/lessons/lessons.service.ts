@@ -35,11 +35,10 @@ export interface LessonDto {
 
 @Injectable()
 export class LessonsService {
-  private readonly progression = new LessonProgressionService();
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
+    private readonly progression: LessonProgressionService,
   ) {}
 
   public async issueAttempt(
