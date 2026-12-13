@@ -26,11 +26,12 @@ export default function Register() {
     e?.preventDefault();
     // Checked here first; the server checks the password rule again.
     const next: typeof errors = {};
+    const len = [...password].length; // code points, as the server counts them
     if (!email.trim()) next.email = t("fieldEmpty");
     else if (!EMAIL_RE.test(email.trim())) next.email = t("emailInvalid");
     if (!password) next.password = t("fieldEmpty");
-    else if (password.length < 8) next.password = t("passwordShort", { n: password.length });
-    else if (password.length > 72) next.password = t("passwordLong", { n: password.length });
+    else if (len < 8) next.password = t("passwordShort", { n: len });
+    else if (len > 72) next.password = t("passwordLong", { n: len });
     setErrors(next);
     if (next.email || next.password) return;
     setBusy(true);
@@ -41,7 +42,7 @@ export default function Register() {
       go("/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setErrors({ email: t("emailTaken") });
-      else if (err instanceof ApiError && err.status === 400) setErrors({ password: t(password.length > 72 ? "passwordLong" : "passwordShort", { n: password.length }) });
+      else if (err instanceof ApiError && err.status === 400) setErrors({ password: t([...password].length > 72 ? "passwordLong" : "passwordShort", { n: [...password].length }) });
       else setOffline(true);
     } finally {
       setBusy(false);

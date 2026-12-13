@@ -7,6 +7,11 @@ const Ctx = createContext<Auth | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState(() => readSession());
   const sessionRef = useRef(session);
+  // A session adopted at load supersedes any expiry recorded earlier in this tab.
+  useEffect(() => {
+    if (readSession().token) clearExpiryRecovery();
+  }, []);
+
   useEffect(() => {
     sessionRef.current = session;
   }, [session]);

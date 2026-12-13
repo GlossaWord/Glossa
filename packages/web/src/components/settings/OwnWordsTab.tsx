@@ -122,7 +122,8 @@ function SetView({ set, onChange, onBack, onDeleted }: { set: OwnSet; onChange: 
       setRenaming(false);
       setNameErr("");
     } catch (e) {
-      setNameErr(e instanceof ApiError && e.status === 409 ? t("nameInUse") : t("nameEmpty"));
+      // 409: duplicate name; 400: empty/too long; anything else (busy, offline) is retryable and keeps the name.
+      setNameErr(e instanceof ApiError && e.status === 409 ? t("nameInUse") : e instanceof ApiError && e.status === 400 ? t("nameEmpty") : t("notSentBody"));
     }
   }
 

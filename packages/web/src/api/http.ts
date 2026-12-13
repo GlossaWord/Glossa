@@ -89,7 +89,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     currentSession.reason !== "logout" && // a late 401 after an explicit sign-out is not an expiry
     (current === null || current === token)
   ) {
-    const expiredEmail = currentSession.email || capturedEmail;
+    const expiredEmail = capturedEmail;
     // The checks and the clear run under the cross-tab session lock, and every condition is re-validated
     // there: the request may have been abandoned, or the session replaced or signed out, while waiting.
     // Without Web Locks withSessionLock runs the same checks unserialized; that keeps reauthentication
@@ -100,8 +100,9 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
         const latest = readSession();
         // A cleared session counts as expiry only if it was cleared as such; an unknown reason (e.g. a failed
         // logout marker write) must not start recovery or later purge saved results.
-        if (latest.token === null ? latest.reason !== "expired" : latest.token !== token) return;
-        if (latest.token === token) clearSession("expired");
+        // A tombstone counts only for the account this request belonged to, not for a later session's expiry.
+        if (latest.token === null ? latest.reason !== "expired" || latest.expiredEmail !== capturedEmail : latest.token !== token) return;
+        if (latest.token === token) clearSession("expired", capturedEmail);
         saveExpiryRecovery(expiredEmail);
         if (window.location.pathname !== "/login") window.location.assign("/login");
       });
