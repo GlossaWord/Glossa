@@ -20,10 +20,8 @@ export function readSessionRaw(): string | null {
   }
 }
 
-// One JSON record is the only source of truth, so token and owner can never come from different writes.
-export function readSession(): StoredSession {
+export function parseSession(raw: string | null): StoredSession {
   try {
-    const raw = localStorage.getItem(SESSION_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<StoredSession>;
       if (parsed && typeof parsed === "object") {
@@ -40,6 +38,11 @@ export function readSession(): StoredSession {
   } catch {
     return { token: null, email: "" };
   }
+}
+
+// One JSON record is the only source of truth, so token and owner can never come from different writes.
+export function readSession(): StoredSession {
+  return parseSession(readSessionRaw());
 }
 
 // Session changes from every tab run one at a time. Falls back to a plain call where Web Locks is missing.
@@ -167,11 +170,17 @@ export function quizPendingKey(email: string, mode: Mode, num: number): string {
   return `pendingQuizResult:${email.toLowerCase()}:${mode}:${num}`;
 }
 
+// In-tab fallback when sessionStorage rejects writes so timed-out/failed saves stay recoverable in memory.
+const memoryPending = new Map<string, PendingQuiz>();
+
 export function writePendingQuiz(record: PendingQuiz): boolean {
+  const key = quizPendingKey(record.email, record.mode, record.number);
   try {
-    sessionStorage.setItem(quizPendingKey(record.email, record.mode, record.number), JSON.stringify(record));
+    sessionStorage.setItem(key, JSON.stringify(record));
+    memoryPending.delete(key);
     return true;
   } catch {
+    memoryPending.set(key, record);
     return false;
   }
 }
@@ -181,39 +190,39 @@ export function readPendingQuiz(email: string, mode: Mode, num: number): Pending
   const key = quizPendingKey(email, mode, num);
   try {
     const raw = sessionStorage.getItem(key);
-    if (!raw) return null;
-    const p = JSON.parse(raw) as Partial<PendingQuiz>;
-    const valid =
-      p.email === email.toLowerCase() &&
-      p.mode === mode &&
-      p.number === num &&
-      typeof p.hearts === "number" &&
-      Number.isInteger(p.hearts) &&
-      p.hearts >= 1 &&
-      p.hearts <= 3 &&
-      typeof p.attemptId === "string" &&
-      p.attemptId.length > 0 &&
-      typeof p.serverAttempt === "string" &&
-      p.serverAttempt.length > 0;
-    if (!valid) {
+    if (raw) {
+      const p = JSON.parse(raw) as Partial<PendingQuiz>;
+      const valid =
+        p.email === email.toLowerCase() &&
+        p.mode === mode &&
+        p.number === num &&
+        typeof p.hearts === "number" &&
+        Number.isInteger(p.hearts) &&
+        p.hearts >= 1 &&
+        p.hearts <= 3 &&
+        typeof p.attemptId === "string" &&
+        p.attemptId.length > 0 &&
+        typeof p.serverAttempt === "string" &&
+        p.serverAttempt.length > 0;
+      if (valid) return p as PendingQuiz;
       sessionStorage.removeItem(key);
-      return null;
     }
-    return p as PendingQuiz;
   } catch {
     try { sessionStorage.removeItem(key); } catch { /* ignore */ }
-    return null;
   }
+  const mem = memoryPending.get(key);
+  return mem && mem.email === email.toLowerCase() && mem.mode === mode && mem.number === num ? mem : null;
 }
 
 export function clearPendingQuiz(email: string, mode: Mode, num: number, attemptId?: string) {
   if (!email) return;
   const key = quizPendingKey(email, mode, num);
+  if (attemptId) {
+    const current = readPendingQuiz(email, mode, num);
+    if (!current || current.attemptId !== attemptId) return;
+  }
+  memoryPending.delete(key);
   try {
-    if (attemptId) {
-      const current = readPendingQuiz(email, mode, num);
-      if (!current || current.attemptId !== attemptId) return;
-    }
     sessionStorage.removeItem(key);
   } catch { /* ignore storage errors */ }
 }
@@ -221,6 +230,9 @@ export function clearPendingQuiz(email: string, mode: Mode, num: number, attempt
 export function clearPendingQuizzesForEmail(email: string) {
   if (!email) return;
   const prefix = `pendingQuizResult:${email.toLowerCase()}:`;
+  for (const k of Array.from(memoryPending.keys())) {
+    if (k.startsWith(prefix)) memoryPending.delete(k);
+  }
   try {
     const toRemove: string[] = [];
     for (let i = 0; i < sessionStorage.length; i++) {
