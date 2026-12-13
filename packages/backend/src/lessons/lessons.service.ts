@@ -15,6 +15,8 @@ import {
 } from './domain/lesson-progression.service';
 
 // A passing result needs a quiz attempt issued at least this long ago per word, so results cannot be posted blind.
+// shortcut: the proof is reusable for its 24 h lifetime and does not cover the score, so it only slows scripted
+// unlocking down; make it single-use (store its jti) and score answers on the server if cheating matters.
 const MIN_SECONDS_PER_WORD = 0.5;
 
 // Quiz proofs use a key derived from the access secret, so no access-token verifier (including an older

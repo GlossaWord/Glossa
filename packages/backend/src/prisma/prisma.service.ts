@@ -33,9 +33,12 @@ export class PrismaService
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${key}))`;
       // The bound is for this wait only; later statements keep the normal timeout.
       await tx.$executeRaw`SET LOCAL lock_timeout TO DEFAULT`;
-    } catch {
-      // lock_timeout: retryable contention, not invalid input.
-      throw new ServiceUnavailableException({ message: 'Busy, try again', reason: 'busy' });
+    } catch (err) {
+      // Only lock_not_available (SQLSTATE 55P03) is contention; anything else is a real fault.
+      if ((err as { meta?: { code?: string } }).meta?.code === '55P03') {
+        throw new ServiceUnavailableException({ message: 'Busy, try again', reason: 'busy' });
+      }
+      throw err;
     }
   }
 }

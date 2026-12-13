@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
 import { useAuth } from "../auth";
 import { usePrefs } from "../prefs";
+import { Banner } from "../components/Banner";
 import { Button } from "../components/Button";
 import { LoadError } from "../components/LoadError";
 import { Spinner } from "../components/Spinner";
@@ -18,6 +19,7 @@ export default function Register() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [storageFailed, setStorageFailed] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
   if (auth.signedIn) return <Navigate to="/" replace />;
@@ -36,6 +38,7 @@ export default function Register() {
     if (next.email || next.password) return;
     setBusy(true);
     setOffline(false);
+    setStorageFailed(false);
     try {
       const { token } = await api.register(email.trim(), password);
       await auth.signIn(token, email.trim());
@@ -43,7 +46,8 @@ export default function Register() {
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setErrors({ email: t("emailTaken") });
       else if (err instanceof ApiError && err.status === 400) setErrors({ password: t([...password].length > 72 ? "passwordLong" : "passwordShort", { n: [...password].length }) });
-      else setOffline(true);
+      else if (err instanceof ApiError) setOffline(true);
+      else setStorageFailed(true); // account exists, but localStorage rejected the session
     } finally {
       setBusy(false);
     }
@@ -55,6 +59,7 @@ export default function Register() {
     <main className="mx-auto flex min-h-screen max-w-[28.75rem] flex-col justify-center gap-6 p-4">
       <h1 className="text-center text-3xl font-extrabold text-accent">{t("createAccount")}</h1>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        {storageFailed && <Banner title={t("storageFailed")}>{t("storageFailedHint")}</Banner>}
         <TextField label={t("email")} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
         <TextField label={t("passwordNew")} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
         <Button variant="primary" type="submit" disabled={busy} className="flex items-center justify-center gap-2">

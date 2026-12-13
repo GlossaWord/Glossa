@@ -19,6 +19,7 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [storageFailed, setStorageFailed] = useState(false);
   const [{ expired, expiredEmail, returnTo }] = useState(() => {
     const rec = readExpiryRecovery();
     return { expired: !!rec, expiredEmail: rec?.email ?? "", returnTo: rec?.returnTo ?? null };
@@ -42,6 +43,7 @@ export default function Login() {
     setBusy(true);
     setWrong(false);
     setOffline(false);
+    setStorageFailed(false);
     try {
       const trimmed = email.trim();
       const { token } = await api.login(trimmed, password);
@@ -53,7 +55,8 @@ export default function Login() {
       go(sameUser && returnTo ? returnTo : "/", { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setWrong(true);
-      else setOffline(true);
+      else if (err instanceof ApiError) setOffline(true);
+      else setStorageFailed(true); // localStorage rejected the session, not a network problem
     } finally {
       setBusy(false);
     }
@@ -70,6 +73,7 @@ export default function Login() {
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         {expired && !wrong && <Banner info title={t("sessionExpired")}>{t("sessionExpiredHint")}</Banner>}
         {wrong && <Banner title={t("wrongLogin")}>{t("wrongLoginHint")}</Banner>}
+        {storageFailed && <Banner title={t("storageFailed")}>{t("storageFailedHint")}</Banner>}
         <TextField label={t("email")} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={empty.email ? t("fieldEmpty") : undefined} />
         <TextField label={t("password")} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} error={empty.password ? t("fieldEmpty") : undefined} />
         <Button variant="primary" type="submit" disabled={busy} className="flex items-center justify-center gap-2">

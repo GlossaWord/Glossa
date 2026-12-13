@@ -3,12 +3,6 @@ import { LessonProgressionService } from './lesson-progression.service';
 describe('LessonProgressionService', () => {
   const service = new LessonProgressionService();
 
-  it('computes best_hearts using Math.max(old, new)', () => {
-    expect(service.computeBestHearts(null, 2)).toBe(2);
-    expect(service.computeBestHearts(2, 1)).toBe(2);
-    expect(service.computeBestHearts(2, 3)).toBe(3);
-  });
-
   it('evaluates passing vs failing attempts', () => {
     expect(service.isPassingAttempt(1, false)).toBe(true);
     expect(service.isPassingAttempt(0, false)).toBe(false);

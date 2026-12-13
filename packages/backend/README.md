@@ -22,6 +22,7 @@ pnpm start:dev              # http://localhost:3001
 
 - `JWT_SECRET` is required when `NODE_ENV=production`; the API does not start without it. Use a long random secret generated for that environment.
 - `CORS_ORIGIN` is blank by default, which allows only same-origin browser requests. If the web build uses a `VITE_API_URL` on another origin, set `CORS_ORIGIN` to that web origin.
+- `TRUST_PROXY_HOPS` must equal the number of reverse proxies in front of the API. With the default 0 behind a proxy, all users share one rate-limit bucket.
 - Swagger is served only outside production.
 
 - Swagger UI: http://localhost:3001/api/docs

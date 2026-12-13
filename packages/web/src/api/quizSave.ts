@@ -42,8 +42,8 @@ export function submitQuizAttempt(params: {
         return { ok: true, next: r.next };
       },
       (err: unknown): QuizSaveOutcome => {
-        // Only a terminal proof failure drops the result; "too-fast" passes later with the same proof.
-        const rejected = err instanceof ApiError && err.status === 400 && err.data.reason === "attempt-invalid";
+        // A 400 is final unless the server says it is the temporary "too-fast" check, which passes later.
+        const rejected = err instanceof ApiError && err.status === 400 && err.data.reason !== "too-fast";
         if (rejected) clearPendingQuiz(email, mode, number, attemptId);
         return { ok: false, rejected };
       },

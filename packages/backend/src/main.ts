@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
@@ -14,7 +15,10 @@ if (existsSync(envPath)) {
 
 async function bootstrap(): Promise<void> {
   jwtSecret(); // fail fast when production has no secret
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // Behind a reverse proxy, req.ip (and so the rate-limit bucket) must be the client, not the proxy.
+  const proxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 0);
+  if (proxyHops > 0) app.set('trust proxy', proxyHops);
   app.setGlobalPrefix('api');
   app.enableCors({
     // Same-origin only unless CORS_ORIGIN lists allowed origins; auth is a bearer header, so no credentials.

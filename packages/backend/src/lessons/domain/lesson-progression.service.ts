@@ -1,15 +1,6 @@
 export type TrackMode = 'easy' | 'hard';
 
 export class LessonProgressionService {
-  public computeBestHearts(
-    previousBest: number | null | undefined,
-    heartsLeft: number,
-  ): number {
-    const prev = previousBest ?? 0;
-    const clamped = Math.max(0, Math.min(3, Math.floor(heartsLeft)));
-    return Math.max(prev, clamped);
-  }
-
   public isPassingAttempt(heartsLeft: number, timedOut = false): boolean {
     return !timedOut && heartsLeft >= 1;
   }
