@@ -44,7 +44,7 @@ export const strings = {
     storageFailed: "Couldn’t sign in on this device",
     storageFailedHint: "Your browser blocked saving the session. Allow site storage or free some space, then try again.",
     passwordShort: "Use at least 8 characters. You have {n}.",
-    passwordLong: "Use at most 72 characters. You have {n}.",
+    passwordLong: "Use at most 72 bytes (emoji and accented letters take more than one). You have {n}.",
     fieldEmpty: "Fill in this field.",
     emailInvalid: "Enter a valid email address.",
     // lessons
@@ -157,7 +157,7 @@ export const strings = {
     storageFailed: "Не вдалося увійти на цьому пристрої",
     storageFailedHint: "Браузер не дав зберегти сеанс. Дозвольте сховище для сайту або звільніть місце й спробуйте ще раз.",
     passwordShort: "Використайте щонайменше 8 символів. Ви ввели {n}.",
-    passwordLong: "Використайте щонайбільше 72 символи. Ви ввели {n}.",
+    passwordLong: "Використайте щонайбільше 72 байти (емодзі й літери з діакритикою займають більше одного). Ви ввели {n}.",
     fieldEmpty: "Заповніть це поле.",
     emailInvalid: "Введіть дійсну адресу пошти.",
     quizLessons: "Вікторина · Уроки",

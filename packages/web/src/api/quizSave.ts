@@ -30,7 +30,7 @@ export function submitQuizAttempt(params: {
   if (existing?.attemptId === attemptId) return existing.p;
 
   // Without a persisted record an expiry redirect would lose the result, so keep the in-place retry instead.
-  const persisted = email ? writePendingQuiz({ email: email.toLowerCase(), mode, number, hearts, attemptId, serverAttempt }) : false;
+  const persisted = email && serverAttempt ? writePendingQuiz({ email: email.toLowerCase(), mode, number, hearts, attemptId, serverAttempt }) : false;
 
   const p: Promise<QuizSaveOutcome> = withRequestContext(
     { expectedToken: token, ownsNavigation: () => persisted && ownsNavigation() },

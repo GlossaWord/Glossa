@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
-import { clearExpiryRecovery, clearPendingQuizzesForEmail, readExpiryRecovery } from "../api/session";
+import { clearExpiryRecovery, clearPendingQuizzesForEmail, readExpiryRecovery, SessionStorageError } from "../api/session";
 import { useAuth } from "../auth";
 import { usePrefs } from "../prefs";
 import { Banner } from "../components/Banner";
@@ -55,8 +55,8 @@ export default function Login() {
       go(sameUser && returnTo ? returnTo : "/", { replace: true });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) setWrong(true);
-      else if (err instanceof ApiError) setOffline(true);
-      else setStorageFailed(true); // localStorage rejected the session, not a network problem
+      else if (err instanceof SessionStorageError) setStorageFailed(true); // credentials fine, browser would not keep them
+      else setOffline(true);
     } finally {
       setBusy(false);
     }

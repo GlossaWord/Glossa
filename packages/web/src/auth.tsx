@@ -21,7 +21,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (e.key === null || e.key === SESSION_KEY) {
         const prev = sessionRef.current;
         const next = readSession();
-        if (prev.token && !next.token && next.reason === "expired") {
+        // Only record recovery for the account whose expiry this tombstone is; it may belong to a later session.
+        if (prev.token && !next.token && next.reason === "expired" && next.expiredEmail === prev.email) {
           saveExpiryRecovery(prev.email);
         } else if (next.token) {
           clearExpiryRecovery(); // a live replacement session supersedes any recorded expiry

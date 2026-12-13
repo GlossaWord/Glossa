@@ -2,6 +2,9 @@ import type { Mode } from "./types";
 
 export const SESSION_KEY = "session";
 
+// Thrown when the browser refuses to store the session, so callers can tell it from a network failure.
+export class SessionStorageError extends Error {}
+
 export type StoredSession = {
   token: string | null;
   email: string;
@@ -41,7 +44,11 @@ export function withSessionLock<T>(fn: () => T): Promise<T> {
 // Throws when storage rejects the write, so callers never show a signed-in state that requests cannot use.
 // Nothing is rolled back: the single write either happened or it did not, and other tabs' sessions stay untouched.
 export function writeSession(token: string, email: string) {
-  localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ token, email }));
+  } catch {
+    throw new SessionStorageError("session storage rejected the write");
+  }
   try {
     localStorage.removeItem("token");
     localStorage.removeItem("email");

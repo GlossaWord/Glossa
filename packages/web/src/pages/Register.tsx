@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api";
+import { SessionStorageError } from "../api/session";
 import { useAuth } from "../auth";
 import { usePrefs } from "../prefs";
 import { Banner } from "../components/Banner";
@@ -28,12 +29,14 @@ export default function Register() {
     e?.preventDefault();
     // Checked here first; the server checks the password rule again.
     const next: typeof errors = {};
-    const len = [...password].length; // code points, as the server counts them
+    // Same counts as the server: code points for the minimum, UTF-8 bytes for the bcrypt limit.
+    const len = [...password].length;
+    const bytes = new TextEncoder().encode(password).length;
     if (!email.trim()) next.email = t("fieldEmpty");
     else if (!EMAIL_RE.test(email.trim())) next.email = t("emailInvalid");
     if (!password) next.password = t("fieldEmpty");
     else if (len < 8) next.password = t("passwordShort", { n: len });
-    else if (len > 72) next.password = t("passwordLong", { n: len });
+    else if (bytes > 72) next.password = t("passwordLong", { n: bytes });
     setErrors(next);
     if (next.email || next.password) return;
     setBusy(true);
@@ -45,9 +48,9 @@ export default function Register() {
       go("/");
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) setErrors({ email: t("emailTaken") });
-      else if (err instanceof ApiError && err.status === 400) setErrors({ password: t([...password].length > 72 ? "passwordLong" : "passwordShort", { n: [...password].length }) });
-      else if (err instanceof ApiError) setOffline(true);
-      else setStorageFailed(true); // account exists, but localStorage rejected the session
+      else if (err instanceof ApiError && err.status === 400) setErrors({ password: new TextEncoder().encode(password).length > 72 ? t("passwordLong", { n: new TextEncoder().encode(password).length }) : t("passwordShort", { n: [...password].length }) });
+      else if (err instanceof SessionStorageError) setStorageFailed(true); // account exists, but the browser would not keep the session
+      else setOffline(true);
     } finally {
       setBusy(false);
     }

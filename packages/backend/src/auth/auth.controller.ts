@@ -1,18 +1,18 @@
 import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsString, MinLength } from 'class-validator';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
 import { AuthPayload, JwtAuthGuard } from './jwt-auth.guard';
+import { IsNewPassword } from './password-rules';
 
 class RegisterDto {
   @IsEmail()
   public email!: string;
 
   @IsString()
-  @MinLength(8)
-  @MaxLength(72) // bcrypt ignores bytes past 72, and huge inputs cost CPU
+  @IsNewPassword()
   public password!: string;
 }
 
