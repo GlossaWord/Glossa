@@ -64,7 +64,7 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
       <ConfirmDialog key="delete-word" title={t("deleteWordQ", { word: word.word })} onClose={() => setConfirm(false)}>
         <p className="mt-2 text-text">{t("deleteWordBody")}</p>
         <div className="mt-4 flex flex-col gap-3">
-          {err.general && <p role="alert" className="text-sm font-medium text-error">{err.general}</p>}
+          {err.general && <p role="alert" className="text-sm font-medium text-error-on-card">{err.general}</p>}
           <Button disabled={busy} onClick={() => void remove(word.id)} className="flex items-center justify-center gap-2 border-error-on-card text-error-on-card">
             <Icon name="trash" size={18} />{t("delete")}
           </Button>
@@ -96,7 +96,7 @@ function WordForm({ set, word, onDone, onClose }: { set: OwnSet; word?: OwnWord;
           </div>
         </fieldset>
         <TextField label={t("synonymOptional")} value={syn} onChange={(e) => setSyn(e.target.value)} />
-        {err.general && <p role="alert" className="text-sm font-medium text-error">{err.general}</p>}
+        {err.general && <p role="alert" className="text-sm font-medium text-error-on-card">{err.general}</p>}
         <Button variant="primary" type="submit" disabled={busy} className="flex items-center justify-center gap-2">{busy && <Spinner />}{t("saveWord")}</Button>
         {word && <Button type="button" onClick={() => setConfirm(true)} className="flex items-center justify-center gap-2 text-error-on-card"><Icon name="trash" size={18} />{t("deleteWord")}</Button>}
         <Button type="button" onClick={onClose}>{t("cancel")}</Button>

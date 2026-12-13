@@ -6,6 +6,8 @@ export type QuizSaveOutcome =
   | { ok: true; next: { mode: Mode; number: number } | null }
   | { ok: false; rejected?: boolean }; // rejected: the server refuses this attempt for good (e.g. its proof expired)
 
+const SAVE_TIMEOUT_MS = 15000;
+
 const inFlight = new Map<string, { attemptId: string; p: Promise<QuizSaveOutcome> }>();
 
 export function getInFlightQuizSave(email: string, mode: Mode, num: number): Promise<QuizSaveOutcome> | undefined {
@@ -32,8 +34,11 @@ export function submitQuizAttempt(params: {
   // Without a persisted record an expiry redirect would lose the result, so keep the in-place retry instead.
   const persisted = email && serverAttempt ? writePendingQuiz({ email: email.toLowerCase(), mode, number, hearts, attemptId, serverAttempt }) : false;
 
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), SAVE_TIMEOUT_MS);
+
   const p: Promise<QuizSaveOutcome> = withRequestContext(
-    { expectedToken: token, ownsNavigation: () => persisted && ownsNavigation() },
+    { signal: ac.signal, expectedToken: token, ownsNavigation: () => persisted && ownsNavigation() },
     () => httpApi.submitResult(mode, number, hearts, serverAttempt),
   )
     .then(
@@ -49,6 +54,7 @@ export function submitQuizAttempt(params: {
       },
     )
     .finally(() => {
+      clearTimeout(timer);
       if (inFlight.get(key)?.p === p) inFlight.delete(key);
     });
 

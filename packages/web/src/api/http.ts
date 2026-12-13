@@ -92,9 +92,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const expiredEmail = capturedEmail;
     // The checks and the clear run under the cross-tab session lock, and every condition is re-validated
     // there: the request may have been abandoned, or the session replaced or signed out, while waiting.
-    // Without Web Locks withSessionLock runs the same checks unserialized; that keeps reauthentication
-    // possible, at the cost of a narrow cross-tab window in browsers that lack the API.
-    {
+    // Skip automatic expiry when Web Locks are unavailable so check-and-clear cannot race a tab sign-in.
+    if (navigator.locks) {
       void withSessionLock(() => {
         if (signal?.aborted || (ownsNavigation && !ownsNavigation())) return;
         const latest = readSession();

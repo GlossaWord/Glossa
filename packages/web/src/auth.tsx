@@ -17,21 +17,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session]);
 
   useEffect(() => {
+    const reconcile = () => {
+      const prev = sessionRef.current;
+      const next = readSession();
+      if (next.token === prev.token && next.email === prev.email) return;
+      // Only record recovery for the account whose expiry this tombstone is; it may belong to a later session.
+      if (prev.token && !next.token && next.reason === "expired" && next.expiredEmail === prev.email) {
+        saveExpiryRecovery(prev.email);
+      } else if (next.token) {
+        clearExpiryRecovery(); // a live replacement session supersedes any recorded expiry
+      }
+      sessionRef.current = next;
+      setSession(next);
+    };
     const sync = (e: StorageEvent) => {
       if (e.key === null || e.key === SESSION_KEY) {
-        const prev = sessionRef.current;
-        const next = readSession();
-        // Only record recovery for the account whose expiry this tombstone is; it may belong to a later session.
-        if (prev.token && !next.token && next.reason === "expired" && next.expiredEmail === prev.email) {
-          saveExpiryRecovery(prev.email);
-        } else if (next.token) {
-          clearExpiryRecovery(); // a live replacement session supersedes any recorded expiry
-        }
-        sessionRef.current = next;
-        setSession(next);
+        reconcile();
       }
     };
     window.addEventListener("storage", sync);
+    reconcile();
     return () => window.removeEventListener("storage", sync);
   }, []);
 

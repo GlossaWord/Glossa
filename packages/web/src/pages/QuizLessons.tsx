@@ -39,7 +39,7 @@ export default function QuizLessons() {
         />
         </div>
       </div>
-      {state.status === "loading" && <Loading />}
+      {state.status === "loading" && <Loading inline />}
       {state.status === "error" && <LoadError onRetry={retry} />}
       {state.status === "ok" && (
         <ul className="flex flex-col gap-3 lg:grid lg:grid-cols-4 lg:gap-4">

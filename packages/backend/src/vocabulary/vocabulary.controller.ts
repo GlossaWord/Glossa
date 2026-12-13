@@ -35,14 +35,10 @@ class SetNameDto {
 class OwnWordDtoBody {
   @Transform(trim)
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(1000)
   public word!: string;
 
   @Transform(trim)
   @IsString()
-  @IsNotEmpty()
-  @MaxLength(1000)
   public definition!: string;
 
   @IsOptional()

@@ -95,6 +95,8 @@ export function FlashDeck({ title, cards, back }: { title: string; cards: Card[]
 
   function down(e: PointerEvent) {
     if (busy.current || (e.target instanceof Element && e.target.closest("button"))) return;
+    const el = e.target instanceof HTMLElement ? e.target : null;
+    if (el && el.scrollHeight > el.clientHeight && e.clientX >= el.getBoundingClientRect().left + el.clientLeft + el.clientWidth) return;
     setIsDragging(true);
     if (box.current) setCardWidth(box.current.offsetWidth);
     drag.current = { x: e.clientX, t: Date.now(), id: e.pointerId };

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, type RemoteSettings } from "./api";
+import { withRequestContext } from "./api/http";
 import { useAuth } from "./auth";
 import { strings, type Lang, type StringKey } from "./i18n/strings";
 
@@ -49,7 +50,7 @@ function stored<T extends string>(key: string, allowed: readonly T[], fallback: 
 }
 
 export function PrefsProvider({ children }: { children: ReactNode }) {
-  const { signedIn } = useAuth();
+  const { signedIn, token, email } = useAuth();
   const [theme, setThemeState] = useState<Theme>(() => stored("theme", ["dark-royal", "light-aqua"], "dark-royal"));
   const [fontSize, setFontSizeState] = useState<FontSize>(() => stored("fontSize", ["small", "medium", "large"], "medium"));
   const [heartColor, setHeartColorState] = useState<HeartColor>(() => stored("heartColor", ["red", "gold"], "red"));
@@ -61,12 +62,12 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const touched = useRef(new Set<string>());
 
   useEffect(() => {
-    if (!signedIn) return;
-    // Markers belong to one account's settings load; edits made while it is pending still win.
     touched.current.clear();
+    if (!signedIn || !token) return;
+    // Markers belong to one account's settings load; edits made while it is pending still win.
+    const ac = new AbortController();
     let cancelled = false;
-    api
-      .settings()
+    withRequestContext({ signal: ac.signal, expectedToken: token }, () => api.settings())
       .then(({ settings }) => {
         if (cancelled) return;
         if (!touched.current.has("theme") && (settings.theme === "dark-royal" || settings.theme === "light-aqua")) {
@@ -88,8 +89,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
       .catch(() => undefined);
     return () => {
       cancelled = true;
+      ac.abort();
     };
-  }, [signedIn]);
+  }, [signedIn, token, email]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -109,8 +111,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const sync = (patch: RemoteSettings) => {
-    if (signedIn) {
-      void api.updateSettings(patch).catch(() => undefined);
+    if (signedIn && token) {
+      void withRequestContext({ expectedToken: token }, () => api.updateSettings(patch)).catch(() => undefined);
     }
   };
 

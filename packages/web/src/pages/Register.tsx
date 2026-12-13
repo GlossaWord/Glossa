@@ -62,7 +62,7 @@ export default function Register() {
     <main className="mx-auto flex min-h-screen max-w-[28.75rem] flex-col justify-center gap-6 p-4">
       <h1 className="text-center text-3xl font-extrabold text-accent">{t("createAccount")}</h1>
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        {storageFailed && <Banner title={t("storageFailed")}>{t("storageFailedHint")}</Banner>}
+        {storageFailed && <Banner title={t("storageFailed")}>{t("storageFailedRegisterHint")}</Banner>}
         <TextField label={t("email")} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
         <TextField label={t("passwordNew")} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} />
         <Button variant="primary" type="submit" disabled={busy} className="flex items-center justify-center gap-2">
